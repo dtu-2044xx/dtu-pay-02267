@@ -1,0 +1,6 @@
+* text=auto
+
+# Enforce specific line endings on shell scripts
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

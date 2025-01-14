@@ -1,0 +1,56 @@
+package DTUPay.client;
+
+import java.util.ArrayList;
+
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.client.WebTarget;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+public class DtuPay {
+
+    private Client client = ClientBuilder.newClient();
+    private WebTarget target = client.target("http://localhost:8080");
+
+    public DtuPay() {
+    }
+
+    public String register(Customer customer) {
+        Response response = target.path("/dtu-pay/customers").request()
+                .post(Entity.entity(customer, MediaType.APPLICATION_JSON));
+
+        return response.readEntity(String.class);
+    }
+
+    public String register(Merchant merchant) {
+        Response response = target.path("/dtu-pay/merchants").request()
+                .post(Entity.entity(merchant, MediaType.APPLICATION_JSON));
+
+        return response.readEntity(String.class);
+    }
+
+    public boolean pay(Integer amount, String customerAccountID, String merchantAccountID) throws UnknownIDException {
+        Payment payment = new Payment(amount, customerAccountID, merchantAccountID);
+
+        Response response = target.path("/dtu-pay/payments").request()
+                .post(Entity.entity(payment, MediaType.APPLICATION_JSON));
+
+        if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
+            throw new UnknownIDException(response.readEntity(String.class));
+        }
+
+        return true;
+    }
+
+    public ArrayList<Payment> getListOfPayments() {
+        return target.path("/dtu-pay/payments").request().get(new GenericType<ArrayList<Payment>>() {
+        });
+    }
+
+    public void unregister(String id) {
+        target.path("/dtu-pay/" + id).request().delete();
+    }
+}

@@ -1,0 +1,17 @@
+{
+  "folders": [
+    {
+      "name": "Root",
+      "path": "../"
+    },
+    {
+      "name": "Client",
+      "path": "../DTUPayClient"
+    },
+    {
+      "name": "Server",
+      "path": "../DTUPayServer"
+    }
+  ],
+  "settings": {}
+}
