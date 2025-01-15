@@ -1,0 +1,5 @@
+services:
+  user-token-service:
+    image: user-token 
+    build: .
+ 

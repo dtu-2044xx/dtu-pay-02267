@@ -8,12 +8,13 @@ import jakarta.inject.Singleton;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import messaging.implementations.RabbitMqQueue;
 
 @Path("/dtu-pay")
 public class DtuPayResource {
 
     @Singleton
-    private DtuPayService service = new DtuPayService();
+    private DtuPayService service = new DtuPayService(new RabbitMqQueue("rabbitMq"));
 
     @Path("/customers")
     @POST

@@ -1,7 +1,27 @@
 services:
+  rabbitMq:
+    image: rabbitmq:3-management
+    container_name: rabbitMq_container
+    healthcheck:
+      test: rabbitmq-diagnostics check_port_connectivity
+      interval: 5s
+      timeout: 10s
+      retries: 10
+  
   dtu_pay_server:
     build: .
     image: dtu_pay_server
     container_name: dtu_pay_server
     ports:
       - "8080:8080"
+    depends_on:
+      rabbitMq:
+        condition: service_healthy
+
+  user-token-service:
+    build: ../DTUPayUserToken
+    image: user-token
+    container_name: dtu_pay_user_token_service
+    depends_on:
+      rabbitMq:
+        condition: service_healthy

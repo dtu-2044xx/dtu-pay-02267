@@ -2,6 +2,20 @@
 
 set -e
 
+pushd messaging-utilities-3.4
+
+mvn install
+
+popd
+
+pushd DTUPayUserToken
+
+mvn package
+
+docker compose build user-token-service
+
+popd
+
 pushd DTUPayServer
 
 mvn package

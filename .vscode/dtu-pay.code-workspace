@@ -11,6 +11,14 @@
     {
       "name": "Server",
       "path": "../DTUPayServer"
+    },
+    {
+      "name": "Message Util",
+      "path": "../messaging-utilities-3.4"
+    },
+    {
+      "name": "User management",
+      "path": "../DTUPayUserToken"
     }
   ],
   "settings": {}
