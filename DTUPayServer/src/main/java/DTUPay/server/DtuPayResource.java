@@ -1,6 +1,7 @@
 package DTUPay.server;
 
 import java.util.ArrayList;
+import java.util.UUID;
 
 import dtu.ws.fastmoney.BankServiceException_Exception;
 import jakarta.inject.Singleton;
@@ -35,7 +36,7 @@ public class DtuPayResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public Response pay(Payment payment) throws BankServiceException_Exception {
         try {
-            service.pay(payment.amount(), payment.customerAccountId(), payment.merchantAccountId());
+            service.pay(payment.amount(), payment.customerToken(), payment.merchantAccountId());
             return Response.status(Response.Status.OK)
                     .build();
         } catch (UnknownIDException e) {
@@ -46,16 +47,16 @@ public class DtuPayResource {
         }
     }
 
-    @Path("/payments")
+    @Path("/tokens/{customerAccountID}/{count}")
     @GET
+    @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public ArrayList<Payment> getListOfPayments() {
-        return service.getListOfPayments();
+    public ArrayList<UUID> requestTokens(@PathParam("customerAccountID") String customerAccountID, @PathParam("count") int count) {
+        return service.requestTokens(customerAccountID, count);
     }
 
     @DELETE
     public void unregister(@PathParam("id") String id) {
         service.unregister(id);
     }
-
 }

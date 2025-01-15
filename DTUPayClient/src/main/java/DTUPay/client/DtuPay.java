@@ -1,6 +1,7 @@
 package DTUPay.client;
 
 import java.util.ArrayList;
+import java.util.UUID;
 
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -15,8 +16,7 @@ public class DtuPay {
     private Client client = ClientBuilder.newClient();
     private WebTarget target = client.target("http://localhost:8080");
 
-    public DtuPay() {
-    }
+    public DtuPay() {}
 
     public String register(Customer customer) {
         Response response = target.path("/dtu-pay/customers").request()
@@ -32,8 +32,8 @@ public class DtuPay {
         return response.readEntity(String.class);
     }
 
-    public boolean pay(Integer amount, String customerAccountID, String merchantAccountID) throws UnknownIDException {
-        Payment payment = new Payment(amount, customerAccountID, merchantAccountID);
+    public boolean pay(Integer amount, UUID customerToken, String merchantAccountID) throws UnknownIDException {
+        Payment payment = new Payment(amount, customerToken, merchantAccountID);
 
         Response response = target.path("/dtu-pay/payments").request()
                 .post(Entity.entity(payment, MediaType.APPLICATION_JSON));
@@ -45,12 +45,12 @@ public class DtuPay {
         return true;
     }
 
-    public ArrayList<Payment> getListOfPayments() {
-        return target.path("/dtu-pay/payments").request().get(new GenericType<ArrayList<Payment>>() {
-        });
-    }
-
     public void unregister(String id) {
         target.path("/dtu-pay/" + id).request().delete();
+    }
+
+    public ArrayList<UUID> requestTokens(String customerAccountID, int count) {
+        return target.path("/dtu-pay/tokens/" + customerAccountID + "/" + count).request()
+            .get(new GenericType<ArrayList<UUID>>(){});
     }
 }
