@@ -33,6 +33,13 @@ public class DTUPaySteps {
     @Given("the customer is registered with the bank with an initial balance of {int} kr")
     public void theCustomerIsRegisteredWithTheBankWithAnInitialBalanceOfKr(int amount)
             throws BankServiceException_Exception {
+        try {
+            String id = bank.getAccountByCprNumber(customerUser.getCprNumber()).getId();
+            bank.retireAccount(id);
+        } catch (BankServiceException_Exception e) {
+            // If this exception was caught, then the account does not already exist, which
+            // is what we want.
+        }
         customerAccountID = bank.createAccountWithBalance(customerUser, new BigDecimal(amount));
         accounts.add(customerAccountID);
     }
@@ -53,6 +60,13 @@ public class DTUPaySteps {
     @Given("the merchant is registered with the bank with an initial balance of {int} kr")
     public void theMerchantIsRegisteredWithTheBankWithAnInitialBalanceOfKr(int amount)
             throws BankServiceException_Exception {
+        try {
+            String id = bank.getAccountByCprNumber(merchantUser.getCprNumber()).getId();
+            bank.retireAccount(id);
+        } catch (BankServiceException_Exception e) {
+            // If this exception was caught, then the account does not already exist, which
+            // is what we want.
+        }
         merchantAccountID = bank.createAccountWithBalance(merchantUser, new BigDecimal(amount));
         accounts.add(merchantAccountID);
     }
