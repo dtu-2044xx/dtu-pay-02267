@@ -23,6 +23,8 @@ public class UserTokenService {
 	private static final String TOKEN_RES = "TokensCompleted";
 	private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
 	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
+	private static final String EXCEPTION_EVENT = "ExceptionOcurred";
+
 	private MessageQueue queue;
 
 	public UserTokenService(MessageQueue queue) {
@@ -37,9 +39,14 @@ public class UserTokenService {
 	public void registerCustomer(Event ev) {
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		Customer customer = ev.getArgument(0, Customer.class);
-		registeredUsers.put(customer.accountID(), customer.user());
-        Event event = new Event(CUSTOMER_REG_RES, new Object[] {customer.accountID(), correlationId});
-		queue.publish(event);
+		if(registeredUsers.containsKey(customer.accountID())){
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {"Bank account already registered at DTU Pay",correlationId });
+			queue.publish(event);
+		}else{
+			registeredUsers.put(customer.accountID(), customer.user());
+        	Event event = new Event(CUSTOMER_REG_RES, new Object[] {customer.accountID(), correlationId});
+			queue.publish(event);
+		}
     }
 
     public void registerMerchant(Event ev) {

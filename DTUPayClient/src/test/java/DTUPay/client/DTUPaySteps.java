@@ -2,6 +2,8 @@ package DTUPay.client;
 
 import io.cucumber.java.en.*;
 import io.cucumber.java.After;
+import io.cucumber.java.Before;
+
 import static org.junit.Assert.*;
 import dtu.ws.fastmoney.*;
 import java.math.BigDecimal;
@@ -19,6 +21,7 @@ public class DTUPaySteps {
     private User merchantUser = new User();
     private ArrayList<UUID> tokens = new ArrayList<>();
     private ArrayList<String> accounts = new ArrayList<>();
+    private Exception e;
 
     @Given("a customer with name {string}, last name {string}, and CPR {string}")
     public void aCustomerWithNameLastNameAndCPR(String firstName, String lastName, String cpr) {
@@ -28,8 +31,8 @@ public class DTUPaySteps {
     }
 
     @Given("the customer is registered with the bank with an initial balance of {int} kr")
-    public void theCustomerIsRegisteredWithTheBankWithAnInitialBalanceOfKr(int amount)
-            throws BankServiceException_Exception {
+    public void theCustomerIsRegisteredWithTheBankWithAnInitialBalanceOfKr(int amount) 
+            throws BankServiceException_Exception  {
                 customerAccountID = bank.createAccountWithBalance(customerUser, new BigDecimal(amount));
                 accounts.add(customerAccountID);
             }
@@ -37,7 +40,12 @@ public class DTUPaySteps {
             @Given("the customer is registered with DTU Pay using their bank account")
             public void theCustomerIsRegisteredWithDTUPayUsingTheirBankAccount() {
         Customer customer = new Customer(customerUser, customerAccountID);
-        dtupay.register(customer);
+        try {
+            dtupay.register(customer);
+        } catch (InvalidRegistrationException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
     }
     
     @Given("a merchant with name {string}, last name {string}, and CPR {string}")
@@ -84,6 +92,35 @@ public class DTUPaySteps {
     public void the_customer_has_token(int count) {
         tokens = dtupay.requestTokens(customerAccountID, count);
         assertEquals(count, tokens.size());
+    }
+
+    @Then("an error message is given saying {string}")
+    public void an_error_message_is_given_saying(String s) {
+        assert(e.getMessage().endsWith(s));
+    }
+
+    @When("the customer registers with DTU Pay again with the same bank account")
+    public void the_customer_registers_with_DTU_Pay_again_with_the_same_bank_account() {
+        try{
+            Customer customer = new Customer(customerUser, customerAccountID);
+            dtupay.register(customer);
+        }catch(Exception ex){
+            this.e = ex;
+        }
+    }
+
+    @Before
+    public void purge() throws BankServiceException_Exception
+    {
+        try{
+        bank.retireAccount(bank.getAccountByCprNumber("131164-30470").getId());
+        }catch(Exception t){
+        }
+        try{
+        bank.retireAccount(bank.getAccountByCprNumber("030157-44220").getId());
+        }catch(Exception g){
+
+        }
     }
 
     @After

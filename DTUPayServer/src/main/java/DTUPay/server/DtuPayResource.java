@@ -19,9 +19,19 @@ public class DtuPayResource {
     @Path("/customers")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.TEXT_PLAIN)
-    public String register(Customer customer) {
-        return service.register(customer);
+    public Response register(Customer customer) {
+
+        try{
+            return Response.status(Response.Status.OK)
+            .entity(service.register(customer))
+            .type(MediaType.TEXT_PLAIN)
+            .build();
+        }catch(Exception e){
+            return Response.status(Response.Status.BAD_REQUEST)
+            .entity(e.getMessage())
+            .type(MediaType.TEXT_PLAIN)
+            .build();
+        }
     }
 
     @Path("/merchants")

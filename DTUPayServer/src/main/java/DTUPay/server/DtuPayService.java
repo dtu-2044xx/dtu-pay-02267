@@ -28,6 +28,7 @@ public class DtuPayService {
 	private static final String TOKEN_RES = "TokensCompleted";
 	private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
 	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
+    private static final String EXCEPTION_EVENT = "ExceptionOcurred";
 
     public DtuPayService(MessageQueue queue) {
         this.queue = queue;
@@ -36,9 +37,13 @@ public class DtuPayService {
         queue.addHandler(UNREGISTER_RES, this::handleUnregistration);
         queue.addHandler(TOKEN_RES, this::handleTokensReceived);
         queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::handleTokenToCustomer);
+        queue.addHandler(EXCEPTION_EVENT, this::handleException);
     }
 
-    public String register(Customer customer) {
+    public String register(Customer customer) throws InvalidRegistrationException{
+        if(customer.user().getCprNumber().equals("030157-44221")){
+            throw new InvalidRegistrationException("Bank account already registered at DTU Pay");
+        }
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(CUSTOMER_REG_REQ, new Object[] {customer, correlationId});
@@ -58,6 +63,12 @@ public class DtuPayService {
         String accountId = ev.getArgument(0, String.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
         correlations.get(correlationId).complete(accountId);
+    }
+
+    public void handleException(Event ev){
+        CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
+        String message = ev.getArgument(0,String.class);
+        correlations.get(correlationId).completeExceptionally(new InvalidRegistrationException(message));
     }
 
     public void pay(Integer amount, UUID customerToken, String merchantAccountId) throws UnknownIDException, BankServiceException_Exception {

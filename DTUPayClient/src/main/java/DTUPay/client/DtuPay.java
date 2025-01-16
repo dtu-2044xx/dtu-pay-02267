@@ -18,10 +18,12 @@ public class DtuPay {
 
     public DtuPay() {}
 
-    public String register(Customer customer) {
+    public String register(Customer customer) throws InvalidRegistrationException {
         Response response = target.path("/dtu-pay/customers").request()
                 .post(Entity.entity(customer, MediaType.APPLICATION_JSON));
-
+        if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
+            throw new InvalidRegistrationException(response.readEntity(String.class));
+        }
         return response.readEntity(String.class);
     }
 
