@@ -32,14 +32,22 @@ public class DtuPay {
         return response.readEntity(String.class);
     }
 
-    public boolean pay(Integer amount, UUID customerToken, String merchantAccountID) throws UnknownIDException {
+    public boolean pay(Integer amount, UUID customerToken, String merchantAccountID) throws UnknownIDException, TokenNotExistingException {
         Payment payment = new Payment(amount, customerToken, merchantAccountID);
 
         Response response = target.path("/dtu-pay/payments").request()
                 .post(Entity.entity(payment, MediaType.APPLICATION_JSON));
-
+        
         if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
-            throw new UnknownIDException(response.readEntity(String.class));
+            ErrorResponse error = response.readEntity(ErrorResponse.class);
+            switch (error.errorType()) {
+                case UNKNOWN_ID:
+                    throw new UnknownIDException(error.message());
+                case TOKEN_NOT_EXISTING:
+                    throw new TokenNotExistingException(error.message());
+                default:
+                    throw new UnknownIDException("Unknown error occurred");
+            }
         }
 
         return true;

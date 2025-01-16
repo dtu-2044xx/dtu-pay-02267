@@ -60,12 +60,15 @@ public class DtuPayService {
         correlations.get(correlationId).complete(accountId);
     }
 
-    public void pay(Integer amount, UUID customerToken, String merchantAccountId) throws UnknownIDException, BankServiceException_Exception {
+    public void pay(Integer amount, UUID customerToken, String merchantAccountId) throws UnknownIDException, TokenNotExisingException, BankServiceException_Exception {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[] {customerToken, correlationId});
         queue.publish(event);
         String customerAccountId = (String) correlations.get(correlationId).join();
+        if(customerAccountId == null) {
+            throw new TokenNotExisingException("Unknown customer token was used for the payment");
+        }
         bank.transferMoneyFromTo(customerAccountId, merchantAccountId, new BigDecimal(amount), "-"); 
     }
     

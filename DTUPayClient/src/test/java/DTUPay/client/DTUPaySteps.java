@@ -12,6 +12,7 @@ import java.util.UUID;
 public class DTUPaySteps {
     private DtuPay dtupay = new DtuPay();
     private boolean successful = false;
+    private String errorMessage;
     private BankService bank = new BankServiceService().getBankServicePort();
     private String customerAccountID;
     private String merchantAccountID;
@@ -61,7 +62,7 @@ public class DTUPaySteps {
     }
     
     @When("the merchant initiates a payment for {int} kr by the customer")
-    public void theMerchantInitiatesAPaymentForKrByTheCustomer(Integer amount) throws UnknownIDException {
+    public void theMerchantInitiatesAPaymentForKrByTheCustomer(Integer amount) throws UnknownIDException, TokenNotExistingException {
         successful = dtupay.pay(amount, tokens.removeFirst(), merchantAccountID);
     }
     
@@ -84,6 +85,26 @@ public class DTUPaySteps {
     public void the_customer_has_token(int count) {
         tokens = dtupay.requestTokens(customerAccountID, count);
         assertEquals(count, tokens.size());
+    }
+
+    @Then("the payment is not successful")
+    public void the_payment_is_not_successful() {
+        assertFalse(successful);
+    }
+
+    @When("the merchant initiates a payment for {int} kr with a made up token")
+    public void the_merchant_initiates_a_payment_for_kr_with_a_made_up_token(int amount) {
+        try {
+            successful = dtupay.pay(amount, UUID.randomUUID(), merchantAccountID);
+        } catch (Exception e) {
+            successful = false;
+            errorMessage = e.getMessage();
+        }
+    }
+
+    @Then("an error message is given saying {string}")
+    public void an_error_message_is_given_saying(String expectedMessage) {
+        assertEquals(expectedMessage, errorMessage);
     }
 
     @After
