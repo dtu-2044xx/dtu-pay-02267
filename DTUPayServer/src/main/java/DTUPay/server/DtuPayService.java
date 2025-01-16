@@ -41,9 +41,6 @@ public class DtuPayService {
     }
 
     public String register(Customer customer) throws InvalidRegistrationException{
-        if(customer.user().getCprNumber().equals("030157-44221")){
-            throw new InvalidRegistrationException("Bank account already registered at DTU Pay");
-        }
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(CUSTOMER_REG_REQ, new Object[] {customer, correlationId});
@@ -71,19 +68,27 @@ public class DtuPayService {
         correlations.get(correlationId).completeExceptionally(new InvalidRegistrationException(message));
     }
 
-    public void pay(Integer amount, UUID customerToken, String merchantAccountId) throws UnknownIDException, BankServiceException_Exception {
+    public void pay(Integer amount, UUID customerToken, String merchantAccountId) throws UnknownIDException, TokenNotExisingException, TokenUsedTwiceException, BankServiceException_Exception {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[] {customerToken, correlationId});
         queue.publish(event);
-        String customerAccountId = (String) correlations.get(correlationId).join();
-        bank.transferMoneyFromTo(customerAccountId, merchantAccountId, new BigDecimal(amount), "-"); 
+        TokenValidationResponse response = (TokenValidationResponse) correlations.get(correlationId).join();
+        
+        if(response.customerAccountId() == null) {
+            throw new TokenNotExisingException("Unknown customer token was used for the payment");
+        }
+        if(response.isUsedTwice()) {
+            throw new TokenUsedTwiceException("Customer token is already used");
+        }
+        bank.transferMoneyFromTo(response.customerAccountId(), merchantAccountId, new BigDecimal(amount), "-"); 
     }
     
     public void handleTokenToCustomer(Event ev) {
         String customerAccountId = ev.getArgument(0, String.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-        correlations.get(correlationId).complete(customerAccountId);
+        Boolean tokenIsUsedTwice = ev.getArgument(2, Boolean.class);
+        correlations.get(correlationId).complete(new TokenValidationResponse(customerAccountId, tokenIsUsedTwice));
     }
 
     public ArrayList<UUID> requestTokens(String customerAccountID, int count) {

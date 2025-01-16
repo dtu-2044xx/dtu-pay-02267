@@ -14,6 +14,7 @@ import java.util.UUID;
 public class DTUPaySteps {
     private DtuPay dtupay = new DtuPay();
     private boolean successful = false;
+    private UUID usedToken;
     private BankService bank = new BankServiceService().getBankServicePort();
     private String customerAccountID;
     private String merchantAccountID;
@@ -69,8 +70,14 @@ public class DTUPaySteps {
     }
     
     @When("the merchant initiates a payment for {int} kr by the customer")
-    public void theMerchantInitiatesAPaymentForKrByTheCustomer(Integer amount) throws UnknownIDException {
-        successful = dtupay.pay(amount, tokens.removeFirst(), merchantAccountID);
+    public void theMerchantInitiatesAPaymentForKrByTheCustomer(Integer amount) throws UnknownIDException, TokenNotExistingException {
+        usedToken = tokens.removeFirst();
+        try {
+            successful = dtupay.pay(amount, usedToken, merchantAccountID);
+        } catch (Exception e) {
+           this.e = e;
+           successful = false;
+        }
     }
     
     @Then("the payment is successful")
@@ -109,17 +116,28 @@ public class DTUPaySteps {
         }
     }
 
-    @Before
-    public void purge() throws BankServiceException_Exception
-    {
-        try{
-        bank.retireAccount(bank.getAccountByCprNumber("131164-30470").getId());
-        }catch(Exception t){
-        }
-        try{
-        bank.retireAccount(bank.getAccountByCprNumber("030157-44220").getId());
-        }catch(Exception g){
+    @Then("the payment is not successful")
+    public void the_payment_is_not_successful() {
+        assertFalse(successful);
+    }
 
+    @When("the merchant initiates a payment for {int} kr with a made up token")
+    public void the_merchant_initiates_a_payment_for_kr_with_a_made_up_token(int amount) {
+        try {
+            successful = dtupay.pay(amount, UUID.randomUUID(), merchantAccountID);
+        } catch (Exception e) {
+            successful = false;
+            this.e = e;
+        }
+    }
+
+    @Then("the merchant ineitiates a payment for {int} kr by the customer with the same token")
+    public void the_merchant_ineitiates_a_payment_for_kr_by_the_customer_with_the_same_token(int amount) {
+        try {
+            successful = dtupay.pay(amount, usedToken, merchantAccountID);
+        } catch (Exception e) {
+            this.e = e;
+            successful = false;
         }
     }
 

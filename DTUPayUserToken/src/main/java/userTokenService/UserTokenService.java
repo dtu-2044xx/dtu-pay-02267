@@ -13,6 +13,7 @@ public class UserTokenService {
 
 	private HashMap<String, User> registeredUsers = new HashMap<>();
 	private HashMap<UUID, String> tokenMap = new HashMap<>();
+	private HashMap<UUID, String> usedTokenMap = new HashMap<>();
 	private static final String CUSTOMER_REG_REQ = "CustomerRegistrationRequested";
 	private static final String MERCHANT_REG_REQ = "MerchantRegistrationRequested";
 	private static final String CUSTOMER_REG_RES = "CustomerRegistrationCompleted";
@@ -39,12 +40,16 @@ public class UserTokenService {
 	public void registerCustomer(Event ev) {
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		Customer customer = ev.getArgument(0, Customer.class);
-		if(registeredUsers.containsKey(customer.accountID())){
+		if (registeredUsers.containsKey(customer.getAccountID())) {
 			Event event = new Event(EXCEPTION_EVENT, new Object[] {"Bank account already registered at DTU Pay",correlationId });
 			queue.publish(event);
-		}else{
-			registeredUsers.put(customer.accountID(), customer.user());
-        	Event event = new Event(CUSTOMER_REG_RES, new Object[] {customer.accountID(), correlationId});
+		} else {
+			User user = new User();
+			user.setCprNumber(customer.getCprNumber());
+			user.setFirstName(customer.getFirstName());
+			user.setLastName(customer.getLastName());
+			registeredUsers.put(customer.getAccountID(), user);
+			Event event = new Event(CUSTOMER_REG_RES, new Object[] {customer.getAccountID(), correlationId});
 			queue.publish(event);
 		}
     }
@@ -52,8 +57,12 @@ public class UserTokenService {
     public void registerMerchant(Event ev) {
 		Merchant merchant = ev.getArgument(0, Merchant.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-		registeredUsers.put(merchant.accountID(), merchant.user());
-        Event event = new Event(MERCHANT_REG_RES, new Object[] {merchant.accountID(), correlationId});
+		User user = new User();
+		user.setCprNumber(merchant.getCprNumber());
+		user.setFirstName(merchant.getFirstName());
+		user.setLastName(merchant.getLastName());
+		registeredUsers.put(merchant.getAccountID(), user);
+        Event event = new Event(MERCHANT_REG_RES, new Object[] {merchant.getAccountID(), correlationId});
 		queue.publish(event);
     }
 
@@ -83,10 +92,16 @@ public class UserTokenService {
     }
 
 	public void tokenToCustomer(Event ev) {
-		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		UUID customerToken = ev.getArgument(0, UUID.class);
+		String usedToken = usedTokenMap.get(customerToken);
+		Boolean tokenIsUsedTwice = false;
+		if(usedToken != null) {
+			tokenIsUsedTwice = true;
+		}
+		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		String customerAccountId = tokenMap.get(customerToken);
-		Event event = new Event(TOKEN_TO_CUSTOMER_RES, new Object[] {customerAccountId, correlationId});
+		usedTokenMap.put(customerToken, customerAccountId);
+		Event event = new Event(TOKEN_TO_CUSTOMER_RES, new Object[] {customerAccountId, correlationId, tokenIsUsedTwice});
 		queue.publish(event);
 	}
 }

@@ -52,17 +52,28 @@ public class DtuPayResource {
                     .build();
         } catch (UnknownIDException e) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(e.getMessage())
-                    .type(MediaType.TEXT_PLAIN)
+                    .entity(new ErrorResponse(ErrorType.UNKNOWN_ID, e.getMessage()))
+                    .type(MediaType.APPLICATION_JSON)
+                    .build();
+        } catch (TokenUsedTwiceException e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(new ErrorResponse(ErrorType.TOKEN_USED_TWICE, e.getMessage()))
+                    .type(MediaType.APPLICATION_JSON)
+                    .build();
+        }
+        catch (TokenNotExisingException e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(new ErrorResponse(ErrorType.TOKEN_NOT_EXISTING, e.getMessage()))
+                    .type(MediaType.APPLICATION_JSON)
                     .build();
         }
     }
 
-    @Path("/tokens/{customerAccountID}/{count}")
+    @Path("/tokens/{customerAccountID}")
     @GET
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public ArrayList<UUID> requestTokens(@PathParam("customerAccountID") String customerAccountID, @PathParam("count") int count) {
+    public ArrayList<UUID> requestTokens(@PathParam("customerAccountID") String customerAccountID, @QueryParam("count") int count) {
         return service.requestTokens(customerAccountID, count);
     }
 
