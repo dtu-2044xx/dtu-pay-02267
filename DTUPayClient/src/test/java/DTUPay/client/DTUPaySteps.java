@@ -13,6 +13,7 @@ public class DTUPaySteps {
     private DtuPay dtupay = new DtuPay();
     private boolean successful = false;
     private String errorMessage;
+    private UUID usedToken;
     private BankService bank = new BankServiceService().getBankServicePort();
     private String customerAccountID;
     private String merchantAccountID;
@@ -63,7 +64,13 @@ public class DTUPaySteps {
     
     @When("the merchant initiates a payment for {int} kr by the customer")
     public void theMerchantInitiatesAPaymentForKrByTheCustomer(Integer amount) throws UnknownIDException, TokenNotExistingException {
-        successful = dtupay.pay(amount, tokens.removeFirst(), merchantAccountID);
+        usedToken = tokens.removeFirst();
+        try {
+            successful = dtupay.pay(amount, usedToken, merchantAccountID);
+        } catch (Exception e) {
+           errorMessage = e.getMessage();
+           successful = false;
+        }
     }
     
     @Then("the payment is successful")
@@ -105,6 +112,16 @@ public class DTUPaySteps {
     @Then("an error message is given saying {string}")
     public void an_error_message_is_given_saying(String expectedMessage) {
         assertEquals(expectedMessage, errorMessage);
+    }
+
+    @Then("the merchant ineitiates a payment for {int} kr by the customer with the same token")
+    public void the_merchant_ineitiates_a_payment_for_kr_by_the_customer_with_the_same_token(int amount) {
+        try {
+            successful = dtupay.pay(amount, usedToken, merchantAccountID);
+        } catch (Exception e) {
+            errorMessage = e.getMessage();
+            successful = false;
+        }
     }
 
     @After

@@ -45,7 +45,13 @@ public class DtuPayResource {
                     .entity(new ErrorResponse(ErrorType.UNKNOWN_ID, e.getMessage()))
                     .type(MediaType.APPLICATION_JSON)
                     .build();
-        } catch (TokenNotExisingException e) {
+        } catch (TokenUsedTwiceException e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(new ErrorResponse(ErrorType.TOKEN_USED_TWICE, e.getMessage()))
+                    .type(MediaType.APPLICATION_JSON)
+                    .build();
+        }
+        catch (TokenNotExisingException e) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(new ErrorResponse(ErrorType.TOKEN_NOT_EXISTING, e.getMessage()))
                     .type(MediaType.APPLICATION_JSON)
