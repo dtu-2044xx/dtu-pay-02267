@@ -1,4 +1,6 @@
 #!/bin/bash
 set -e
-mvn clean package
-docker-compose build user-token-service
+
+mvn package
+
+docker build -t user-token:latest .
