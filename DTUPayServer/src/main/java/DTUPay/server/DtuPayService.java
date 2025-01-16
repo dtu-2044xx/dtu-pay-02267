@@ -3,11 +3,9 @@ package DTUPay.server;
 import dtu.ws.fastmoney.BankService;
 import dtu.ws.fastmoney.BankServiceException_Exception;
 import dtu.ws.fastmoney.BankServiceService;
-import dtu.ws.fastmoney.User;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -43,10 +41,7 @@ public class DtuPayService {
     public String register(Customer customer) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        CustomerMsg customerMsg = new CustomerMsg();
-        customerMsg.user = customer.user();
-        customerMsg.accountID = customer.accountID();
-        Event event = new Event(CUSTOMER_REG_REQ, new Object[] {customerMsg, correlationId});
+        Event event = new Event(CUSTOMER_REG_REQ, new Object[] {customer, correlationId});
         queue.publish(event);
         return (String) correlations.get(correlationId).join();
     }
@@ -54,10 +49,7 @@ public class DtuPayService {
     public String register(Merchant merchant) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        MerchantMsg merchantMsg = new MerchantMsg();
-        merchantMsg.user = merchant.user();
-        merchantMsg.accountID = merchant.accountID();
-        Event event = new Event(MERCHANT_REG_REQ, new Object[] {merchantMsg, correlationId});
+        Event event = new Event(MERCHANT_REG_REQ, new Object[] {merchant, correlationId});
         queue.publish(event);
         return (String) correlations.get(correlationId).join();
     }
@@ -89,9 +81,7 @@ public class DtuPayService {
         Event event = new Event(TOKEN_REQ, new Object[] {customerAccountID, count, correlationId});
         queue.publish(event);
         TokenMsg tokenMsg = (TokenMsg) correlations.get(correlationId).join();
-        ArrayList<UUID> tokens = new ArrayList<>();
-        tokens.add(tokenMsg.one);
-        return tokens;
+        return tokenMsg.tokens();
     }
     
     public void handleTokensReceived(Event ev) {

@@ -36,17 +36,17 @@ public class UserTokenService {
 
 	public void registerCustomer(Event ev) {
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-		CustomerMsg customer = ev.getArgument(0, CustomerMsg.class);
-		registeredUsers.put(customer.accountID, customer.user);
-        Event event = new Event(CUSTOMER_REG_RES, new Object[] {customer.accountID, correlationId});
+		Customer customer = ev.getArgument(0, Customer.class);
+		registeredUsers.put(customer.accountID(), customer.user());
+        Event event = new Event(CUSTOMER_REG_RES, new Object[] {customer.accountID(), correlationId});
 		queue.publish(event);
     }
 
     public void registerMerchant(Event ev) {
-		MerchantMsg merchant = ev.getArgument(0, MerchantMsg.class);
+		Merchant merchant = ev.getArgument(0, Merchant.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-		registeredUsers.put(merchant.accountID, merchant.user);
-        Event event = new Event(MERCHANT_REG_RES, new Object[] {merchant.accountID, correlationId});
+		registeredUsers.put(merchant.accountID(), merchant.user());
+        Event event = new Event(MERCHANT_REG_RES, new Object[] {merchant.accountID(), correlationId});
 		queue.publish(event);
     }
 
@@ -63,9 +63,8 @@ public class UserTokenService {
 		int count = ev.getArgument(1, Integer.class);
 		CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
 		ArrayList<UUID> tokens = createTokens(count);
-		TokenMsg tokenMsg = new TokenMsg();
         for (UUID token: tokens) this.tokenMap.put(token, customerAccountID);
-		tokenMsg.one = tokens.get(0);
+		TokenMsg tokenMsg = new TokenMsg(tokens);
 		Event event = new Event(TOKEN_RES, new Object[] {tokenMsg, correlationId});
 		queue.publish(event);
 	}
