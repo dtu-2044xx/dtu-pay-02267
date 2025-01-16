@@ -53,11 +53,11 @@ public class DtuPayResource {
         }
     }
 
-    @Path("/tokens/{customerAccountID}/{count}")
+    @Path("/tokens/{customerAccountID}")
     @GET
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public ArrayList<UUID> requestTokens(@PathParam("customerAccountID") String customerAccountID, @PathParam("count") int count) {
+    public ArrayList<UUID> requestTokens(@PathParam("customerAccountID") String customerAccountID, @QueryParam("count") int count) {
         return service.requestTokens(customerAccountID, count);
     }
 

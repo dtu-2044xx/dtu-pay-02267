@@ -58,7 +58,9 @@ public class DtuPay {
     }
 
     public ArrayList<UUID> requestTokens(String customerAccountID, int count) {
-        return target.path("/dtu-pay/tokens/" + customerAccountID + "/" + count).request()
-            .get(new GenericType<ArrayList<UUID>>(){});
+        return target.path("/dtu-pay/tokens/" + customerAccountID)
+        .queryParam("count", count)
+        .request()
+        .get(new GenericType<ArrayList<UUID>>(){});
     }
 }
