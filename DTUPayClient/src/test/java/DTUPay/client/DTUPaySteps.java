@@ -2,7 +2,6 @@ package DTUPay.client;
 
 import io.cucumber.java.en.*;
 import io.cucumber.java.After;
-import io.cucumber.java.Before;
 
 import static org.junit.Assert.*;
 import dtu.ws.fastmoney.*;
@@ -39,14 +38,9 @@ public class DTUPaySteps {
     }
 
     @Given("the customer is registered with DTU Pay using their bank account")
-    public void theCustomerIsRegisteredWithDTUPayUsingTheirBankAccount() {
+    public void theCustomerIsRegisteredWithDTUPayUsingTheirBankAccount() throws InvalidRegistrationException {
         Customer customer = new Customer(customerUser, customerAccountID);
-        try {
-            dtupay.register(customer);
-        } catch (InvalidRegistrationException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
+        dtupay.register(customer);
     }
 
     @Given("a merchant with name {string}, last name {string}, and CPR {string}")
