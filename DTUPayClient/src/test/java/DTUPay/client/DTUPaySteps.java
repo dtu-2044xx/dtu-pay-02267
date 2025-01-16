@@ -32,14 +32,14 @@ public class DTUPaySteps {
     }
 
     @Given("the customer is registered with the bank with an initial balance of {int} kr")
-    public void theCustomerIsRegisteredWithTheBankWithAnInitialBalanceOfKr(int amount) 
-            throws BankServiceException_Exception  {
-                customerAccountID = bank.createAccountWithBalance(customerUser, new BigDecimal(amount));
-                accounts.add(customerAccountID);
-            }
-            
-            @Given("the customer is registered with DTU Pay using their bank account")
-            public void theCustomerIsRegisteredWithDTUPayUsingTheirBankAccount() {
+    public void theCustomerIsRegisteredWithTheBankWithAnInitialBalanceOfKr(int amount)
+            throws BankServiceException_Exception {
+        customerAccountID = bank.createAccountWithBalance(customerUser, new BigDecimal(amount));
+        accounts.add(customerAccountID);
+    }
+
+    @Given("the customer is registered with DTU Pay using their bank account")
+    public void theCustomerIsRegisteredWithDTUPayUsingTheirBankAccount() {
         Customer customer = new Customer(customerUser, customerAccountID);
         try {
             dtupay.register(customer);
@@ -48,53 +48,54 @@ public class DTUPaySteps {
             e.printStackTrace();
         }
     }
-    
+
     @Given("a merchant with name {string}, last name {string}, and CPR {string}")
     public void aMerchantWithNameLastNameAndCPR(String firstName, String lastName, String cpr) {
         merchantUser.setFirstName(firstName);
         merchantUser.setLastName(lastName);
         merchantUser.setCprNumber(cpr);
     }
-    
+
     @Given("the merchant is registered with the bank with an initial balance of {int} kr")
     public void theMerchantIsRegisteredWithTheBankWithAnInitialBalanceOfKr(int amount)
-    throws BankServiceException_Exception {
-                merchantAccountID = bank.createAccountWithBalance(merchantUser, new BigDecimal(amount));
-                accounts.add(merchantAccountID);
-            }
-            
-            @Given("the merchant is registered with DTU Pay using their bank account")
-            public void theMerchantIsRegisteredWithDTUPayUsingTheirBankAccount() {
+            throws BankServiceException_Exception {
+        merchantAccountID = bank.createAccountWithBalance(merchantUser, new BigDecimal(amount));
+        accounts.add(merchantAccountID);
+    }
+
+    @Given("the merchant is registered with DTU Pay using their bank account")
+    public void theMerchantIsRegisteredWithDTUPayUsingTheirBankAccount() {
         Merchant merchant = new Merchant(merchantUser, merchantAccountID);
         dtupay.register(merchant);
     }
-    
+
     @When("the merchant initiates a payment for {int} kr by the customer")
-    public void theMerchantInitiatesAPaymentForKrByTheCustomer(Integer amount) throws UnknownIDException, TokenNotExistingException {
+    public void theMerchantInitiatesAPaymentForKrByTheCustomer(Integer amount)
+            throws UnknownIDException, TokenNotExistingException {
         usedToken = tokens.removeFirst();
         try {
             successful = dtupay.pay(amount, usedToken, merchantAccountID);
         } catch (Exception e) {
-           this.e = e;
-           successful = false;
+            this.e = e;
+            successful = false;
         }
     }
-    
+
     @Then("the payment is successful")
     public void thePaymentIsSuccessful() {
         assertTrue(successful);
     }
-    
+
     @Then("the balance of the customer at the bank is {int} kr")
     public void theBalanceOfTheCustomerAtTheBankIsKr(int amount) throws BankServiceException_Exception {
         assertEquals(new BigDecimal(amount), bank.getAccount(customerAccountID).getBalance());
     }
-    
+
     @Then("the balance of the merchant at the bank is {int} kr")
     public void theBalanceOfTheMerchantAtTheBankIsKr(int amount) throws BankServiceException_Exception {
         assertEquals(new BigDecimal(amount), bank.getAccount(merchantAccountID).getBalance());
     }
-    
+
     @Given("the customer has {int} token")
     public void the_customer_has_token(int count) {
         tokens = dtupay.requestTokens(customerAccountID, count);
@@ -103,15 +104,15 @@ public class DTUPaySteps {
 
     @Then("an error message is given saying {string}")
     public void an_error_message_is_given_saying(String s) {
-        assert(e.getMessage().endsWith(s));
+        assert (e.getMessage().endsWith(s));
     }
 
     @When("the customer registers with DTU Pay again with the same bank account")
     public void the_customer_registers_with_DTU_Pay_again_with_the_same_bank_account() {
-        try{
+        try {
             Customer customer = new Customer(customerUser, customerAccountID);
             dtupay.register(customer);
-        }catch(Exception ex){
+        } catch (Exception ex) {
             this.e = ex;
         }
     }
