@@ -8,7 +8,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import messaging.Event;
 import messaging.MessageQueue;
 
-import dtu.ws.fastmoney.*;
+
+import dtu.ws.fastmoney.BankService;
+import dtu.ws.fastmoney.BankServiceException_Exception;
+import dtu.ws.fastmoney.BankServiceService;
 
 public class PaymentService {
 
@@ -32,16 +35,24 @@ public class PaymentService {
 		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		correlations.put(correlationId, new CompletableFuture<>());
 		Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[] {paymentReq.customerToken(), correlationId});
+		System.out.println(paymentReq);
 		queue.publish(event);
 		String customerAccountID = (String) correlations.get(correlationId).join();
+		System.out.println("Continuing to bank" + customerAccountID);
 		try {
+			System.out.println(bank.getAccountByCprNumber("030757-4422"));
+			System.out.println(bank.getAccountByCprNumber("131764-3047"));
 			bank.transferMoneyFromTo(customerAccountID, paymentReq.merchantAccountID(), new BigDecimal(paymentReq.amount()), "-");
-		} catch (BankServiceException_Exception e) {}
-		event = new Event(PAYMENT_RES, new Object[] {true, correlationId});
+		} catch (BankServiceException_Exception e) {
+			System.out.println(e);
+		}
+		event = new Event(PAYMENT_RES, new Object[] {correlationId});
 		queue.publish(event);
+		System.out.println("Sent Payment Res");
 	}
 
 	public void handleTokenToCustomer(Event ev) {
+		System.out.println("Got Token Res");
         String customerAccountId = ev.getArgument(0, String.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
         correlations.get(correlationId).complete(customerAccountId);

@@ -19,11 +19,21 @@ services:
         condition: service_healthy
       user-token-service:
         condition: service_started
+      payment-service:
+        condition: service_started
 
   user-token-service:
     build: ../DTUPayUserToken
     image: user-token
     container_name: dtu-pay-user-token-service
+    depends_on:
+      rabbitMq:
+        condition: service_healthy
+
+  payment-service:
+    build: ../DTUPayPayMng
+    image: payment
+    container_name: dtu-pay-payment-service
     depends_on:
       rabbitMq:
         condition: service_healthy

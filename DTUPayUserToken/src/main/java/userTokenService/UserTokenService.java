@@ -11,6 +11,8 @@ import dtu.ws.fastmoney.*;
 
 public class UserTokenService {
 
+	private BankService bank =  new BankServiceService().getBankServicePort();
+
 	private HashMap<String, User> registeredUsers = new HashMap<>();
 	private HashMap<UUID, String> tokenMap = new HashMap<>();
 	private static final String CUSTOMER_REG_REQ = "CustomerRegistrationRequested";
@@ -84,9 +86,17 @@ public class UserTokenService {
     }
 
 	public void tokenToCustomer(Event ev) {
+		try {
+			System.out.println("CUST" + bank.getAccountByCprNumber("030757-4422"));
+			System.out.println("MERCH" + bank.getAccountByCprNumber("131764-3047"));
+		} catch (BankServiceException_Exception e) {
+			System.out.println(e);
+		}
 		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		UUID customerToken = ev.getArgument(0, UUID.class);
+		System.out.println("Token: " + customerToken);
 		String customerAccountId = tokenMap.get(customerToken);
+		System.out.println("AccountID: " + customerAccountId);
 		Event event = new Event(TOKEN_TO_CUSTOMER_RES, new Object[] {customerAccountId, correlationId});
 		queue.publish(event);
 	}

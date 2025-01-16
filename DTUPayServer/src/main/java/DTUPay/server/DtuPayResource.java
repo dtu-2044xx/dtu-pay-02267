@@ -35,22 +35,9 @@ public class DtuPayResource {
     @Path("/payments")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response pay(Payment payment) throws BankServiceException_Exception {
-        try {
-            service.pay(payment.amount(), payment.customerToken(), payment.merchantAccountId());
-            return Response.status(Response.Status.OK)
-                    .build();
-        } catch (UnknownIDException e) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(new ErrorResponse(ErrorType.UNKNOWN_ID, e.getMessage()))
-                    .type(MediaType.APPLICATION_JSON)
-                    .build();
-        } catch (TokenNotExisingException e) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(new ErrorResponse(ErrorType.TOKEN_NOT_EXISTING, e.getMessage()))
-                    .type(MediaType.APPLICATION_JSON)
-                    .build();
-        }
+    public Response pay(Payment payment) {
+        service.pay(payment.amount(), payment.customerToken(), payment.merchantAccountId());
+        return Response.status(Response.Status.OK).build();
     }
 
     @Path("/tokens/{customerAccountID}")

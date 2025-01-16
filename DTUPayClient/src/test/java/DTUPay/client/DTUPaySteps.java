@@ -73,11 +73,13 @@ public class DTUPaySteps {
     
     @Then("the balance of the customer at the bank is {int} kr")
     public void theBalanceOfTheCustomerAtTheBankIsKr(int amount) throws BankServiceException_Exception {
+        System.out.println("getBalance: customer: " + customerAccountID);
         assertEquals(new BigDecimal(amount), bank.getAccount(customerAccountID).getBalance());
     }
     
     @Then("the balance of the merchant at the bank is {int} kr")
     public void theBalanceOfTheMerchantAtTheBankIsKr(int amount) throws BankServiceException_Exception {
+        System.out.println("getBalance: merchant: " + merchantAccountID);
         assertEquals(new BigDecimal(amount), bank.getAccount(merchantAccountID).getBalance());
     }
     

@@ -26,8 +26,8 @@ public class DtuPayService {
 	private static final String UNREGISTER_RES = "UnregistrationCompleted";
 	private static final String TOKEN_REQ = "TokensRequested";
 	private static final String TOKEN_RES = "TokensCompleted";
-	private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
-	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
+    private static final String PAYMENT_REQ = "PaymentRequested";
+	private static final String PAYMENT_RES = "PaymentCompleted";
 
     public DtuPayService(MessageQueue queue) {
         this.queue = queue;
@@ -35,7 +35,7 @@ public class DtuPayService {
         queue.addHandler(MERCHANT_REG_RES, this::handleRegistrationComplete);
         queue.addHandler(UNREGISTER_RES, this::handleUnregistration);
         queue.addHandler(TOKEN_RES, this::handleTokensReceived);
-        queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::handleTokenToCustomer);
+        queue.addHandler(PAYMENT_RES, this::handlePayment);
     }
 
     public String register(Customer customer) {
@@ -60,24 +60,26 @@ public class DtuPayService {
         correlations.get(correlationId).complete(accountId);
     }
 
-    public void pay(Integer amount, UUID customerToken, String merchantAccountId) throws UnknownIDException, TokenNotExisingException, BankServiceException_Exception {
+    public void pay(Integer amount, UUID customerToken, String merchantAccountId) {
+        try {
+            System.out.println("Customer: " + bank.getAccountByCprNumber("030757-4422"));
+        } catch (BankServiceException_Exception e) {
+            System.out.println(e);
+        }
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[] {customerToken, correlationId});
+        System.out.println("customerToken: " + customerToken);
+        Event event = new Event(PAYMENT_REQ, new Object[] {new PaymentReq(amount, customerToken, merchantAccountId), correlationId});
+        System.out.println("Sent Payment Req");
         queue.publish(event);
-        String customerAccountId = (String) correlations.get(correlationId).join();
-        if(customerAccountId == null) {
-            throw new TokenNotExisingException("Unknown customer token was used for the payment");
-        }
-        bank.transferMoneyFromTo(customerAccountId, merchantAccountId, new BigDecimal(amount), "-"); 
-    }
-    
-    public void handleTokenToCustomer(Event ev) {
-        String customerAccountId = ev.getArgument(0, String.class);
-        CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-        correlations.get(correlationId).complete(customerAccountId);
     }
 
+    public void handlePayment(Event ev) {
+        CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
+        correlations.get(correlationId).complete(new Object());
+        System.out.println("GOT PAYMENT RES");
+    }
+    
     public ArrayList<UUID> requestTokens(String customerAccountID, int count) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
