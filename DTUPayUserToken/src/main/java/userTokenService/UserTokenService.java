@@ -48,6 +48,7 @@ public class UserTokenService {
     }
 	
 	public void registerUser(User user, CorrelationId correlationId) {
+		user.setId(UUID.randomUUID());
 		registeredUsers.add(user);
 		String topic = (user instanceof Customer) ? CUSTOMER_REG_RES : MERCHANT_REG_RES;
 		Event event = new Event(topic, new Object[] {user.getId().toString(), correlationId});

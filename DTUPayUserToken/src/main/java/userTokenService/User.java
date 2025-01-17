@@ -30,7 +30,6 @@ public class User extends dtu.ws.fastmoney.User implements Serializable {
         return this.id;
     }
 
-    // Should never be used, but is required for JSON serialization.
     public void setId(UUID id) {
         this.id = id;
     }
