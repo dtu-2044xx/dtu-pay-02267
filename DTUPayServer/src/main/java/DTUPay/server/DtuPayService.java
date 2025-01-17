@@ -1,10 +1,5 @@
 package DTUPay.server;
 
-import dtu.ws.fastmoney.BankService;
-import dtu.ws.fastmoney.BankServiceException_Exception;
-import dtu.ws.fastmoney.BankServiceService;
-
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -15,8 +10,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import messaging.*;
 
 public class DtuPayService {
-
-    private BankService bank = new BankServiceService().getBankServicePort();
     private Map<CorrelationId, CompletableFuture<Object>> correlations = new ConcurrentHashMap<>();
     private MessageQueue queue;
     private static final String CUSTOMER_REG_REQ = "CustomerRegistrationRequested";
@@ -29,6 +22,8 @@ public class DtuPayService {
     private static final String TOKEN_RES = "TokensCompleted";
     private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
     private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
+    private static final String PAYMENT_REQ = "PaymentRequested";
+	private static final String PAYMENT_RES = "PaymentCompleted";
     private static final String EXCEPTION_EVENT = "ExceptionOcurred";
     private static final HashMap<String, Class<? extends Exception>> exceptionMap = new HashMap<>();
 
@@ -40,6 +35,7 @@ public class DtuPayService {
         queue.addHandler(TOKEN_RES, this::handleTokensReceived);
         queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::handleTokenToCustomer);
         queue.addHandler(EXCEPTION_EVENT, this::handleException);
+        queue.addHandler(PAYMENT_RES, this::handlePayment);
         initExceptionMap();
     }
 
@@ -78,10 +74,10 @@ public class DtuPayService {
         } catch (Exception e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
-        } 
+        }
     }
 
-    public void pay(Integer amount, UUID customerToken, String merchantAccountId) throws UnknownIDException, TokenNotExisingException, TokenUsedTwiceException, BankServiceException_Exception {
+    public void pay(Integer amount, UUID customerToken, String merchantAccountId) throws UnknownIDException, TokenNotExisingException, TokenUsedTwiceException {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[] {customerToken, correlationId});
@@ -94,7 +90,12 @@ public class DtuPayService {
         if(response.isUsedTwice()) {
             throw new TokenUsedTwiceException("Customer token is already used");
         }
-        bank.transferMoneyFromTo(response.customerAccountId(), merchantAccountId, new BigDecimal(amount), "-"); 
+
+        correlationId = CorrelationId.randomId();
+        correlations.put(correlationId, new CompletableFuture<>());
+        event = new Event(PAYMENT_REQ, new Object[] {new PaymentReq(amount, response.customerAccountId(), merchantAccountId), correlationId});
+        queue.publish(event);
+        correlations.get(correlationId).join();
     }
     
     public void handleTokenToCustomer(Event ev) {
@@ -104,6 +105,11 @@ public class DtuPayService {
         correlations.get(correlationId).complete(new TokenValidationResponse(customerAccountId, tokenIsUsedTwice));
     }
 
+    public void handlePayment(Event ev) {
+        CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
+        correlations.get(correlationId).complete(new Object());
+    }
+    
     public ArrayList<UUID> requestTokens(String customerAccountID, int count) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());

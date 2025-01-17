@@ -19,6 +19,10 @@
     {
       "name": "User management",
       "path": "../DTUPayUserToken"
+    },
+    {
+      "name": "Pay Management",
+      "path": "../DTUPayPayMng"
     }
   ],
   "settings": {}

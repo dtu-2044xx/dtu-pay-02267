@@ -11,6 +11,8 @@ import dtu.ws.fastmoney.*;
 
 public class UserTokenService {
 
+	private BankService bank =  new BankServiceService().getBankServicePort();
+
 	private HashMap<String, User> registeredUsers = new HashMap<>();
 	private HashMap<UUID, String> tokenMap = new HashMap<>();
 	private HashMap<UUID, String> usedTokenMap = new HashMap<>();

@@ -3,7 +3,6 @@ package DTUPay.server;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import dtu.ws.fastmoney.BankServiceException_Exception;
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -45,7 +44,7 @@ public class DtuPayResource {
     @Path("/payments")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response pay(Payment payment) throws BankServiceException_Exception {
+    public Response pay(Payment payment) {
         try {
             service.pay(payment.amount(), payment.customerToken(), payment.merchantAccountId());
             return Response.status(Response.Status.OK)

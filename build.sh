@@ -10,6 +10,10 @@ pushd DTUPayUserToken
 /bin/bash build.sh
 popd
 
+pushd DTUPayPayMng
+/bin/bash build.sh
+popd
+
 pushd DTUPayServer
 /bin/bash build.sh
 popd
