@@ -7,11 +7,7 @@ import java.util.UUID;
 import messaging.Event;
 import messaging.MessageQueue;
 
-import dtu.ws.fastmoney.*;
-
 public class UserTokenService {
-
-	private BankService bank =  new BankServiceService().getBankServicePort();
 
 	private HashMap<String, User> registeredUsers = new HashMap<>();
 	private HashMap<UUID, String> tokenMap = new HashMap<>();
@@ -42,7 +38,7 @@ public class UserTokenService {
 	public void registerCustomer(Event ev) {
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		Customer customer = ev.getArgument(0, Customer.class);
-		if (registeredUsers.containsKey(customer.getAccountID())) {
+		if (registeredUsers.containsKey(customer.getBankAccountID())) {
 			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"),correlationId });
 			queue.publish(event);
 		} else {
@@ -50,8 +46,8 @@ public class UserTokenService {
 			user.setCprNumber(customer.getCprNumber());
 			user.setFirstName(customer.getFirstName());
 			user.setLastName(customer.getLastName());
-			registeredUsers.put(customer.getAccountID(), user);
-			Event event = new Event(CUSTOMER_REG_RES, new Object[] {customer.getAccountID(), correlationId});
+			registeredUsers.put(customer.getBankAccountID(), user);
+			Event event = new Event(CUSTOMER_REG_RES, new Object[] {customer.getBankAccountID(), correlationId});
 			queue.publish(event);
 		}
     }
@@ -63,8 +59,8 @@ public class UserTokenService {
 		user.setCprNumber(merchant.getCprNumber());
 		user.setFirstName(merchant.getFirstName());
 		user.setLastName(merchant.getLastName());
-		registeredUsers.put(merchant.getAccountID(), user);
-        Event event = new Event(MERCHANT_REG_RES, new Object[] {merchant.getAccountID(), correlationId});
+		registeredUsers.put(merchant.getBankAccountID(), user);
+        Event event = new Event(MERCHANT_REG_RES, new Object[] {merchant.getBankAccountID(), correlationId});
 		queue.publish(event);
     }
 
