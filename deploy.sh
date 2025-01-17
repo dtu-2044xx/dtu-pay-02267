@@ -3,6 +3,6 @@
 set -e
 
 pushd DTUPayServer
-docker compose up --force-recreate --detach
+docker compose up --detach
 docker image prune -f
 popd
