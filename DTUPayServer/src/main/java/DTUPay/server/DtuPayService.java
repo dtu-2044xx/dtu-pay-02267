@@ -61,9 +61,9 @@ public class DtuPayService {
     }
     
     public void handleRegistrationComplete(Event ev) {
-        String accountId = ev.getArgument(0, String.class);
+        String id = ev.getArgument(0, String.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-        correlations.get(correlationId).complete(accountId);
+        correlations.get(correlationId).complete(id);
     }
 
     public void handleException(Event ev){

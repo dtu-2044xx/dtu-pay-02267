@@ -9,7 +9,7 @@ import messaging.MessageQueue;
 
 public class UserTokenService {
 
-	private HashMap<String, User> registeredUsers = new HashMap<>();
+	private ArrayList<User> registeredUsers = new ArrayList<>();
 	private HashMap<UUID, String> tokenMap = new HashMap<>();
 	private HashMap<UUID, String> usedTokenMap = new HashMap<>();
 	private static final String CUSTOMER_REG_REQ = "CustomerRegistrationRequested";
@@ -28,46 +28,43 @@ public class UserTokenService {
 
 	public UserTokenService(MessageQueue queue) {
 		this.queue = queue;
-		this.queue.addHandler(CUSTOMER_REG_REQ, this::registerCustomer);
-		this.queue.addHandler(MERCHANT_REG_REQ, this::registerMerchant);
+		this.queue.addHandler(CUSTOMER_REG_REQ, this::policyRegisterCustomer);
+		this.queue.addHandler(MERCHANT_REG_REQ, this::policyRegisterMerchant);
 		this.queue.addHandler(UNREGISTER_REQ, this::unregister);
 		this.queue.addHandler(TOKEN_REQ, this::requestTokens);
 		this.queue.addHandler(TOKEN_TO_CUSTOMER_REQ, this::tokenToCustomer);
 	}
 
-	public void registerCustomer(Event ev) {
+	public void policyRegisterCustomer(Event ev) {
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		Customer customer = ev.getArgument(0, Customer.class);
-		if (registeredUsers.containsKey(customer.getBankAccountID())) {
+		boolean bankAccountIsAlreadyRegistred = registeredUsers.stream().filter(u -> (u.getBankAccountID().equals(customer.getBankAccountID()))).toArray().length > 0;
+		if (bankAccountIsAlreadyRegistred) {
 			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"),correlationId });
 			queue.publish(event);
 		} else {
-			User user = new User();
-			user.setCprNumber(customer.getCprNumber());
-			user.setFirstName(customer.getFirstName());
-			user.setLastName(customer.getLastName());
-			registeredUsers.put(customer.getBankAccountID(), user);
-			Event event = new Event(CUSTOMER_REG_RES, new Object[] {customer.getBankAccountID(), correlationId});
-			queue.publish(event);
+			registerUser(customer, correlationId);
 		}
     }
+	
+	public void registerUser(User user, CorrelationId correlationId) {
+		registeredUsers.add(user);
+		String topic = (user instanceof Customer) ? CUSTOMER_REG_RES : MERCHANT_REG_RES;
+		Event event = new Event(topic, new Object[] {user.getId().toString(), correlationId});
+		queue.publish(event);
+	}
 
-    public void registerMerchant(Event ev) {
+    public void policyRegisterMerchant(Event ev) {
 		Merchant merchant = ev.getArgument(0, Merchant.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-		User user = new User();
-		user.setCprNumber(merchant.getCprNumber());
-		user.setFirstName(merchant.getFirstName());
-		user.setLastName(merchant.getLastName());
-		registeredUsers.put(merchant.getBankAccountID(), user);
-        Event event = new Event(MERCHANT_REG_RES, new Object[] {merchant.getBankAccountID(), correlationId});
-		queue.publish(event);
+		registerUser(merchant, correlationId);
     }
 
 	public void unregister(Event ev) {
-		String id = ev.getArgument(0, String.class);
+		String idString = ev.getArgument(0, String.class);
+		UUID id = UUID.fromString(idString);
 		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-		registeredUsers.remove(id);
+		registeredUsers.removeIf(u -> (u.getId().equals(id)));
 		Event event = new Event(UNREGISTER_RES, new Object[] {correlationId});
 		queue.publish(event);
 	}

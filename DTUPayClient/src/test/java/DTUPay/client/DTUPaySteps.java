@@ -22,6 +22,8 @@ public class DTUPaySteps {
     private ArrayList<UUID> tokens = new ArrayList<>();
     private ArrayList<String> accounts = new ArrayList<>();
     private Exception e;
+    private String customerId;
+    private String merchantId;
 
     @Given("a customer with name {string}, last name {string}, and CPR {string}")
     public void aCustomerWithNameLastNameAndCPR(String firstName, String lastName, String cpr) {
@@ -47,7 +49,7 @@ public class DTUPaySteps {
     @Given("the customer is registered with DTU Pay using their bank account")
     public void theCustomerIsRegisteredWithDTUPayUsingTheirBankAccount() throws InvalidRegistrationException {
         Customer customer = new Customer(customerUser, customerAccountID);
-        dtupay.register(customer);
+        customerId = dtupay.register(customer);
     }
 
     @Given("a merchant with name {string}, last name {string}, and CPR {string}")
@@ -74,7 +76,7 @@ public class DTUPaySteps {
     @Given("the merchant is registered with DTU Pay using their bank account")
     public void theMerchantIsRegisteredWithDTUPayUsingTheirBankAccount() {
         Merchant merchant = new Merchant(merchantUser, merchantAccountID);
-        dtupay.register(merchant);
+        merchantId = dtupay.register(merchant);
     }
 
     @When("the merchant initiates a payment for {int} kr by the customer")
@@ -152,8 +154,8 @@ public class DTUPaySteps {
 
     @After
     public void unregister() throws BankServiceException_Exception {
-        dtupay.unregister(customerAccountID);
-        dtupay.unregister(merchantAccountID);
+        dtupay.unregister(customerId);
+        dtupay.unregister(merchantId);
 
         for (String account : accounts) {
             bank.retireAccount(account);
