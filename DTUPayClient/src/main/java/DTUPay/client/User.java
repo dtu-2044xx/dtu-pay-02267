@@ -34,4 +34,12 @@ public class User extends dtu.ws.fastmoney.User implements Serializable {
     public void setId(UUID id) {
         this.id = id;
     }
+
+    public dtu.ws.fastmoney.User getFMUser() {
+        dtu.ws.fastmoney.User u = new dtu.ws.fastmoney.User();
+        u.setCprNumber(this.cprNumber);
+        u.setFirstName(this.firstName);
+        u.setLastName(this.lastName);
+        return u;
+    }
 }
