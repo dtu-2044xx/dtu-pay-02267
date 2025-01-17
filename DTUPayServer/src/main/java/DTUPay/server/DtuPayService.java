@@ -41,6 +41,8 @@ public class DtuPayService {
 
     private void initExceptionMap(){
         exceptionMap.put("InvalidRegistration", InvalidRegistrationException.class);
+        exceptionMap.put("TokenNotExising",TokenNotExisingException.class);
+        exceptionMap.put("TokenUsedTwice",TokenUsedTwiceException.class);
         
     }
 
@@ -72,28 +74,16 @@ public class DtuPayService {
         try {
             correlations.get(correlationId).completeExceptionally(exceptionMap.get(er.exceptionType()).getConstructor(String.class).newInstance(er.errorMessage()));
         } catch (Exception e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
     }
 
-    public void pay(Integer amount, UUID customerToken, String merchantAccountId) throws UnknownIDException, TokenNotExisingException, TokenUsedTwiceException {
+    public void pay(Integer amount, UUID customerToken, String merchantAccountId) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[] {customerToken, correlationId});
+        Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[]{customerToken, correlationId}); 
         queue.publish(event);
-        TokenValidationResponse response = (TokenValidationResponse) correlations.get(correlationId).join();
-        
-        if(response.customerAccountId() == null) {
-            throw new TokenNotExisingException("Unknown customer token was used for the payment");
-        }
-        if(response.isUsedTwice()) {
-            throw new TokenUsedTwiceException("Customer token is already used");
-        }
-
-        correlationId = CorrelationId.randomId();
-        correlations.put(correlationId, new CompletableFuture<>());
-        event = new Event(PAYMENT_REQ, new Object[] {new PaymentReq(amount, response.customerAccountId(), merchantAccountId), correlationId});
+        event = new Event(PAYMENT_REQ, new Object[]{merchantAccountId, amount, correlationId});
         queue.publish(event);
         correlations.get(correlationId).join();
     }

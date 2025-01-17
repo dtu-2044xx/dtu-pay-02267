@@ -1,3 +1,11 @@
 package paymentService;
 
-public record PaymentReq(Integer amount, String customerAccountID, String merchantAccountID) {}
+public class PaymentReq {
+    public Integer amount;
+    public String customerAccountID;
+    public String merchantAccountID;
+
+    public boolean isReady() {
+        return (amount != null && customerAccountID != null && merchantAccountID != null);
+    }
+}

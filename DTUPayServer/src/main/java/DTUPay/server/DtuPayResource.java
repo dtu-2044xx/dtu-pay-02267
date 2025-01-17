@@ -2,6 +2,7 @@ package DTUPay.server;
 
 import java.util.ArrayList;
 import java.util.UUID;
+import java.util.concurrent.CompletionException;
 
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.*;
@@ -49,20 +50,13 @@ public class DtuPayResource {
             service.pay(payment.amount(), payment.customerToken(), payment.merchantAccountId());
             return Response.status(Response.Status.OK)
                     .build();
-        } catch (UnknownIDException e) {
+        }  catch (CompletionException e) {
+            ErrorType errorType = null; 
+            String errorMessage = e.getMessage();       
+            if (errorMessage.contains("TokenNotExisingException")) errorType = ErrorType.TOKEN_NOT_EXISTING;
+            else if (errorMessage.contains("TokenUsedTwiceException")) errorType = ErrorType.TOKEN_USED_TWICE;
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(new ErrorResponse(ErrorType.UNKNOWN_ID, e.getMessage()))
-                    .type(MediaType.APPLICATION_JSON)
-                    .build();
-        } catch (TokenUsedTwiceException e) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(new ErrorResponse(ErrorType.TOKEN_USED_TWICE, e.getMessage()))
-                    .type(MediaType.APPLICATION_JSON)
-                    .build();
-        }
-        catch (TokenNotExisingException e) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(new ErrorResponse(ErrorType.TOKEN_NOT_EXISTING, e.getMessage()))
+                    .entity(new ErrorResponse(errorType, e.getMessage()))
                     .type(MediaType.APPLICATION_JSON)
                     .build();
         }

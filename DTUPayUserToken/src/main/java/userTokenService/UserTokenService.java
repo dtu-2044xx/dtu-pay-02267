@@ -89,15 +89,24 @@ public class UserTokenService {
 
 	public void tokenToCustomer(Event ev) {
 		UUID customerToken = ev.getArgument(0, UUID.class);
-		String usedToken = usedTokenMap.get(customerToken);
-		Boolean tokenIsUsedTwice = false;
-		if(usedToken != null) {
-			tokenIsUsedTwice = true;
-		}
 		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
+		String usedToken = usedTokenMap.get(customerToken);
+		
+		if(usedToken != null) {
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("TokenUsedTwice", "Customer token is already used"),correlationId });
+			queue.publish(event);
+			return;
+		}
+		
 		String customerAccountId = tokenMap.get(customerToken);
+		if(customerAccountId == null) {
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("TokenNotExising", "Unknown customer token was used for the payment"),correlationId });
+			queue.publish(event);
+			return;
+		}
+
 		usedTokenMap.put(customerToken, customerAccountId);
-		Event event = new Event(TOKEN_TO_CUSTOMER_RES, new Object[] {customerAccountId, correlationId, tokenIsUsedTwice});
+		Event event = new Event(TOKEN_TO_CUSTOMER_RES, new Object[] {customerAccountId, correlationId});
 		queue.publish(event);
 	}
 }
