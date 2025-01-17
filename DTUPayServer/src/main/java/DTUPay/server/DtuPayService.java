@@ -1,10 +1,5 @@
 package DTUPay.server;
 
-import dtu.ws.fastmoney.BankService;
-import dtu.ws.fastmoney.BankServiceException_Exception;
-import dtu.ws.fastmoney.BankServiceService;
-
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
@@ -14,8 +9,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import messaging.*;
 
 public class DtuPayService {
-
-    private BankService bank = new BankServiceService().getBankServicePort();
     private Map<CorrelationId, CompletableFuture<Object>> correlations = new ConcurrentHashMap<>();
     private MessageQueue queue;
     private static final String CUSTOMER_REG_REQ = "CustomerRegistrationRequested";
@@ -61,23 +54,16 @@ public class DtuPayService {
     }
 
     public void pay(Integer amount, UUID customerToken, String merchantAccountId) {
-        try {
-            System.out.println("Customer: " + bank.getAccountByCprNumber("030757-4422"));
-        } catch (BankServiceException_Exception e) {
-            System.out.println(e);
-        }
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        System.out.println("customerToken: " + customerToken);
         Event event = new Event(PAYMENT_REQ, new Object[] {new PaymentReq(amount, customerToken, merchantAccountId), correlationId});
-        System.out.println("Sent Payment Req");
         queue.publish(event);
+        correlations.get(correlationId).join();
     }
 
     public void handlePayment(Event ev) {
         CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
         correlations.get(correlationId).complete(new Object());
-        System.out.println("GOT PAYMENT RES");
     }
     
     public ArrayList<UUID> requestTokens(String customerAccountID, int count) {

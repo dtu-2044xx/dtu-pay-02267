@@ -3,7 +3,6 @@ package DTUPay.server;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import dtu.ws.fastmoney.BankServiceException_Exception;
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
