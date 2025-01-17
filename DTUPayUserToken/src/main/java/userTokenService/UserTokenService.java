@@ -41,7 +41,7 @@ public class UserTokenService {
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		Customer customer = ev.getArgument(0, Customer.class);
 		if (registeredUsers.containsKey(customer.getAccountID())) {
-			Event event = new Event(EXCEPTION_EVENT, new Object[] {"Bank account already registered at DTU Pay",correlationId });
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"),correlationId });
 			queue.publish(event);
 		} else {
 			User user = new User();

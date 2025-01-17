@@ -6,6 +6,7 @@ import dtu.ws.fastmoney.BankServiceService;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -19,16 +20,17 @@ public class DtuPayService {
     private Map<CorrelationId, CompletableFuture<Object>> correlations = new ConcurrentHashMap<>();
     private MessageQueue queue;
     private static final String CUSTOMER_REG_REQ = "CustomerRegistrationRequested";
-	private static final String MERCHANT_REG_REQ = "MerchantRegistrationRequested";
-	private static final String CUSTOMER_REG_RES = "CustomerRegistrationCompleted";
-	private static final String MERCHANT_REG_RES = "MerchantRegistrationCompleted";
-	private static final String UNREGISTER_REQ = "UnregistrationRequested";
-	private static final String UNREGISTER_RES = "UnregistrationCompleted";
-	private static final String TOKEN_REQ = "TokensRequested";
-	private static final String TOKEN_RES = "TokensCompleted";
-	private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
-	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
+    private static final String MERCHANT_REG_REQ = "MerchantRegistrationRequested";
+    private static final String CUSTOMER_REG_RES = "CustomerRegistrationCompleted";
+    private static final String MERCHANT_REG_RES = "MerchantRegistrationCompleted";
+    private static final String UNREGISTER_REQ = "UnregistrationRequested";
+    private static final String UNREGISTER_RES = "UnregistrationCompleted";
+    private static final String TOKEN_REQ = "TokensRequested";
+    private static final String TOKEN_RES = "TokensCompleted";
+    private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
+    private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
     private static final String EXCEPTION_EVENT = "ExceptionOcurred";
+    private static final HashMap<String, Class<? extends Exception>> exceptionMap = new HashMap<>();
 
     public DtuPayService(MessageQueue queue) {
         this.queue = queue;
@@ -38,6 +40,12 @@ public class DtuPayService {
         queue.addHandler(TOKEN_RES, this::handleTokensReceived);
         queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::handleTokenToCustomer);
         queue.addHandler(EXCEPTION_EVENT, this::handleException);
+        initExceptionMap();
+    }
+
+    private void initExceptionMap(){
+        exceptionMap.put("InvalidRegistration", InvalidRegistrationException.class);
+        
     }
 
     public String register(Customer customer) throws InvalidRegistrationException{
@@ -64,8 +72,13 @@ public class DtuPayService {
 
     public void handleException(Event ev){
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-        String message = ev.getArgument(0,String.class);
-        correlations.get(correlationId).completeExceptionally(new InvalidRegistrationException(message));
+        ExceptionResponse er = ev.getArgument(0,ExceptionResponse.class);
+        try {
+            correlations.get(correlationId).completeExceptionally(exceptionMap.get(er.exceptionType()).getConstructor(String.class).newInstance(er.errorMessage()));
+        } catch (Exception e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        } 
     }
 
     public void pay(Integer amount, UUID customerToken, String merchantAccountId) throws UnknownIDException, TokenNotExisingException, TokenUsedTwiceException, BankServiceException_Exception {
