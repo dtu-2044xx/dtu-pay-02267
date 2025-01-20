@@ -28,7 +28,6 @@ public class ReadModelRepository {
     private static final String REPORT_RES = "REPORT_RES";
     private static final String ACCOUNT_TO_USER_ID_RES = "ACCOUNT_TO_USER_ID_RES";
 
-
     private MessageQueue queue;
 
     public ReadModelRepository(MessageQueue queue) {
@@ -36,7 +35,6 @@ public class ReadModelRepository {
         this.queue.addHandler(PAYMENTS_TO_LOG_EVENT, this::apply);
         this.queue.addHandler(REPORT_REQ, this::getReport);
         this.queue.addHandler(ACCOUNT_TO_USER_ID_RES, this::accountToUserId);
-        
     }
 
     enum ReportType {
@@ -45,14 +43,14 @@ public class ReadModelRepository {
         MANAGER
     }
 
-
-
     private void accountToUserId(Event ev) {
         UUID customerAccountId = ev.getArgument(0, UUID.class);
         UUID merchantAccountId = ev.getArgument(1, UUID.class);
-		CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
-
-        correlations.get(correlationId).complete(new UUID[]{customerAccountId, merchantAccountId});
+        CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
+        if (!correlations.containsKey(correlationId)) {
+            correlations.put(correlationId, new CompletableFuture<>());
+        }
+        correlations.get(correlationId).complete(new UUID[] { customerAccountId, merchantAccountId });
 
     }
 
@@ -81,6 +79,9 @@ public class ReadModelRepository {
         Integer amount = ev.getArgument(0, Integer.class);
         UUID customerToken = ev.getArgument(1, UUID.class);
         CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
+        if (!correlations.containsKey(correlationId)) {
+            correlations.put(correlationId, new CompletableFuture<>());
+        }
         UUID[] ids = correlations.get(correlationId).join();
         UUID customerId = ids[0];
         UUID merchantId = ids[1];
