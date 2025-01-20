@@ -6,6 +6,7 @@ import messaging.Event;
 import messaging.MessageQueue;
 import userService.CorrelationId;
 import userService.Customer;
+import userService.Merchant;
 import userService.UserService;
 
 import static org.junit.Assert.assertNotEquals;
@@ -24,11 +25,19 @@ public class UserServiceSteps {
 
     @When("a {string} event is received with some correlation id")
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
-        Customer customer = new Customer();
-        assertNull(customer.getId());
-        correlationId = CorrelationId.randomId();
-        Event event = new Event(eventName, new Object[]{customer, correlationId});
-        service.policyRegisterCustomer(event);
+        if (eventName.equals("CustomerRegistrationRequested")) {
+            Customer customer = new Customer();
+            assertNull(customer.getId());
+            correlationId = CorrelationId.randomId();
+            Event event = new Event(eventName, new Object[]{customer, correlationId});
+            service.policyRegisterCustomer(event);
+        } else {
+            Merchant merchant = new Merchant();
+            assertNull(merchant.getId());
+            correlationId = CorrelationId.randomId();
+            Event event = new Event(eventName, new Object[]{merchant, correlationId});
+            service.policyRegisterMerchant(event);
+        }
     }
 
     @Then("the {string} event is sent with the same correlation id")
