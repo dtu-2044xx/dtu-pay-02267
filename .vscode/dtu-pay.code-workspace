@@ -23,6 +23,10 @@
     {
       "name": "Pay Management",
       "path": "../DTUPayPayMng"
+    },
+    {
+      "name": "Report Service",
+      "path": "../DTUPayReportService"
     }
   ],
   "settings": {}
