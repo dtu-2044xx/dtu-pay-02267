@@ -66,7 +66,13 @@ public class UserService {
     public void policyRegisterMerchant(Event ev) {
 		Merchant merchant = ev.getArgument(0, Merchant.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-		registerUser(merchant, correlationId);
+		boolean bankAccountIsAlreadyRegistred = registeredUsers.stream().filter(u -> (u.getBankAccountID().equals(merchant.getBankAccountID()))).toArray().length > 0;
+		if (bankAccountIsAlreadyRegistred) {
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"),correlationId });
+			queue.publish(event);
+		} else {
+			registerUser(merchant, correlationId);
+		}
     }
 
 	public void unregister(Event ev) {

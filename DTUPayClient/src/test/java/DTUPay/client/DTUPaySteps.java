@@ -74,7 +74,7 @@ public class DTUPaySteps {
     }
 
     @Given("the merchant is registered with DTU Pay using their bank account")
-    public void theMerchantIsRegisteredWithDTUPayUsingTheirBankAccount() {
+    public void theMerchantIsRegisteredWithDTUPayUsingTheirBankAccount() throws InvalidRegistrationException {
         String idString = dtupay.register(merchant);
         UUID id = UUID.fromString(idString);
         merchant.setId(id);
@@ -127,6 +127,15 @@ public class DTUPaySteps {
         }
     }
 
+    @When("the merchant registers with DTU Pay again with the same bank account")
+    public void the_merchant_registers_with_DTU_Pay_again_with_the_same_bank_account() {
+        try {
+            dtupay.register(merchant);
+        } catch (Exception ex) {
+            this.e = ex;
+        }
+    }
+
     @Then("the payment is not successful")
     public void the_payment_is_not_successful() {
         assertFalse(successful);
@@ -151,6 +160,7 @@ public class DTUPaySteps {
             successful = false;
         }
     }
+
 
     @After
     public void unregister() throws BankServiceException_Exception {

@@ -27,9 +27,12 @@ public class DtuPay {
         return response.readEntity(String.class);
     }
 
-    public String register(Merchant merchant) {
+    public String register(Merchant merchant) throws InvalidRegistrationException {
         Response response = target.path("/dtu-pay/merchants").request()
                 .post(Entity.entity(merchant, MediaType.APPLICATION_JSON));
+        if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
+            throw new InvalidRegistrationException(response.readEntity(ErrorResponse.class).message());
+        }
 
         return response.readEntity(String.class);
     }

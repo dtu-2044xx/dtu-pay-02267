@@ -37,9 +37,18 @@ public class DtuPayResource {
     @Path("/merchants")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.TEXT_PLAIN)
-    public String register(Merchant merchant) {
-        return service.register(merchant);
+    public Response register(Merchant merchant) {
+        try{
+            return Response.status(Response.Status.OK)
+            .entity(service.register(merchant))
+            .type(MediaType.TEXT_PLAIN)
+            .build();
+        }catch(Exception e){
+            return Response.status(Response.Status.BAD_REQUEST)
+            .entity(new ErrorResponse(ErrorType.INVALID_REGISTRATION, e.getMessage()))
+            .type(MediaType.APPLICATION_JSON)
+            .build();
+        }
     }
 
     @Path("/payments")
