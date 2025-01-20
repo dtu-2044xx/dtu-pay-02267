@@ -2,6 +2,7 @@ package paymentService;
 
 import java.math.BigDecimal;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import messaging.Event;
@@ -18,6 +19,8 @@ public class PaymentService {
 	private static final String PAYMENT_REQ = "PaymentRequested";
 	private static final String PAYMENT_RES = "PaymentCompleted";
 	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
+	private static final String PAYMENTS_TO_LOG_EVENT = "PaymentToLogEvent";
+
 	private MessageQueue queue;
 
 	public PaymentService(MessageQueue queue) {
@@ -65,6 +68,9 @@ public class PaymentService {
 			bank.transferMoneyFromTo(paymentReq.customerAccountID, paymentReq.merchantAccountID, new BigDecimal(paymentReq.amount), "-");
 		} catch (BankServiceException_Exception e) {}
 		Event event = new Event(PAYMENT_RES, new Object[] {correlationId});
+		queue.publish(event);
+		event = new Event(PAYMENTS_TO_LOG_EVENT, new Object[] {paymentReq.amount, paymentReq.merchantAccountID, UUID.randomUUID(), paymentReq.customerAccountID});
+
 		queue.publish(event);
 	}
 }

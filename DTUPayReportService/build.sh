@@ -3,4 +3,4 @@ set -e
 
 mvn package
 
-docker build -t payment:latest .
+docker build -t report:latest .

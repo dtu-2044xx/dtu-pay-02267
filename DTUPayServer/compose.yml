@@ -21,6 +21,8 @@ services:
         condition: service_started
       payment-service:
         condition: service_started
+      report-service:
+        condition: service_started
 
   user-token-service:
     build: ../DTUPayUserToken
@@ -34,6 +36,13 @@ services:
     build: ../DTUPayPayMng
     image: payment
     container_name: dtu-pay-payment-service
+    depends_on:
+      rabbitMq:
+        condition: service_healthy
+  report-service:
+    build: ../DTUPayReportService
+    image: report
+    container_name: dtu-pay-report-service
     depends_on:
       rabbitMq:
         condition: service_healthy

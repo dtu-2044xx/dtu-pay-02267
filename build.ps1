@@ -15,3 +15,7 @@ Pop-Location
 Push-Location -Path "DTUPayServer"
 .\build.ps1
 Pop-Location
+
+Push-Location -Path "DTUPayReportService"
+.\build.ps1
+Pop-Location

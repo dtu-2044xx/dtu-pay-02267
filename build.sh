@@ -17,3 +17,7 @@ popd
 pushd DTUPayServer
 /bin/bash build.sh
 popd
+
+pushd DTUPayReportService
+/bin/bash build.sh
+popd
