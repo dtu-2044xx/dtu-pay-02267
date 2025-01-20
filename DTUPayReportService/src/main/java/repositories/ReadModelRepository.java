@@ -56,7 +56,7 @@ public class ReadModelRepository {
 
     private void getReport(Event ev) {
         ReportType reportType = ev.getArgument(0, ReportType.class);
-        String id = ev.getArgument(1, String.class);
+        UUID id = ev.getArgument(1, UUID.class);
         Object[] messageContent = new Object[] {};
 
         switch (reportType) {
