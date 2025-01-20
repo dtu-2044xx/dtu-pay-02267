@@ -64,12 +64,9 @@ public class UserService {
 	}
 
     public void policyRegisterMerchant(Event ev) {
-		System.out.println("Registeres loser count before mercahtn registation" + registeredUsers.size());
 		Merchant merchant = ev.getArgument(0, Merchant.class);
-		System.out.println("DEBUG: MERCHANT_REG_REQ RECEIVED" + merchant.getBankAccountID());
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		registerUser(merchant, correlationId);
-		System.out.println("Registeres loser count after mercahtn registation" + registeredUsers.size());
     }
 
 	public void unregister(Event ev) {
@@ -115,7 +112,6 @@ public class UserService {
 			.isPresent();
 		
 		if(!isCustomerRegistered) {
-			System.out.println("DEBUG: Requested ID: "+customerId+" . Existing ID is :" +registeredUsers.getFirst().getBankAccountID());
 			Event event = new Event(EXCEPTION_EVENT, 
 				new Object[] {new ExceptionResponse("CustomerNotRegistered", "Customer does not exist"), correlationId });
 			queue.publish(event);

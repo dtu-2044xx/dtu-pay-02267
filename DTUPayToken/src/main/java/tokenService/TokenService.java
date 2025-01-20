@@ -50,8 +50,6 @@ public class TokenService {
 		TokenReq tokenReq = new TokenReq();
 		tokenReq.customerID = customerId;
 		tokenReq.count = count;
-		System.out.println("DEBUG: tokenReq" + tokenReq.hashCode());
-		System.out.println("DEBUG: correlationId" + correlationId);
 		policy(tokenReq, correlationId);
 	}
 
@@ -60,8 +58,6 @@ public class TokenService {
 		CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
 		TokenReq tokenReq = new TokenReq();
 		tokenReq.isCustomerRegistered = true;
-		System.out.println("DEBUG: tokenReq" + tokenReq.hashCode());
-		System.out.println("DEBUG: correlationId" + correlationId);
 		policy(tokenReq, correlationId);
 	}
 	
@@ -96,7 +92,6 @@ public class TokenService {
 	}
 
 	private synchronized void policy(TokenReq tokenReq, CorrelationId correlationId) {
-		System.out.println("DEBUG: onGoingTokenRequests" + onGoingTokenRequests.toString());
 		if (onGoingTokenRequests.containsKey(correlationId)) {
 			
 
@@ -104,9 +99,6 @@ public class TokenService {
 			if (tokenReq.count != null) onGoingTokenRequest.count = tokenReq.count;
 			if (tokenReq.customerID != null) onGoingTokenRequest.customerID = tokenReq.customerID;
 			if (tokenReq.isCustomerRegistered != null) onGoingTokenRequest.isCustomerRegistered = tokenReq.isCustomerRegistered;
-			System.out.println("DEBUG: customerID " + onGoingTokenRequest.customerID);
-			System.out.println("DEBUG: count " + onGoingTokenRequest.count);
-			System.out.println("DEBUG: isCUstomerRegistered " + onGoingTokenRequest.isCustomerRegistered);
 			if (onGoingTokenRequest.isReady()) {
 				
 				requestTokens(onGoingTokenRequest, correlationId);

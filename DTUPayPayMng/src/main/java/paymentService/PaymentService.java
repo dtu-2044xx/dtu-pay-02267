@@ -46,7 +46,6 @@ public class PaymentService {
 		paymentReq.amount = amount;
 		paymentReq.merchantAccountID = merchantAccountId;
 		policy(paymentReq, correlationId);
-		System.out.println("DEBUG: mERCHANT ID FROM REQUEST " + merchantAccountId);
 	}
 	
 	private synchronized void policy(PaymentReq paymentReq, CorrelationId correlationId) {
@@ -55,9 +54,6 @@ public class PaymentService {
 			if (paymentReq.amount != null) onGoingPaymentReq.amount = paymentReq.amount;
 			if (paymentReq.merchantAccountID != null) onGoingPaymentReq.merchantAccountID = paymentReq.merchantAccountID;
 			if (paymentReq.customerAccountID != null) onGoingPaymentReq.customerAccountID = paymentReq.customerAccountID;
-			System.out.println("DEBUG: amount " + paymentReq.amount);
-			System.out.println("DEBUG: merchantAccountID " + paymentReq.merchantAccountID);
-			System.out.println("DEBUG: customerAccountID " + paymentReq.customerAccountID);
 			if (onGoingPaymentReq.isReady()) {
 				
 				onGoingPayments.remove(correlationId);
