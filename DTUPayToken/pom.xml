@@ -5,8 +5,8 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>tasks02267</groupId>
-	<artifactId>DTUPayUserToken</artifactId>
-	<name>DTUPayUserToken</name>
+	<artifactId>DTUPayToken</artifactId>
+	<name>DTUPayToken</name>
 	<version>1.0.0</version>
 
 	<properties>
@@ -116,7 +116,7 @@
 						<index>true</index>
 						<manifest>
 							<addClasspath>true</addClasspath>
-							<mainClass>userTokenService.StartUp</mainClass>
+							<mainClass>tokenService.StartUp</mainClass>
 							<classpathPrefix>lib/</classpathPrefix>
 						</manifest>
 					</archive>

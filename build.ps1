@@ -4,7 +4,11 @@ Push-Location -Path "messaging-utilities-3.4"
 .\build.ps1
 Pop-Location
 
-Push-Location -Path "DTUPayUserToken"
+Push-Location -Path "DTUPayUser"
+.\build.ps1
+Pop-Location
+
+Push-Location -Path "DTUPayToken"
 .\build.ps1
 Pop-Location
 

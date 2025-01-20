@@ -109,7 +109,7 @@ public class DTUPaySteps {
 
     @Given("the customer has {int} token")
     public void the_customer_has_token(int count) {
-        tokens = dtupay.requestTokens(customer.getBankAccountID(), count);
+        tokens = dtupay.requestTokens(customer.getId(), count);
         assertEquals(count, tokens.size());
     }
 

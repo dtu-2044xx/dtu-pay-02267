@@ -1,4 +1,4 @@
-package userTokenService;
+package tokenService;
 
 import java.util.ArrayList;
 import java.util.UUID;

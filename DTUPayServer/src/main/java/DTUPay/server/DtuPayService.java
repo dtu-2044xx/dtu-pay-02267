@@ -43,6 +43,7 @@ public class DtuPayService {
         exceptionMap.put("InvalidRegistration", InvalidRegistrationException.class);
         exceptionMap.put("TokenNotExising",TokenNotExisingException.class);
         exceptionMap.put("TokenUsedTwice",TokenUsedTwiceException.class);
+        exceptionMap.put("CustomerNotRegistered",CustomerNotRegisteredException.class);
         
     }
 
@@ -51,6 +52,7 @@ public class DtuPayService {
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(CUSTOMER_REG_REQ, new Object[] {customer, correlationId});
         queue.publish(event);
+        
         return (String) correlations.get(correlationId).join();
     }
     
@@ -59,6 +61,7 @@ public class DtuPayService {
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(MERCHANT_REG_REQ, new Object[] {merchant, correlationId});
         queue.publish(event);
+        
         return (String) correlations.get(correlationId).join();
     }
     
@@ -85,6 +88,8 @@ public class DtuPayService {
         queue.publish(event);
         event = new Event(PAYMENT_REQ, new Object[]{merchantAccountId, amount, correlationId});
         queue.publish(event);
+        System.err.println("TOKEN_TO_CUSTOMER_REQ requested");
+        System.err.println("PAYMENT_REQ requested");
         correlations.get(correlationId).join();
     }
     
@@ -105,11 +110,13 @@ public class DtuPayService {
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(TOKEN_REQ, new Object[] {customerAccountID, count, correlationId});
         queue.publish(event);
+        
         TokenMsg tokenMsg = (TokenMsg) correlations.get(correlationId).join();
         return tokenMsg.tokens();
     }
     
     public void handleTokensReceived(Event ev) {
+        
         TokenMsg tokenMsg = ev.getArgument(0, TokenMsg.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
         correlations.get(correlationId).complete(tokenMsg);
@@ -119,6 +126,7 @@ public class DtuPayService {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(UNREGISTER_REQ, new Object[] {id, correlationId});
+        
         queue.publish(event);
         correlations.get(correlationId).join();
     }

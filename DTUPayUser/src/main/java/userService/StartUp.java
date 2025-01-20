@@ -1,4 +1,4 @@
-package userTokenService;
+package userService;
 
 import messaging.implementations.RabbitMqQueue;
 
@@ -9,6 +9,6 @@ public class StartUp {
 
 	private void startUp() throws Exception {
 		var mq = new RabbitMqQueue("rabbitMq");
-		new UserTokenService(mq);
+		new UserService(mq);
 	}
 }

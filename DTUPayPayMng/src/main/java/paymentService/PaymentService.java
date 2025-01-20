@@ -18,15 +18,16 @@ public class PaymentService {
 	private Map<CorrelationId, PaymentReq> onGoingPayments = new ConcurrentHashMap<>();
 	private static final String PAYMENT_REQ = "PaymentRequested";
 	private static final String PAYMENT_RES = "PaymentCompleted";
-	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
 	private static final String PAYMENTS_TO_LOG_EVENT = "PaymentToLogEvent";
 
+	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
 	private MessageQueue queue;
 
 	public PaymentService(MessageQueue queue) {
 		this.queue = queue;
 		this.queue.addHandler(PAYMENT_REQ, this::policyPaymentRequest);
-		this.queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::policyTokenToCustomerResponse);
+		this.queue.addHandler(CUSTOMER_BANK_ACCOUNT_RETRIEVED, this::policyTokenToCustomerResponse);
+		
 	}
 
 	public void policyTokenToCustomerResponse(Event ev) {
@@ -34,6 +35,7 @@ public class PaymentService {
 		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		PaymentReq paymentReq = new PaymentReq();
 		paymentReq.customerAccountID = customerAccountId;
+		System.out.println("DEBUG: customer ID FROM REQUEST " + customerAccountId);
 		policy(paymentReq, correlationId);
 	}
 	
@@ -45,6 +47,7 @@ public class PaymentService {
 		paymentReq.amount = amount;
 		paymentReq.merchantAccountID = merchantAccountId;
 		policy(paymentReq, correlationId);
+		System.out.println("DEBUG: mERCHANT ID FROM REQUEST " + merchantAccountId);
 	}
 	
 	private synchronized void policy(PaymentReq paymentReq, CorrelationId correlationId) {
@@ -53,8 +56,11 @@ public class PaymentService {
 			if (paymentReq.amount != null) onGoingPaymentReq.amount = paymentReq.amount;
 			if (paymentReq.merchantAccountID != null) onGoingPaymentReq.merchantAccountID = paymentReq.merchantAccountID;
 			if (paymentReq.customerAccountID != null) onGoingPaymentReq.customerAccountID = paymentReq.customerAccountID;
-			
+			System.out.println("DEBUG: amount " + paymentReq.amount);
+			System.out.println("DEBUG: merchantAccountID " + paymentReq.merchantAccountID);
+			System.out.println("DEBUG: customerAccountID " + paymentReq.customerAccountID);
 			if (onGoingPaymentReq.isReady()) {
+				
 				onGoingPayments.remove(correlationId);
 				transfer(onGoingPaymentReq, correlationId);
 			}

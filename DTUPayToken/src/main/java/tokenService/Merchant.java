@@ -1,4 +1,4 @@
-package userTokenService;
+package tokenService;
 
 public class Merchant extends User {
     public Merchant() {

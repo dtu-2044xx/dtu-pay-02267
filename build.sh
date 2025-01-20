@@ -6,7 +6,11 @@ pushd messaging-utilities-3.4
 /bin/bash build.sh
 popd
 
-pushd DTUPayUserToken
+pushd DTUPayUser
+/bin/bash build.sh
+popd
+
+pushd DTUPayToken
 /bin/bash build.sh
 popd
 
