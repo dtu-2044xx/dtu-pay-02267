@@ -12,7 +12,6 @@ import java.util.UUID;
 
 public class DTUPaySteps {
     private DtuPay dtupay = new DtuPay();
-    private boolean successful = false;
     private UUID usedToken;
     private BankService bank = new BankServiceService().getBankServicePort();
     private Customer customer = new Customer();
@@ -81,20 +80,18 @@ public class DTUPaySteps {
     }
 
     @When("the merchant initiates a payment for {int} kr by the customer")
-    public void theMerchantInitiatesAPaymentForKrByTheCustomer(Integer amount)
-            throws UnknownIDException, TokenNotExistingException {
+    public void theMerchantInitiatesAPaymentForKrByTheCustomer(Integer amount) {
         usedToken = tokens.removeFirst();
         try {
-            successful = dtupay.pay(amount, usedToken, merchant.getBankAccountID());
+            dtupay.pay(amount, usedToken, merchant.getBankAccountID());
         } catch (Exception e) {
             this.e = e;
-            successful = false;
         }
     }
 
     @Then("the payment is successful")
     public void thePaymentIsSuccessful() {
-        assertTrue(successful);
+        assertNull(this.e);
     }
 
     @Then("the balance of the customer at the bank is {int} kr")
@@ -136,17 +133,30 @@ public class DTUPaySteps {
         }
     }
 
+
+
+    @When("the merchant initiates a payment for {int} kr and another payment of {int} by the customer at the same time")
+    public void the_merchant_initiates_a_payment_for_kr_and_another_payment_of_by_the_customer_at_the_same_time(int i, int i2) throws InterruptedException {
+        PaymentThread p1 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), i, dtupay);
+        PaymentThread p2 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), i2, dtupay);
+        p1.run();
+        p2.run();
+        p1.join();
+        p2.join();
+        if (p1.getEx() != null) this.e = p1.getEx();
+        if (p2.getEx() != null) this.e = p2.getEx();
+    }
+
     @Then("the payment is not successful")
     public void the_payment_is_not_successful() {
-        assertFalse(successful);
+        assertNotNull(this.e);
     }
 
     @When("the merchant initiates a payment for {int} kr with a made up token")
     public void the_merchant_initiates_a_payment_for_kr_with_a_made_up_token(int amount) {
         try {
-            successful = dtupay.pay(amount, UUID.randomUUID(), merchant.getBankAccountID());
+            dtupay.pay(amount, UUID.randomUUID(), merchant.getBankAccountID());
         } catch (Exception e) {
-            successful = false;
             this.e = e;
         }
     }
@@ -154,12 +164,12 @@ public class DTUPaySteps {
     @Then("the merchant ineitiates a payment for {int} kr by the customer with the same token")
     public void the_merchant_ineitiates_a_payment_for_kr_by_the_customer_with_the_same_token(int amount) {
         try {
-            successful = dtupay.pay(amount, usedToken, merchant.getBankAccountID());
+            dtupay.pay(amount, usedToken, merchant.getBankAccountID());
         } catch (Exception e) {
             this.e = e;
-            successful = false;
         }
     }
+
 
 
     @After
@@ -174,4 +184,28 @@ public class DTUPaySteps {
         accounts = new ArrayList<>();
     }
 
+}
+
+class PaymentThread extends Thread{
+    private String merchantID;
+    private UUID token;
+    private int amount;
+    private DtuPay service;
+    private Exception ex;
+    public PaymentThread(String MID, UUID T, int amount, DtuPay service){
+        this.merchantID = MID;
+        this.token = T;
+        this.amount = amount;
+        this.service = service;
+    }
+    public void run(){
+        try {
+            service.pay(amount,token,merchantID);
+        } catch (Exception e) {
+            e=ex;
+        }
+    }
+    public Exception getEx() {
+        return ex;
+    }
 }

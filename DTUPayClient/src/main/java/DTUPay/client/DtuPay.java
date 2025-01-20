@@ -37,7 +37,7 @@ public class DtuPay {
         return response.readEntity(String.class);
     }
 
-    public boolean pay(Integer amount, UUID customerToken, String merchantAccountID) throws UnknownIDException, TokenNotExistingException, TokenUsedTwiceException {
+    public void pay(Integer amount, UUID customerToken, String merchantAccountID) throws UnknownIDException, TokenNotExistingException, TokenUsedTwiceException {
         Payment payment = new Payment(amount, customerToken, merchantAccountID);
 
         Response response = target.path("/dtu-pay/payments").request()
@@ -56,8 +56,6 @@ public class DtuPay {
                     throw new UnknownIDException("Unknown error occurred");
             }
         }
-
-        return true;
     }
 
     public void unregister(String id) {
