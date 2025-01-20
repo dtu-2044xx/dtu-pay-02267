@@ -41,10 +41,12 @@ public class PaymentService {
 	public void policyPaymentRequest(Event ev) {
 		String merchantAccountId = ev.getArgument(0, String.class);
 		Integer amount = ev.getArgument(1, Integer.class);
-		CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
+		UUID token = ev.getArgument(2, UUID.class);
+		CorrelationId correlationId = ev.getArgument(3, CorrelationId.class);
 		PaymentReq paymentReq = new PaymentReq();
 		paymentReq.amount = amount;
 		paymentReq.merchantAccountID = merchantAccountId;
+		paymentReq.token = token;
 		policy(paymentReq, correlationId);
 	}
 	
@@ -70,7 +72,7 @@ public class PaymentService {
 		} catch (BankServiceException_Exception e) {}
 		Event event = new Event(PAYMENT_RES, new Object[] {correlationId});
 		queue.publish(event);
-		event = new Event(PAYMENTS_TO_LOG_EVENT, new Object[] {paymentReq.amount, paymentReq.merchantAccountID, UUID.randomUUID(), paymentReq.customerAccountID});
+		event = new Event(PAYMENTS_TO_LOG_EVENT, new Object[] {paymentReq.amount, paymentReq.merchantAccountID, paymentReq.token, paymentReq.customerAccountID});
 
 		queue.publish(event);
 	}

@@ -86,7 +86,7 @@ public class DtuPayService {
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[]{customerToken, correlationId}); 
         queue.publish(event);
-        event = new Event(PAYMENT_REQ, new Object[]{merchantAccountId, amount, correlationId});
+        event = new Event(PAYMENT_REQ, new Object[]{merchantAccountId, amount, customerToken, correlationId});
         queue.publish(event);
         System.err.println("TOKEN_TO_CUSTOMER_REQ requested");
         System.err.println("PAYMENT_REQ requested");
