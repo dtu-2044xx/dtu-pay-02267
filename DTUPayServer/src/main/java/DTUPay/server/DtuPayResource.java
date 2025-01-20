@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.CompletionException;
 
+import org.eclipse.microprofile.openapi.annotations.Operation;
+
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -19,6 +21,7 @@ public class DtuPayResource {
     @Path("/customers")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Registers a customer")
     public Response register(Customer customer) {
 
         try{
@@ -37,6 +40,7 @@ public class DtuPayResource {
     @Path("/merchants")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Registers a merchant")
     public Response register(Merchant merchant) {
         try{
             return Response.status(Response.Status.OK)
@@ -54,6 +58,7 @@ public class DtuPayResource {
     @Path("/payments")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Makes a payment")
     public Response pay(Payment payment) {
         try {
             service.pay(payment.amount(), payment.customerToken(), payment.merchantAccountId());
@@ -75,11 +80,13 @@ public class DtuPayResource {
     @GET
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Request Tokens")
     public ArrayList<UUID> requestTokens(@PathParam("customerAccountID") String customerAccountID, @QueryParam("count") int count) {
         return service.requestTokens(customerAccountID, count);
     }
 
     @DELETE
+    @Operation(summary = "Unregisters a user")
     public void unregister(@PathParam("id") String id) {
         service.unregister(id);
     }
