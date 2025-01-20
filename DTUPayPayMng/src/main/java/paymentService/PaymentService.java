@@ -19,6 +19,7 @@ public class PaymentService {
 	private static final String PAYMENT_REQ = "PaymentRequested";
 	private static final String PAYMENT_RES = "PaymentCompleted";
 	private static final String PAYMENTS_TO_LOG_EVENT = "PaymentToLogEvent";
+    private static final String ACCOUNT_TO_USER_ID_REQ = "ACCOUNT_TO_USER_ID_REQ";
 
 	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
 	private MessageQueue queue;
@@ -72,8 +73,10 @@ public class PaymentService {
 		} catch (BankServiceException_Exception e) {}
 		Event event = new Event(PAYMENT_RES, new Object[] {correlationId});
 		queue.publish(event);
-		event = new Event(PAYMENTS_TO_LOG_EVENT, new Object[] {paymentReq.amount, paymentReq.merchantAccountID, paymentReq.token, paymentReq.customerAccountID});
-
+		correlationId = CorrelationId.randomId();
+		event = new Event(PAYMENTS_TO_LOG_EVENT, new Object[] {paymentReq.amount,  paymentReq.token, correlationId});
+		queue.publish(event);
+		event = new Event(ACCOUNT_TO_USER_ID_REQ, new Object[]{paymentReq.customerAccountID, paymentReq.merchantAccountID, correlationId});
 		queue.publish(event);
 	}
 }

@@ -2,12 +2,14 @@ package repositories;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 
 import messaging.MessageQueue;
 import messaging.Event;
-
+import reportService.CorrelationId;
 import reportService.PaymentCustomer;
 import reportService.PaymentCustomerMessage;
 import reportService.PaymentManager;
@@ -16,13 +18,16 @@ import reportService.PaymentMerchant;
 import reportService.PaymentMerchantMessage;
 
 public class ReadModelRepository {
-    private Map<String, ArrayList<PaymentCustomer>> paymentCustomers = new HashMap<>();
-    private Map<String, ArrayList<PaymentMerchant>> paymentMerchants = new HashMap<>();
+    private Map<UUID, ArrayList<PaymentCustomer>> paymentCustomers = new HashMap<>();
+    private Map<UUID, ArrayList<PaymentMerchant>> paymentMerchants = new HashMap<>();
     private ArrayList<PaymentManager> paymentManagers = new ArrayList<>();
+    private Map<CorrelationId, CompletableFuture<UUID[]>> correlations = new ConcurrentHashMap<>();
 
     private static final String PAYMENTS_TO_LOG_EVENT = "PaymentToLogEvent";
     private static final String REPORT_REQ = "REPORT_REQ";
     private static final String REPORT_RES = "REPORT_RES";
+    private static final String ACCOUNT_TO_USER_ID_RES = "ACCOUNT_TO_USER_ID_RES";
+
 
     private MessageQueue queue;
 
@@ -30,12 +35,25 @@ public class ReadModelRepository {
         this.queue = queue;
         this.queue.addHandler(PAYMENTS_TO_LOG_EVENT, this::apply);
         this.queue.addHandler(REPORT_REQ, this::getReport);
+        this.queue.addHandler(ACCOUNT_TO_USER_ID_RES, this::accountToUserId);
+        
     }
 
     enum ReportType {
         CUSTOMER,
         MERCHANT,
         MANAGER
+    }
+
+
+
+    private void accountToUserId(Event ev) {
+        UUID customerAccountId = ev.getArgument(0, UUID.class);
+        UUID merchantAccountId = ev.getArgument(1, UUID.class);
+		CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
+
+        correlations.get(correlationId).complete(new UUID[]{customerAccountId, merchantAccountId});
+
     }
 
     private void getReport(Event ev) {
@@ -61,9 +79,11 @@ public class ReadModelRepository {
 
     private void apply(Event ev) {
         Integer amount = ev.getArgument(0, Integer.class);
-        String merchantId = ev.getArgument(1, String.class);
-        UUID customerToken = ev.getArgument(2, UUID.class);
-        String customerId = ev.getArgument(3, String.class);
+        UUID customerToken = ev.getArgument(1, UUID.class);
+        CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
+        UUID[] ids = correlations.get(correlationId).join();
+        UUID customerId = ids[0];
+        UUID merchantId = ids[1];
 
         ArrayList<PaymentCustomer> paymentByCustomer = paymentCustomers.getOrDefault(customerId,
                 new ArrayList<PaymentCustomer>());
