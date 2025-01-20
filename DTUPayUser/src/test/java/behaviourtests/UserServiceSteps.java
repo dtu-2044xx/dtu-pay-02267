@@ -19,9 +19,10 @@ import static org.mockito.Mockito.verify;
 import org.mockito.ArgumentCaptor;
 
 public class UserServiceSteps {
-    MessageQueue queue = mock(MessageQueue.class);
-    UserService service = new UserService(queue);
+    private MessageQueue queue = mock(MessageQueue.class);
+    private UserService service = new UserService(queue);
     private CorrelationId correlationId;
+    private String sentId;
 
     @When("a {string} event is received with some correlation id")
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
@@ -29,13 +30,13 @@ public class UserServiceSteps {
             Customer customer = new Customer();
             assertNull(customer.getId());
             correlationId = CorrelationId.randomId();
-            Event event = new Event(eventName, new Object[]{customer, correlationId});
+            Event event = new Event(eventName, new Object[] { customer, correlationId });
             service.policyRegisterCustomer(event);
         } else {
             Merchant merchant = new Merchant();
             assertNull(merchant.getId());
             correlationId = CorrelationId.randomId();
-            Event event = new Event(eventName, new Object[]{merchant, correlationId});
+            Event event = new Event(eventName, new Object[] { merchant, correlationId });
             service.policyRegisterMerchant(event);
         }
     }
@@ -45,10 +46,14 @@ public class UserServiceSteps {
         ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
         verify(queue).publish(argument.capture());
         assertEquals(eventName, argument.getValue().getType());
-        String id = argument.getValue().getArgument(0, String.class);
-        assertNotNull(id);
-        assertNotEquals("", id);
         CorrelationId actualCorrelationId = argument.getValue().getArgument(1, CorrelationId.class);
         assertEquals(correlationId, actualCorrelationId);
+        sentId = argument.getValue().getArgument(0, String.class);
+    }
+
+    @Then("the sent id is neither null or an empty string")
+    public void theSentIdIsNeitherNullOrAnEmptyString() {
+        assertNotNull(sentId);
+        assertNotEquals("", sentId);
     }
 }
