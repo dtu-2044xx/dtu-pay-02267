@@ -1,35 +1,27 @@
 {
   "folders": [
     {
-      "name": "Root",
       "path": "../"
     },
     {
-      "name": "Client",
       "path": "../DTUPayClient"
     },
     {
-      "name": "Server",
       "path": "../DTUPayServer"
     },
     {
-      "name": "Message Util",
       "path": "../messaging-utilities-3.4"
     },
     {
-      "name": "User management",
       "path": "../DTUPayUser"
     },
     {
-      "name": "Token management",
       "path": "../DTUPayToken"
     },
     {
-      "name": "Pay Management",
       "path": "../DTUPayPayMng"
     },
     {
-      "name": "Report Service",
       "path": "../DTUPayReportService"
     }
   ],
