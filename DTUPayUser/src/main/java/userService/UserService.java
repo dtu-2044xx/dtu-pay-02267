@@ -2,6 +2,7 @@ package userService;
 
 import java.util.ArrayList;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import messaging.Event;
 import messaging.MessageQueue;
@@ -20,6 +21,8 @@ public class UserService {
 	private static final String CUSTOMER_EXIST_TOKEN = "CustomerExistToken";
 	private static final String EXCEPTION_EVENT = "ExceptionOcurred";
 	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
+	private static final String ACCOUNT_TO_USER_ID_REQ = "ACCOUNT_TO_USER_ID_REQ";
+	private static final String ACCOUNT_TO_USER_ID_RES = "ACCOUNT_TO_USER_ID_RES";
 
 	private MessageQueue queue;
 
@@ -30,6 +33,7 @@ public class UserService {
 		this.queue.addHandler(UNREGISTER_REQ, this::unregister);
 		this.queue.addHandler(TOKEN_REQ, this::checkCustomerId);
 		this.queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::retrieveBankAccountID);
+		this.queue.addHandler(ACCOUNT_TO_USER_ID_REQ, this::accountToCustomerId);
 	}
 
 	public void policyRegisterCustomer(Event ev) {
@@ -126,6 +130,17 @@ public class UserService {
 	
 		// Only send back correlationId - TokenService has the rest stored
 		Event event = new Event(CUSTOMER_EXIST_TOKEN, new Object[] {correlationId});
+		queue.publish(event);
+	}
+
+	public void accountToCustomerId(Event ev) {
+		String customerAccountId = ev.getArgument(0, String.class);
+		String merchantAccountId = ev.getArgument(1, String.class);
+		CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
+
+		User retrievedCustomerUser = registeredUsers.stream().filter(user -> user.getBankAccountID().equals(customerAccountId)).collect(Collectors.toList()).getFirst();
+		User retrievedMerchantUser = registeredUsers.stream().filter(user -> user.getBankAccountID().equals(merchantAccountId)).collect(Collectors.toList()).getFirst();
+		Event event = new Event(ACCOUNT_TO_USER_ID_RES, new Object[]{retrievedCustomerUser.getId(), retrievedMerchantUser.getId(), correlationId});
 		queue.publish(event);
 	}
 }
