@@ -22,7 +22,7 @@ public class DtuPay {
         Response response = target.path("/dtu-pay/customers").request()
                 .post(Entity.entity(customer, MediaType.APPLICATION_JSON));
         if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
-            throw new InvalidRegistrationException(response.readEntity(String.class));
+            throw new InvalidRegistrationException(response.readEntity(ErrorResponse.class).message());
         }
         return response.readEntity(String.class);
     }

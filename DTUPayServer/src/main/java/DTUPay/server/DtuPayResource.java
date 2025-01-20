@@ -28,8 +28,8 @@ public class DtuPayResource {
             .build();
         }catch(Exception e){
             return Response.status(Response.Status.BAD_REQUEST)
-            .entity(e.getMessage())
-            .type(MediaType.TEXT_PLAIN)
+            .entity(new ErrorResponse(ErrorType.INVALID_REGISTRATION, e.getMessage()))
+            .type(MediaType.APPLICATION_JSON)
             .build();
         }
     }
