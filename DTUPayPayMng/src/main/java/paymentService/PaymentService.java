@@ -35,7 +35,6 @@ public class PaymentService {
 		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		PaymentReq paymentReq = new PaymentReq();
 		paymentReq.customerAccountID = customerAccountId;
-		System.out.println("DEBUG: customer ID FROM REQUEST " + customerAccountId);
 		policy(paymentReq, correlationId);
 	}
 	
