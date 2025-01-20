@@ -133,6 +133,20 @@ public class DTUPaySteps {
         }
     }
 
+
+
+    @When("the merchant initiates a payment for {int} kr and another payment of {int} by the customer at the same time")
+    public void the_merchant_initiates_a_payment_for_kr_and_another_payment_of_by_the_customer_at_the_same_time(int i, int i2) throws InterruptedException {
+        PaymentThread p1 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), i, dtupay);
+        PaymentThread p2 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), i2, dtupay);
+        p1.run();
+        p2.run();
+        p1.join();
+        p2.join();
+        if (p1.getEx() != null) this.e = p1.getEx();
+        if (p2.getEx() != null) this.e = p2.getEx();
+    }
+
     @Then("the payment is not successful")
     public void the_payment_is_not_successful() {
         assertNotNull(this.e);
@@ -157,6 +171,7 @@ public class DTUPaySteps {
     }
 
 
+
     @After
     public void unregister() throws BankServiceException_Exception {
         
@@ -169,4 +184,28 @@ public class DTUPaySteps {
         accounts = new ArrayList<>();
     }
 
+}
+
+class PaymentThread extends Thread{
+    private String merchantID;
+    private UUID token;
+    private int amount;
+    private DtuPay service;
+    private Exception ex;
+    public PaymentThread(String MID, UUID T, int amount, DtuPay service){
+        this.merchantID = MID;
+        this.token = T;
+        this.amount = amount;
+        this.service = service;
+    }
+    public void run(){
+        try {
+            service.pay(amount,token,merchantID);
+        } catch (Exception e) {
+            e=ex;
+        }
+    }
+    public Exception getEx() {
+        return ex;
+    }
 }
