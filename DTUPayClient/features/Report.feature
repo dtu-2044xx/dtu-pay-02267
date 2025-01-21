@@ -42,7 +42,7 @@ Feature: Reports
     And the merchant initiates a payment for 10.0 kr by the customer
     And the payment is successful
     When the manager requests a report of payments
-    Then a list containing 7 payment(s) is received
+    Then a list containing 1 payment(s) is received
     And the payment amount is 10.0 kr
     And the token is the same as the one the customer received
     And the merchant ID corresponds to the merchant receiving the payment
