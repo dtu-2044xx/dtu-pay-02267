@@ -1,0 +1,56 @@
+Feature: Token Service
+
+  Scenario: Request 5 tokens
+    Given the desired amount of tokens to request is 5
+    When a "TokensRequested" event is received with some correlation id
+    Then a "TokensCompleted" event is sent with the same correlation id
+    And the event contains the created tokens
+
+  Scenario: Request 0 tokens
+    Given the desired amount of tokens to request is 0
+    When a "TokensRequested" event is received with some correlation id
+    Then an "ExceptionOcurred" event is sent with the same correlation id
+    And the error type is "InvalidNumberOfTokensRequested" and message is "Invalid number of tokens requested"
+
+  Scenario: Request 6 tokens
+    Given the desired amount of tokens to request is 6
+    When a "TokensRequested" event is received with some correlation id
+    Then an "ExceptionOcurred" event is sent with the same correlation id
+    And the error type is "InvalidNumberOfTokensRequested" and message is "Invalid number of tokens requested"
+
+  Scenario: Request 1 token while having 2
+    Given the desired amount of tokens to request is 2
+    And a "TokensRequested" event is received with some correlation id
+    And a "TokensCompleted" event is sent with the same correlation id
+    And the event contains the created tokens
+    When the desired amount of tokens to request is 1
+    And the customer requesting tokens is the same as before
+    Then a "TokensRequested" event is received with some correlation id
+    And an "ExceptionOcurred" event is sent with the same correlation id
+    And the error type is "UserHasEnoughTokens" and message is "User has enough tokens"
+
+  Scenario: Getting account ID from valid token
+    Given the desired amount of tokens to request is 5
+    And a "TokensRequested" event is received with some correlation id
+    Then a "TokensCompleted" event is sent with the same correlation id
+    And the event contains the created tokens
+    When a "TokenToCustomerRequested" event is received with some correlation id
+    Then a "TokenToCustomerCompleted" event is sent with the same correlation id
+    And the returned account ID is not null or empty
+
+  Scenario: Getting account ID from made up token
+    When a "TokenToCustomerRequested" event is received with some correlation id
+    Then an "ExceptionOcurred" event is sent with the same correlation id
+    And the error type is "TokenNotExising" and message is "Unknown customer token was used for the payment"
+
+ Scenario: Getting account ID from same token
+    Given the desired amount of tokens to request is 5
+    And a "TokensRequested" event is received with some correlation id
+    Then a "TokensCompleted" event is sent with the same correlation id
+    And the event contains the created tokens
+    When a "TokenToCustomerRequested" event is received with some correlation id
+    Then a "TokenToCustomerCompleted" event is sent with the same correlation id
+    And the returned account ID is not null or empty
+    When a "TokenToCustomerRequested" event is received with some correlation id
+    Then a "ExceptionOcurred" event is sent with the same correlation id
+    And the error type is "TokenUsedTwice" and message is "Customer token is already used"

@@ -68,6 +68,7 @@ public class DtuPayResource {
             String errorMessage = e.getMessage();       
             if (errorMessage.contains("TokenNotExisingException")) errorType = ErrorType.TOKEN_NOT_EXISTING;
             else if (errorMessage.contains("TokenUsedTwiceException")) errorType = ErrorType.TOKEN_USED_TWICE;
+            else if (errorMessage.contains("UnknownMerchant")) errorType = ErrorType.UNKNOWN_MERCHANT;
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(new ErrorResponse(errorType, e.getMessage()))
                     .type(MediaType.APPLICATION_JSON)

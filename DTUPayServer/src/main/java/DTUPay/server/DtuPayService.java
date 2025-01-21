@@ -29,6 +29,7 @@ public class DtuPayService {
 
     private static final String REPORT_REQ = "REPORT_REQ";
     private static final String REPORT_RES = "REPORT_RES";
+    private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested";
     private static final HashMap<String, Class<? extends Exception>> exceptionMap = new HashMap<>();
 
     public DtuPayService(MessageQueue queue) {
@@ -44,61 +45,66 @@ public class DtuPayService {
         initExceptionMap();
     }
 
-    private void initExceptionMap(){
+    private void initExceptionMap() {
         exceptionMap.put("InvalidRegistration", InvalidRegistrationException.class);
-        exceptionMap.put("TokenNotExising",TokenNotExisingException.class);
-        exceptionMap.put("TokenUsedTwice",TokenUsedTwiceException.class);
-        exceptionMap.put("CustomerNotRegistered",CustomerNotRegisteredException.class);
-        exceptionMap.put("UserHasEnoughTokens",UserHasEnoughTokensException.class);
+        exceptionMap.put("TokenNotExising", TokenNotExisingException.class);
+        exceptionMap.put("TokenUsedTwice", TokenUsedTwiceException.class);
+        exceptionMap.put("CustomerNotRegistered", CustomerNotRegisteredException.class);
+        exceptionMap.put("UserHasEnoughTokens", UserHasEnoughTokensException.class);
         exceptionMap.put("InvalidNumberOfTokensRequested", InvalidNumberOfTokensRequestedException.class);
+        exceptionMap.put("UnknownMerchant", UnknownMerchantException.class);
     }
 
-    public String register(Customer customer) throws InvalidRegistrationException{
+    public String register(Customer customer) throws InvalidRegistrationException {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(CUSTOMER_REG_REQ, new Object[] {customer, correlationId});
+        Event event = new Event(CUSTOMER_REG_REQ, new Object[] { customer, correlationId });
         queue.publish(event);
-        
+
         return (String) correlations.get(correlationId).join();
     }
-    
+
     public String register(Merchant merchant) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(MERCHANT_REG_REQ, new Object[] {merchant, correlationId});
+        Event event = new Event(MERCHANT_REG_REQ, new Object[] { merchant, correlationId });
         queue.publish(event);
-        
+
         return (String) correlations.get(correlationId).join();
     }
-    
+
     public void handleRegistrationComplete(Event ev) {
         String id = ev.getArgument(0, String.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
         correlations.get(correlationId).complete(id);
     }
 
-    public void handleException(Event ev){
+    public void handleException(Event ev) {
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-        ExceptionResponse er = ev.getArgument(0,ExceptionResponse.class);
+        ExceptionResponse er = ev.getArgument(0, ExceptionResponse.class);
         try {
-            correlations.get(correlationId).completeExceptionally(exceptionMap.get(er.exceptionType()).getConstructor(String.class).newInstance(er.errorMessage()));
+            correlations.get(correlationId).completeExceptionally(
+                    exceptionMap.get(er.exceptionType()).getConstructor(String.class).newInstance(er.errorMessage()));
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    public void pay(BigDecimal amount, UUID customerToken, String merchantAccountId) {
+    public void pay(BigDecimal amount, UUID customerToken, String merchantId) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[]{customerToken, correlationId}); 
+
+        Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[] { customerToken, correlationId });
         queue.publish(event);
-        event = new Event(PAYMENT_REQ, new Object[]{correlationId, merchantAccountId, amount, customerToken});
+
+        event = new Event(GET_USER_BANK_ACCOUNT_REQ, new Object[] { correlationId, merchantId });
         queue.publish(event);
-        System.err.println("TOKEN_TO_CUSTOMER_REQ requested");
-        System.err.println("PAYMENT_REQ requested");
+
+        event = new Event(PAYMENT_REQ, new Object[] { correlationId, amount, customerToken });
+        queue.publish(event);
         correlations.get(correlationId).join();
     }
-    
+
     public void handleTokenToCustomer(Event ev) {
         String customerAccountId = ev.getArgument(0, String.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
@@ -110,19 +116,19 @@ public class DtuPayService {
         CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
         correlations.get(correlationId).complete(new Object());
     }
-    
+
     public ArrayList<UUID> requestTokens(String customerAccountID, int count) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(TOKEN_REQ, new Object[] {customerAccountID, count, correlationId});
+        Event event = new Event(TOKEN_REQ, new Object[] { customerAccountID, count, correlationId });
         queue.publish(event);
-        
+
         TokenMsg tokenMsg = (TokenMsg) correlations.get(correlationId).join();
         return tokenMsg.tokens();
     }
-    
+
     public void handleTokensReceived(Event ev) {
-        
+
         TokenMsg tokenMsg = ev.getArgument(0, TokenMsg.class);
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
         correlations.get(correlationId).complete(tokenMsg);
@@ -131,8 +137,8 @@ public class DtuPayService {
     public void unregister(String id) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(UNREGISTER_REQ, new Object[] {id, correlationId});
-        
+        Event event = new Event(UNREGISTER_REQ, new Object[] { id, correlationId });
+
         queue.publish(event);
         correlations.get(correlationId).join();
     }
@@ -156,7 +162,7 @@ public class DtuPayService {
         System.out.println(reportType);
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(REPORT_REQ, new Object[] {correlationId, reportType, userId});
+        Event event = new Event(REPORT_REQ, new Object[] { correlationId, reportType, userId });
         queue.publish(event);
         Object result = correlations.get(correlationId).join();
 

@@ -17,7 +17,6 @@ import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.util.UUID;
@@ -63,7 +62,7 @@ public class UserServiceSteps {
         }else if(eventName.equals("TokenToCustomerCompleted")){
             correlationId = CorrelationId.randomId();
             Event ev = new Event(eventName ,new Object[] {sentId,correlationId});
-            service.retrieveBankAccountID(ev);
+            service.retrieveUserBankAccountID(ev);
         }
     }
 

@@ -91,7 +91,7 @@ public class DTUPaySteps {
     public void theMerchantInitiatesAPaymentForKrByTheCustomer(BigDecimal amount) {
         usedToken = tokens.removeFirst();
         try {
-            dtupay.pay(amount, usedToken, merchant.getBankAccountID());
+            dtupay.pay(amount, usedToken, merchant.getId().toString());
         } catch (Exception e) {
             this.e = e;
         }
@@ -163,12 +163,10 @@ public class DTUPaySteps {
             ArrayList<PaymentMerchant> payments = dtupay.getReportMerchant(merchant);
             this.payments = new ArrayList<>(payments);
 
-
         } catch (Exception e) {
             this.e = e;
         }
     }
-
 
     @Then("a list containing {int} payment\\(s) is received")
     public void a_list_containing_payments_is_received(int count) {
@@ -178,8 +176,8 @@ public class DTUPaySteps {
     @When("the merchant initiates a payment for {bigdecimal} kr and another payment of {bigdecimal} by the customer at the same time")
     public void the_merchant_initiates_a_payment_for_kr_and_another_payment_of_by_the_customer_at_the_same_time(
             BigDecimal amount1, BigDecimal amount2) throws InterruptedException {
-        PaymentThread p1 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), amount1, dtupay);
-        PaymentThread p2 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), amount2, dtupay);
+        PaymentThread p1 = new PaymentThread(merchant.getId().toString(), tokens.removeFirst(), amount1, dtupay);
+        PaymentThread p2 = new PaymentThread(merchant.getId().toString(), tokens.removeFirst(), amount2, dtupay);
         p1.run();
         p2.run();
         p1.join();
@@ -198,7 +196,7 @@ public class DTUPaySteps {
     @When("the merchant initiates a payment for {bigdecimal} kr with a made up token")
     public void the_merchant_initiates_a_payment_for_kr_with_a_made_up_token(BigDecimal amount) {
         try {
-            dtupay.pay(amount, UUID.randomUUID(), merchant.getBankAccountID());
+            dtupay.pay(amount, UUID.randomUUID(), merchant.getId().toString());
         } catch (Exception e) {
             this.e = e;
         }
@@ -207,7 +205,7 @@ public class DTUPaySteps {
     @Then("the merchant initiates a payment for {bigdecimal} kr by the customer with the same token")
     public void the_merchant_ineitiates_a_payment_for_kr_by_the_customer_with_the_same_token(BigDecimal amount) {
         try {
-            dtupay.pay(amount, usedToken, merchant.getBankAccountID());
+            dtupay.pay(amount, usedToken, merchant.getId().toString());
         } catch (Exception e) {
             this.e = e;
         }
@@ -228,6 +226,17 @@ public class DTUPaySteps {
         }
     }
 
+    @When("an unregistered merchant with ID {string} initiates a payment for {bigdecimal} kr by the customer")
+    public void an_unregistered_merchant_with_ID_initiates_a_payment_for_kr_by_the_customer(String merchantId,
+            BigDecimal amount) {
+        usedToken = tokens.removeFirst();
+        try {
+            dtupay.pay(amount, usedToken, merchantId);
+        } catch (Exception e) {
+            this.e = e;
+        }
+    }
+
     @After
     public void unregister() throws BankServiceException_Exception {
         if (customer.getId() != null)
@@ -243,14 +252,14 @@ public class DTUPaySteps {
 
     @And("the payment amount is {bigdecimal} kr")
     public void thePaymentAmountIsKr(BigDecimal arg1) {
-        assertEquals(arg1,(BigDecimal) payments.getFirst().amount());;
+        assertEquals(arg1, (BigDecimal) payments.getFirst().amount());
+        ;
     }
 
     @And("the token is the same as the one the customer received")
     public void theTokenIsTheSameAsTheOneTheCustomerReceived() {
         assertEquals(usedToken, payments.getFirst().token());
     }
-
 
     @And("the merchant ID corresponds to the merchant receiving the payment")
     public void theMerchantIDCorrespondsToTheMerchantReceivingThePayment() {
@@ -262,7 +271,7 @@ public class DTUPaySteps {
 
     @When("the manager requests a report of payments")
     public void theManagerRequestsAReportOfPayments() {
-        try{
+        try {
             ArrayList<PaymentManager> payments = dtupay.getReportManager();
             this.payments = new ArrayList<>(payments);
         } catch (Exception e) {

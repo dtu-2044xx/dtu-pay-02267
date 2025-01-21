@@ -23,6 +23,8 @@ public class UserService {
 	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
 	private static final String ACCOUNT_TO_USER_ID_REQ = "ACCOUNT_TO_USER_ID_REQ";
 	private static final String ACCOUNT_TO_USER_ID_RES = "ACCOUNT_TO_USER_ID_RES";
+	private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested";
+    private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "UserBankAccountRetrieved";
 
 	private MessageQueue queue;
 
@@ -32,8 +34,9 @@ public class UserService {
 		this.queue.addHandler(MERCHANT_REG_REQ, this::policyRegisterMerchant);
 		this.queue.addHandler(UNREGISTER_REQ, this::unregister);
 		this.queue.addHandler(TOKEN_REQ, this::checkCustomerId);
-		this.queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::retrieveBankAccountID);
+		this.queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::retrieveUserBankAccountID);
 		this.queue.addHandler(ACCOUNT_TO_USER_ID_REQ, this::accountToCustomerId);
+		this.queue.addHandler(GET_USER_BANK_ACCOUNT_REQ, this::retrieveMerchantBankAccountID);
 	}
 
 	public void policyRegisterCustomer(Event ev) {
@@ -49,7 +52,7 @@ public class UserService {
 		}
     }
 
-	public void retrieveBankAccountID(Event ev){
+	public void retrieveUserBankAccountID(Event ev){
 		String customerId = ev.getArgument(0, String.class);
 		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		String bankAccountId = registeredUsers.stream().filter(u -> (u.getId().toString().equals(customerId))).findFirst().get().getBankAccountID();
@@ -65,6 +68,35 @@ public class UserService {
 		Event event = new Event(topic, new Object[] {user.getId().toString(), correlationId});
 		queue.publish(event);
 		
+	}
+
+	public void retrieveMerchantBankAccountID(Event ev) {
+		CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
+		String userId = ev.getArgument(1, String.class);
+	
+		User user = registeredUsers.stream()
+			.filter(u -> u.getId().toString().equals(userId))
+			.findFirst()
+			.orElse(null);
+	
+		if (user == null) {
+			Event errorEvt = new Event(
+				EXCEPTION_EVENT,
+				new Object[] {
+					new ExceptionResponse("UnknownMerchant", "Unknown merchant id was used for the payment."),
+					correlationId
+				}
+			);
+			queue.publish(errorEvt);
+			return;
+		}
+	
+		String bankAccountId = user.getBankAccountID();
+		Event responseEvt = new Event(
+			MERCHANT_BANK_ACCOUNT_RETRIEVED,
+			new Object[]{ correlationId, bankAccountId }
+		);
+		queue.publish(responseEvt);
 	}
 
     public void policyRegisterMerchant(Event ev) {
@@ -88,13 +120,9 @@ public class UserService {
 		queue.publish(event);
 	}
 
-
 	public void checkCustomerId(Event ev) {
-		
 		String customerId = ev.getArgument(0, String.class);
-
 		CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
-		
 		boolean isCustomerRegistered = registeredUsers.stream()
 			.filter(u -> u.getId().toString().equals(customerId))
 			.findFirst()
@@ -106,7 +134,7 @@ public class UserService {
 			queue.publish(event);
 			return;
 		} 
-		// Only send back correlationId - TokenService has the rest stored
+	
 		Event event = new Event(CUSTOMER_EXIST_TOKEN, new Object[] {correlationId});
 		queue.publish(event);
 	}
