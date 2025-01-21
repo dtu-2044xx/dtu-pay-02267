@@ -4,6 +4,8 @@ import io.cucumber.java.en.*;
 import io.cucumber.java.After;
 
 import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import dtu.ws.fastmoney.*;
 import java.math.BigDecimal;
 
@@ -17,6 +19,7 @@ public class DTUPaySteps {
     private Customer customer = new Customer();
     private Merchant merchant = new Merchant();
     private ArrayList<UUID> tokens = new ArrayList<>();
+    private ArrayList<UUID> tmpTokens = new ArrayList<>();
     private ArrayList<String> accounts = new ArrayList<>();
     private Exception e;
 
@@ -104,10 +107,15 @@ public class DTUPaySteps {
         assertEquals(new BigDecimal(amount), bank.getAccount(merchant.getBankAccountID()).getBalance());
     }
 
-    @Given("the customer has {int} token")
+    @Given("the customer has {int} token(s)")
     public void the_customer_has_token(int count) {
-        tokens = dtupay.requestTokens(customer.getId(), count);
-        assertEquals(count, tokens.size());
+        try {
+            tokens = dtupay.requestTokens(customer.getId(), count);
+            tmpTokens = tokens;
+            assertEquals(count, tokens.size());
+        } catch (Exception e) {
+            this.e = e;
+        }
     }
 
     @Then("an error message is given saying {string}")
@@ -165,6 +173,21 @@ public class DTUPaySteps {
     public void the_merchant_ineitiates_a_payment_for_kr_by_the_customer_with_the_same_token(int amount) {
         try {
             dtupay.pay(amount, usedToken, merchant.getBankAccountID());
+        } catch (Exception e) {
+            this.e = e;
+        }
+    }
+
+    @Then("the existing {int} token(s) remains the same")
+    public void the_existing_tokens_remains_the_same(int count) {
+        assertArrayEquals(tmpTokens.toArray(), tokens.toArray());
+        assertEquals(tokens.size(), count);
+    }
+
+    @When("the customer request for {int} token")
+    public void the_customer_request_for_token(int count) {
+        try {
+            tokens = dtupay.requestTokens(customer.getId(), count);
         } catch (Exception e) {
             this.e = e;
         }

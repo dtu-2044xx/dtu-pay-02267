@@ -1,7 +1,5 @@
 package DTUPay.server;
 
-import java.util.ArrayList;
-import java.util.UUID;
 import java.util.concurrent.CompletionException;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
@@ -81,8 +79,16 @@ public class DtuPayResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     @Operation(summary = "Request Tokens")
-    public ArrayList<UUID> requestTokens(@PathParam("customerAccountID") String customerAccountID, @QueryParam("count") int count) {
-        return service.requestTokens(customerAccountID, count);
+    public Response requestTokens(@PathParam("customerAccountID") String customerAccountID, @QueryParam("count") int count) {
+        try {
+            return Response.status(Response.Status.OK).entity(service.requestTokens(customerAccountID, count)).build();
+        } 
+        catch (Exception e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+            .entity(new ErrorResponse(ErrorType.USER_HAS_ENOUGH_TOKENS, e.getMessage()))
+            .type(MediaType.APPLICATION_JSON)
+            .build();
+        }
     }
 
     @DELETE

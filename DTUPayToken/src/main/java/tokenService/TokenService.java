@@ -1,6 +1,7 @@
 package tokenService;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -40,13 +41,16 @@ public class TokenService {
 	}
 
 	public void policyRequestTokens(Event ev) {
-		
 		String customerId = ev.getArgument(0, String.class);
-		
 		Integer count = ev.getArgument(1, Integer.class);
-		
 		CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
 		
+		if (Collections.frequency(tokenMap.values(), customerId) > 1 ) {
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("UserHasEnoughTokens", "User has enough tokens"), correlationId });
+			queue.publish(event);
+			return;
+		}
+
 		TokenReq tokenReq = new TokenReq();
 		tokenReq.customerID = customerId;
 		tokenReq.count = count;

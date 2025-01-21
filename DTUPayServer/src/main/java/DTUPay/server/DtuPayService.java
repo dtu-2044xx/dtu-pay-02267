@@ -44,7 +44,7 @@ public class DtuPayService {
         exceptionMap.put("TokenNotExising",TokenNotExisingException.class);
         exceptionMap.put("TokenUsedTwice",TokenUsedTwiceException.class);
         exceptionMap.put("CustomerNotRegistered",CustomerNotRegisteredException.class);
-        
+        exceptionMap.put("UserHasEnoughTokens",UserHasEnoughTokensException.class);
     }
 
     public String register(Customer customer) throws InvalidRegistrationException{

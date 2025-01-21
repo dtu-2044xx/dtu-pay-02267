@@ -62,10 +62,17 @@ public class DtuPay {
         target.path("/dtu-pay/" + id).request().delete();
     }
 
-    public ArrayList<UUID> requestTokens(UUID customerID, int count) {
-        return target.path("/dtu-pay/tokens/" + customerID)
+    public ArrayList<UUID> requestTokens(UUID customerID, int count) throws UserHasEnoughTokensException {
+
+        Response response = target.path("/dtu-pay/tokens/" + customerID)
         .queryParam("count", count)
         .request()
-        .get(new GenericType<ArrayList<UUID>>(){});
+        .get();
+
+        if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
+            throw new UserHasEnoughTokensException(response.readEntity(ErrorResponse.class).message());
+        }
+
+        return response.readEntity(new GenericType<ArrayList<UUID>>(){});
     }
 }
