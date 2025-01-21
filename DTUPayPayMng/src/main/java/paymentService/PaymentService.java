@@ -46,9 +46,8 @@ public class PaymentService {
 	
 		switch (ev.getType()) {
 			case PAYMENT_REQ:
-				paymentReq.merchantAccountID = ev.getArgument(1, String.class);
-				paymentReq.amount = ev.getArgument(2, BigDecimal.class);
-				paymentReq.token = ev.getArgument(3, UUID.class);
+				paymentReq.amount = ev.getArgument(1, BigDecimal.class);
+				paymentReq.token = ev.getArgument(2, UUID.class);
 				break;
 	
 			case CUSTOMER_BANK_ACCOUNT_RETRIEVED:
