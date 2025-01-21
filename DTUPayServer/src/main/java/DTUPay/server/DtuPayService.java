@@ -26,6 +26,7 @@ public class DtuPayService {
     private static final String PAYMENT_REQ = "PaymentRequested";
 	private static final String PAYMENT_RES = "PaymentCompleted";
     private static final String EXCEPTION_EVENT = "ExceptionOcurred";
+    private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested";
     private static final HashMap<String, Class<? extends Exception>> exceptionMap = new HashMap<>();
 
     public DtuPayService(MessageQueue queue) {
@@ -89,6 +90,9 @@ public class DtuPayService {
         correlations.put(correlationId, new CompletableFuture<>());
 
         Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[]{customerToken, correlationId}); 
+        queue.publish(event);
+
+        event = new Event(GET_USER_BANK_ACCOUNT_REQ, new Object[]{ correlationId, merchantId });
         queue.publish(event);
 
         event = new Event(PAYMENT_REQ, new Object[]{correlationId, merchantId, amount, customerToken});

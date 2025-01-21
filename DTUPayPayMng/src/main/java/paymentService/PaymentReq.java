@@ -6,7 +6,6 @@ import java.util.UUID;
 public class PaymentReq {
     public BigDecimal amount;
     public String customerAccountID;
-    public String merchantUserId;
     public String merchantAccountID;
     public UUID token;
 

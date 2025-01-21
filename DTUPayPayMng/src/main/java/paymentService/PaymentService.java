@@ -18,7 +18,7 @@ public class PaymentService {
 	private static final String PAYMENT_RES = "PaymentCompleted";
 	private static final String PAYMENTS_TO_LOG_EVENT = "PaymentToLogEvent";
 	private static final String ACCOUNT_TO_USER_ID_REQ = "ACCOUNT_TO_USER_ID_REQ";
-	private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested";
+	
 
 	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
 	private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "UserBankAccountRetrieved";
@@ -49,12 +49,6 @@ public class PaymentService {
 				paymentReq.merchantAccountID = ev.getArgument(1, String.class);
 				paymentReq.amount = ev.getArgument(2, BigDecimal.class);
 				paymentReq.token = ev.getArgument(3, UUID.class);
-	
-				Event reqEvt = new Event(
-					GET_USER_BANK_ACCOUNT_REQ, 
-					new Object[]{ correlationId, paymentReq.merchantUserId }
-				);
-				queue.publish(reqEvt);
 				break;
 	
 			case CUSTOMER_BANK_ACCOUNT_RETRIEVED:
@@ -62,12 +56,7 @@ public class PaymentService {
 				break;
 	
 			case MERCHANT_BANK_ACCOUNT_RETRIEVED: {
-				String bankAcc = ev.getArgument(1, String.class);
-				String userId = ev.getArgument(2, String.class);
-	
-				if (paymentReq.merchantUserId.equals(userId)) {
-					paymentReq.merchantAccountID = bankAcc;
-				}
+				paymentReq.merchantAccountID = ev.getArgument(1, String.class);
 				break;
 			}
 		}

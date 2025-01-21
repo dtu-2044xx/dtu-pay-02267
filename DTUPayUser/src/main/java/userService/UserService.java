@@ -94,7 +94,7 @@ public class UserService {
 		String bankAccountId = user.getBankAccountID();
 		Event responseEvt = new Event(
 			MERCHANT_BANK_ACCOUNT_RETRIEVED,
-			new Object[]{ correlationId, bankAccountId, userId }
+			new Object[]{ correlationId, bankAccountId }
 		);
 		queue.publish(responseEvt);
 	}

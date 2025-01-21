@@ -193,7 +193,7 @@ public class DTUPaySteps {
         }
     }
 
-    @When("an unregistered merchant with ID {string} initiates a payment for {int} kr by the customer")
+    @When("an unregistered merchant with ID {string} initiates a payment for {bigdecimal} kr by the customer")
     public void an_unregistered_merchant_with_ID_initiates_a_payment_for_kr_by_the_customer(String merchantId, BigDecimal amount) {
         usedToken = tokens.removeFirst();
         try {
