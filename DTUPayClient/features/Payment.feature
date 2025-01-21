@@ -5,7 +5,7 @@ Feature: Payment
     And the customer is registered with the bank with an initial balance of 1000.0 kr
     And the customer is registered with DTU Pay using their bank account
     And the customer has 1 token
-    And a merchant with name "Daniel", last name "Oliver", and CPR "131164-30470"
+    And a merchant with name "Daniel", last name "Oliver", and CPR "131164-3040"
     And the merchant is registered with the bank with an initial balance of 1000.0 kr
     And the merchant is registered with DTU Pay using their bank account
     When the merchant initiates a payment for 10.0 kr by the customer
@@ -14,11 +14,11 @@ Feature: Payment
     And the balance of the merchant at the bank is 1010.0 kr
 
   Scenario: Double Payment
-    Given a customer with name "Susan", last name "Baldwin", and CPR "030757-4422"
+    Given a customer with name "Susan", last name "Baldwin", and CPR "030757-4421"
     And the customer is registered with the bank with an initial balance of 1000.0 kr
     And the customer is registered with DTU Pay using their bank account
     And the customer has 4 tokens
-    And a merchant with name "Daniel", last name "Oliver", and CPR "131164-30470"
+    And a merchant with name "Daniel", last name "Oliver", and CPR "131164-3041"
     And the merchant is registered with the bank with an initial balance of 1000.0 kr
     And the merchant is registered with DTU Pay using their bank account
     When the merchant initiates a payment for 10.0 kr and another payment of 40.0 by the customer at the same time
@@ -31,7 +31,7 @@ Feature: Payment
     And the customer is registered with the bank with an initial balance of 1000.0 kr
     And the customer is registered with DTU Pay using their bank account
     And the customer has 1 token
-    And a merchant with name "Daniel", last name "Oliver", and CPR "131164-3047"
+    And a merchant with name "Daniel", last name "Oliver", and CPR "131164-3042"
     And the merchant is registered with the bank with an initial balance of 1000.0 kr
     And the merchant is registered with DTU Pay using their bank account
     When the merchant initiates a payment for 10.0 kr by the customer
