@@ -10,9 +10,6 @@ public class User implements Serializable {
     public User() {
     }
 
-    public User(String bankAccountID) {
-        this.bankAccountID = bankAccountID;
-    }
 
     public String getBankAccountID() {
         return this.bankAccountID;
