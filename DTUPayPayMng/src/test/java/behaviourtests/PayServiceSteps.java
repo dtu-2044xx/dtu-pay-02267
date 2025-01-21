@@ -30,8 +30,7 @@ public class PayServiceSteps {
         receivedCorrelationId = CorrelationId.randomId();
         if (eventName.equals("PaymentRequested")) {
             Event event = new Event(eventName,
-                    new Object[] { receivedCorrelationId, "merchantAccountId", new BigDecimal(1.0),
-                            UUID.randomUUID() });
+                    new Object[] { receivedCorrelationId, new BigDecimal(1.0), UUID.randomUUID() });
             service.eventPolicy(event);
         }
     }
