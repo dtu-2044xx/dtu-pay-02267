@@ -10,10 +10,9 @@ import messaging.MessageQueue;
 
 import dtu.ws.fastmoney.BankService;
 import dtu.ws.fastmoney.BankServiceException_Exception;
-import dtu.ws.fastmoney.BankServiceService;
 
 public class PaymentService {
-	private BankService bank = new BankServiceService().getBankServicePort();
+	private BankService bank;
 	private Map<CorrelationId, PaymentReq> onGoingPayments = new ConcurrentHashMap<>();
 	private static final String PAYMENT_REQ = "PaymentRequested";
 	private static final String PAYMENT_RES = "PaymentCompleted";
@@ -23,7 +22,8 @@ public class PaymentService {
 	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
 	private MessageQueue queue;
 
-	public PaymentService(MessageQueue queue) {
+	public PaymentService(MessageQueue queue, BankService bank) {
+		this.bank = bank;
 		this.queue = queue;
 		this.queue.addHandler(PAYMENT_REQ, this::eventPolicy);
 		this.queue.addHandler(CUSTOMER_BANK_ACCOUNT_RETRIEVED, this::eventPolicy);
