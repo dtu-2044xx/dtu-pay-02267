@@ -15,7 +15,6 @@ public class User extends dtu.ws.fastmoney.User implements Serializable {
         this.setFirstName(user.getFirstName());
         this.setLastName(user.getLastName());
         this.bankAccountID = bankAccountID;
-        this.id = UUID.randomUUID();
     }
 
     public String getBankAccountID() {
