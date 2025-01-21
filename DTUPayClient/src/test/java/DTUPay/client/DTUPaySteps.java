@@ -184,7 +184,7 @@ public class DTUPaySteps {
         assertEquals(tokens.size(), count);
     }
 
-    @When("the customer request for {int} token")
+    @When("the customer requests {int} token(s)")
     public void the_customer_request_for_token(int count) {
         try {
             tokens = dtupay.requestTokens(customer.getId(), count);
@@ -192,8 +192,6 @@ public class DTUPaySteps {
             this.e = e;
         }
     }
-
-
 
     @After
     public void unregister() throws BankServiceException_Exception {
