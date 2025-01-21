@@ -1,5 +1,6 @@
 package DTUPay.client;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -37,7 +38,7 @@ public class DtuPay {
         return response.readEntity(String.class);
     }
 
-    public void pay(Integer amount, UUID customerToken, String merchantAccountID) throws UnknownIDException, TokenNotExistingException, TokenUsedTwiceException {
+    public void pay(BigDecimal amount, UUID customerToken, String merchantAccountID) throws UnknownIDException, TokenNotExistingException, TokenUsedTwiceException {
         Payment payment = new Payment(amount, customerToken, merchantAccountID);
 
         Response response = target.path("/dtu-pay/payments").request()

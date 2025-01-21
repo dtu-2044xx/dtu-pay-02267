@@ -1,5 +1,6 @@
 package DTUPay.server;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -82,7 +83,7 @@ public class DtuPayService {
         }
     }
 
-    public void pay(Integer amount, UUID customerToken, String merchantAccountId) {
+    public void pay(BigDecimal amount, UUID customerToken, String merchantAccountId) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[]{customerToken, correlationId}); 

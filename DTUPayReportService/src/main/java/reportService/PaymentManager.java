@@ -1,7 +1,8 @@
 package reportService;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
-public record PaymentManager(int amount, UUID token, UUID merchantId, UUID customerId) {
+public record PaymentManager(BigDecimal amount, UUID token, UUID merchantId, UUID customerId) {
     
 }

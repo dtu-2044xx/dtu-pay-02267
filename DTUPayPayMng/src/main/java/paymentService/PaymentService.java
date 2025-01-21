@@ -41,7 +41,7 @@ public class PaymentService {
 		switch (ev.getType()) {
 			case PAYMENT_REQ:
 				paymentReq.merchantAccountID = ev.getArgument(1, String.class);
-				paymentReq.amount = ev.getArgument(2, Integer.class);
+				paymentReq.amount = ev.getArgument(2, BigDecimal.class);
 				paymentReq.token = ev.getArgument(3, UUID.class);
 				break;
 			case CUSTOMER_BANK_ACCOUNT_RETRIEVED:
@@ -58,7 +58,7 @@ public class PaymentService {
 	public void transfer(PaymentReq paymentReq, CorrelationId correlationId) {
 		try {
 			bank.transferMoneyFromTo(paymentReq.customerAccountID, paymentReq.merchantAccountID,
-					new BigDecimal(paymentReq.amount), "-");
+					paymentReq.amount, "-");
 		} catch (BankServiceException_Exception e) {
 		}
 		Event event = new Event(PAYMENT_RES, new Object[] { correlationId });
