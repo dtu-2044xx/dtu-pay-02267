@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -80,7 +81,7 @@ public class ReadModelRepository {
     }
 
     private void apply(Event ev) {
-        Integer amount = ev.getArgument(0, Integer.class);
+        BigDecimal amount = ev.getArgument(0, BigDecimal.class);
         UUID customerToken = ev.getArgument(1, UUID.class);
         CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
 

@@ -1,9 +1,10 @@
 package paymentService;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 public class PaymentReq {
-    public Integer amount;
+    public BigDecimal amount;
     public String customerAccountID;
     public String merchantAccountID;
     public UUID token;

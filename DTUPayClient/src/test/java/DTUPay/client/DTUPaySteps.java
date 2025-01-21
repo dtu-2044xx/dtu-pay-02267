@@ -23,30 +23,31 @@ public class DTUPaySteps {
     private ArrayList<String> accounts = new ArrayList<>();
     private ArrayList<PaymentMerchant> paymentsByMerchants = new ArrayList<>();
     private Exception e;
+    private dtu.ws.fastmoney.User customerBankUser = new dtu.ws.fastmoney.User();
+    private dtu.ws.fastmoney.User merchantBankUser = new dtu.ws.fastmoney.User();
 
     @Given("a customer with name {string}, last name {string}, and CPR {string}")
     public void aCustomerWithNameLastNameAndCPR(String firstName, String lastName, String cpr) {
-        customer.setFirstName(firstName);
-        customer.setLastName(lastName);
-        customer.setCprNumber(cpr);
+        customerBankUser.setFirstName(firstName);
+        customerBankUser.setLastName(lastName);
+        customerBankUser.setCprNumber(cpr);
     }
 
-    @Given("the customer is registered with the bank with an initial balance of {int} kr")
-    public void theCustomerIsRegisteredWithTheBankWithAnInitialBalanceOfKr(int amount)
+    @Given("the customer is registered with the bank with an initial balance of {bigdecimal} kr")
+    public void theCustomerIsRegisteredWithTheBankWithAnInitialBalanceOfKr(BigDecimal amount)
             throws BankServiceException_Exception {
         try {
-            String id = bank.getAccountByCprNumber(customer.getCprNumber()).getId();
+            String id = bank.getAccountByCprNumber(customerBankUser.getCprNumber()).getId();
             bank.retireAccount(id);
         } catch (BankServiceException_Exception e) {
             // If this exception was caught, then the account does not already exist, which
             // is what we want.
         }
 
-        String customerAccountID = bank.createAccountWithBalance(customer.getFMUser(), new BigDecimal(amount));
+        String customerAccountID = bank.createAccountWithBalance(customerBankUser, amount);
         customer.setBankAccountID(customerAccountID);
         accounts.add(customerAccountID);
     }
-
 
     @Given("the customer is registered with DTU Pay using their bank account")
     public void theCustomerIsRegisteredWithDTUPayUsingTheirBankAccount() throws InvalidRegistrationException {
@@ -57,22 +58,22 @@ public class DTUPaySteps {
 
     @Given("a merchant with name {string}, last name {string}, and CPR {string}")
     public void aMerchantWithNameLastNameAndCPR(String firstName, String lastName, String cpr) {
-        merchant.setFirstName(firstName);
-        merchant.setLastName(lastName);
-        merchant.setCprNumber(cpr);
+        merchantBankUser.setFirstName(firstName);
+        merchantBankUser.setLastName(lastName);
+        merchantBankUser.setCprNumber(cpr);
     }
 
-    @Given("the merchant is registered with the bank with an initial balance of {int} kr")
-    public void theMerchantIsRegisteredWithTheBankWithAnInitialBalanceOfKr(int amount)
+    @Given("the merchant is registered with the bank with an initial balance of {bigdecimal} kr")
+    public void theMerchantIsRegisteredWithTheBankWithAnInitialBalanceOfKr(BigDecimal amount)
             throws BankServiceException_Exception {
         try {
-            String id = bank.getAccountByCprNumber(merchant.getCprNumber()).getId();
+            String id = bank.getAccountByCprNumber(merchantBankUser.getCprNumber()).getId();
             bank.retireAccount(id);
         } catch (BankServiceException_Exception e) {
             // If this exception was caught, then the account does not already exist, which
             // is what we want.
         }
-        String merchantAccountID = bank.createAccountWithBalance(merchant.getFMUser(), new BigDecimal(amount));
+        String merchantAccountID = bank.createAccountWithBalance(merchantBankUser, amount);
         merchant.setBankAccountID(merchantAccountID);
         accounts.add(merchantAccountID);
     }
@@ -84,8 +85,8 @@ public class DTUPaySteps {
         merchant.setId(id);
     }
 
-    @When("the merchant initiates a payment for {int} kr by the customer")
-    public void theMerchantInitiatesAPaymentForKrByTheCustomer(Integer amount) {
+    @When("the merchant initiates a payment for {bigdecimal} kr by the customer")
+    public void theMerchantInitiatesAPaymentForKrByTheCustomer(BigDecimal amount) {
         usedToken = tokens.removeFirst();
         try {
             dtupay.pay(amount, usedToken, merchant.getBankAccountID());
@@ -99,14 +100,14 @@ public class DTUPaySteps {
         assertNull(this.e);
     }
 
-    @Then("the balance of the customer at the bank is {int} kr")
-    public void theBalanceOfTheCustomerAtTheBankIsKr(int amount) throws BankServiceException_Exception {
-        assertEquals(new BigDecimal(amount), bank.getAccount(customer.getBankAccountID()).getBalance());
+    @Then("the balance of the customer at the bank is {bigdecimal} kr")
+    public void theBalanceOfTheCustomerAtTheBankIsKr(BigDecimal amount) throws BankServiceException_Exception {
+        assertEquals(amount, bank.getAccount(customer.getBankAccountID()).getBalance());
     }
 
-    @Then("the balance of the merchant at the bank is {int} kr")
-    public void theBalanceOfTheMerchantAtTheBankIsKr(int amount) throws BankServiceException_Exception {
-        assertEquals(new BigDecimal(amount), bank.getAccount(merchant.getBankAccountID()).getBalance());
+    @Then("the balance of the merchant at the bank is {bigdecimal} kr")
+    public void theBalanceOfTheMerchantAtTheBankIsKr(BigDecimal amount) throws BankServiceException_Exception {
+        assertEquals(amount, bank.getAccount(merchant.getBankAccountID()).getBalance());
     }
 
     @Given("the customer has {int} token(s)")
@@ -143,18 +144,19 @@ public class DTUPaySteps {
         }
     }
 
-
-
-    @When("the merchant initiates a payment for {int} kr and another payment of {int} by the customer at the same time")
-    public void the_merchant_initiates_a_payment_for_kr_and_another_payment_of_by_the_customer_at_the_same_time(int i, int i2) throws InterruptedException {
-        PaymentThread p1 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), i, dtupay);
-        PaymentThread p2 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), i2, dtupay);
+    @When("the merchant initiates a payment for {bigdecimal} kr and another payment of {bigdecimal} by the customer at the same time")
+    public void the_merchant_initiates_a_payment_for_kr_and_another_payment_of_by_the_customer_at_the_same_time(
+            BigDecimal amount1, BigDecimal amount2) throws InterruptedException {
+        PaymentThread p1 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), amount1, dtupay);
+        PaymentThread p2 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), amount2, dtupay);
         p1.run();
         p2.run();
         p1.join();
         p2.join();
-        if (p1.getEx() != null) this.e = p1.getEx();
-        if (p2.getEx() != null) this.e = p2.getEx();
+        if (p1.getEx() != null)
+            this.e = p1.getEx();
+        if (p2.getEx() != null)
+            this.e = p2.getEx();
     }
 
     @Then("the payment is not successful")
@@ -162,8 +164,8 @@ public class DTUPaySteps {
         assertNotNull(this.e);
     }
 
-    @When("the merchant initiates a payment for {int} kr with a made up token")
-    public void the_merchant_initiates_a_payment_for_kr_with_a_made_up_token(int amount) {
+    @When("the merchant initiates a payment for {bigdecimal} kr with a made up token")
+    public void the_merchant_initiates_a_payment_for_kr_with_a_made_up_token(BigDecimal amount) {
         try {
             dtupay.pay(amount, UUID.randomUUID(), merchant.getBankAccountID());
         } catch (Exception e) {
@@ -171,8 +173,8 @@ public class DTUPaySteps {
         }
     }
 
-    @Then("the merchant ineitiates a payment for {int} kr by the customer with the same token")
-    public void the_merchant_ineitiates_a_payment_for_kr_by_the_customer_with_the_same_token(int amount) {
+    @Then("the merchant initiates a payment for {bigdecimal} kr by the customer with the same token")
+    public void the_merchant_ineitiates_a_payment_for_kr_by_the_customer_with_the_same_token(BigDecimal amount) {
         try {
             dtupay.pay(amount, usedToken, merchant.getBankAccountID());
         } catch (Exception e) {
@@ -186,7 +188,7 @@ public class DTUPaySteps {
         assertEquals(tokens.size(), count);
     }
 
-    @When("the customer request for {int} token")
+    @When("the customer requests {int} token(s)")
     public void the_customer_request_for_token(int count) {
         try {
             tokens = dtupay.requestTokens(customer.getId(), count);
@@ -195,32 +197,12 @@ public class DTUPaySteps {
         }
     }
 
-
-    @Then("a list containing {int} payment\\(s) is received")
-    public void a_list_containing_payments_is_received(int count) {
-        System.out.println(paymentsByMerchants.stream().findFirst());
-        assertEquals(count, paymentsByMerchants.size());
-    }
-
-
-    @When("the merchant gets the report for themselves")
-    public void the_merchant_gets_the_report_for_themselves() {
-        try {
-            ArrayList<PaymentMerchant> payments = dtupay.getReportMerchant(merchant);
-            System.out.println(payments);
-
-        } catch (Exception e) {
-            this.e = e;
-        }
-    }
-
-
-
     @After
     public void unregister() throws BankServiceException_Exception {
-        
-        if (customer.getId() != null) dtupay.unregister(customer.getId().toString());
-        if (merchant.getId() != null) dtupay.unregister(merchant.getId().toString());
+        if (customer.getId() != null)
+            dtupay.unregister(customer.getId().toString());
+        if (merchant.getId() != null)
+            dtupay.unregister(merchant.getId().toString());
 
         for (String account : accounts) {
             bank.retireAccount(account);
@@ -228,28 +210,30 @@ public class DTUPaySteps {
         accounts = new ArrayList<>();
     }
 
-
 }
 
-class PaymentThread extends Thread{
+class PaymentThread extends Thread {
     private String merchantID;
     private UUID token;
-    private int amount;
+    private BigDecimal amount;
     private DtuPay service;
     private Exception ex;
-    public PaymentThread(String MID, UUID T, int amount, DtuPay service){
+
+    public PaymentThread(String MID, UUID T, BigDecimal amount, DtuPay service) {
         this.merchantID = MID;
         this.token = T;
         this.amount = amount;
         this.service = service;
     }
-    public void run(){
+
+    public void run() {
         try {
-            service.pay(amount,token,merchantID);
+            service.pay(amount, token, merchantID);
         } catch (Exception e) {
-            e=ex;
+            e = ex;
         }
     }
+
     public Exception getEx() {
         return ex;
     }

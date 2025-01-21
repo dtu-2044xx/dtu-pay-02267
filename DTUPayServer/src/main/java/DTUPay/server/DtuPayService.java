@@ -1,5 +1,6 @@
 package DTUPay.server;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -49,6 +50,7 @@ public class DtuPayService {
         exceptionMap.put("TokenUsedTwice",TokenUsedTwiceException.class);
         exceptionMap.put("CustomerNotRegistered",CustomerNotRegisteredException.class);
         exceptionMap.put("UserHasEnoughTokens",UserHasEnoughTokensException.class);
+        exceptionMap.put("InvalidNumberOfTokensRequested", InvalidNumberOfTokensRequestedException.class);
     }
 
     public String register(Customer customer) throws InvalidRegistrationException{
@@ -85,12 +87,12 @@ public class DtuPayService {
         }
     }
 
-    public void pay(Integer amount, UUID customerToken, String merchantAccountId) {
+    public void pay(BigDecimal amount, UUID customerToken, String merchantAccountId) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[]{customerToken, correlationId}); 
         queue.publish(event);
-        event = new Event(PAYMENT_REQ, new Object[]{merchantAccountId, amount, customerToken, correlationId});
+        event = new Event(PAYMENT_REQ, new Object[]{correlationId, merchantAccountId, amount, customerToken});
         queue.publish(event);
         System.err.println("TOKEN_TO_CUSTOMER_REQ requested");
         System.err.println("PAYMENT_REQ requested");

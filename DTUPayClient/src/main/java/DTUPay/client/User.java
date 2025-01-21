@@ -3,17 +3,14 @@ package DTUPay.client;
 import java.util.UUID;
 import java.io.Serializable;
 
-public class User extends dtu.ws.fastmoney.User implements Serializable {
+public class User implements Serializable {
     private String bankAccountID;
     private UUID id;
 
     public User() {
     }
 
-    public User(dtu.ws.fastmoney.User user, String bankAccountID) {
-        this.setCprNumber(user.getCprNumber());
-        this.setFirstName(user.getFirstName());
-        this.setLastName(user.getLastName());
+    public User(String bankAccountID) {
         this.bankAccountID = bankAccountID;
         this.id = UUID.randomUUID();
     }
@@ -35,11 +32,4 @@ public class User extends dtu.ws.fastmoney.User implements Serializable {
         this.id = id;
     }
 
-    public dtu.ws.fastmoney.User getFMUser() {
-        dtu.ws.fastmoney.User u = new dtu.ws.fastmoney.User();
-        u.setCprNumber(this.cprNumber);
-        u.setFirstName(this.firstName);
-        u.setLastName(this.lastName);
-        return u;
-    }
 }

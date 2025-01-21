@@ -10,6 +10,34 @@ Feature: User registration
     Then the "MerchantRegistrationCompleted" event is sent with the same correlation id
     And the sent id is neither null or an empty string
 
+  Scenario: A non-existant customer asks for tokens
+      Given a non-existant customer
+      When a "TokensRequested" event is received with some correlation id
+      Then a "ExceptionOcurred" event is sent with the same correlation id
+      And the error type is "CustomerNotRegistered" and message is "Customer does not exist"
+
+  Scenario: A non-existant customer asks for tokens
+      When a "CustomerRegistrationRequested" event is received with some correlation id
+      Then the "CustomerRegistrationCompleted" event is sent with the same correlation id
+      When a "TokensRequested" event is received with some correlation id
+      Then the "CustomerExistToken" event is sent with the same correlation id
+
+    Scenario: A customer's bank account is requested
+      When a "CustomerRegistrationRequested" event is received with some correlation id
+      Then the "CustomerRegistrationCompleted" event is sent with the same correlation id
+      When a "TokenToCustomerCompleted" event is received with some correlation id
+      Then the "CustomerBankAccountRetrieved" event is sent with the same correlation id
+
+
+  Scenario: A Customer is regigered and then deregisters
+      When a "CustomerRegistrationRequested" event is received with some correlation id
+      Then the "CustomerRegistrationCompleted" event is sent with the same correlation id
+      When a "UnregistrationRequested" event is received with some correlation id
+      Then the "UnregistrationCompleted" event is sent with the same correlation id
+  
+
+
+
   Scenario: A customer attempts to register twice
     When a "CustomerRegistrationRequested" event is received with some correlation id
     Then the "CustomerRegistrationCompleted" event is sent with the same correlation id
