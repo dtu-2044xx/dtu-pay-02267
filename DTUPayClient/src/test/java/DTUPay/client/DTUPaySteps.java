@@ -22,8 +22,8 @@ public class DTUPaySteps {
     private ArrayList<UUID> tmpTokens = new ArrayList<>();
     private ArrayList<String> accounts = new ArrayList<>();
     private Exception e;
-    private dtu.ws.fastmoney.User customerBankUser =  new dtu.ws.fastmoney.User();
-    private dtu.ws.fastmoney.User merchantBankUser =  new dtu.ws.fastmoney.User();
+    private dtu.ws.fastmoney.User customerBankUser = new dtu.ws.fastmoney.User();
+    private dtu.ws.fastmoney.User merchantBankUser = new dtu.ws.fastmoney.User();
 
     @Given("a customer with name {string}, last name {string}, and CPR {string}")
     public void aCustomerWithNameLastNameAndCPR(String firstName, String lastName, String cpr) {
@@ -143,12 +143,10 @@ public class DTUPaySteps {
         }
     }
 
-
-
     @When("the merchant initiates a payment for {int} kr and another payment of {int} by the customer at the same time")
-    public void the_merchant_initiates_a_payment_for_kr_and_another_payment_of_by_the_customer_at_the_same_time(int i, int i2) throws InterruptedException {
-        PaymentThread p1 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), i, dtupay);
-        PaymentThread p2 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), i2, dtupay);
+    public void the_merchant_initiates_a_payment_for_kr_and_another_payment_of_by_the_customer_at_the_same_time(int amount1, int amount2) throws InterruptedException {
+        PaymentThread p1 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), amount1, dtupay);
+        PaymentThread p2 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), amount2, dtupay);
         p1.run();
         p2.run();
         p1.join();
@@ -171,7 +169,7 @@ public class DTUPaySteps {
         }
     }
 
-    @Then("the merchant ineitiates a payment for {int} kr by the customer with the same token")
+    @Then("the merchant initiates a payment for {int} kr by the customer with the same token")
     public void the_merchant_ineitiates_a_payment_for_kr_by_the_customer_with_the_same_token(int amount) {
         try {
             dtupay.pay(amount, usedToken, merchant.getBankAccountID());
@@ -197,7 +195,6 @@ public class DTUPaySteps {
 
     @After
     public void unregister() throws BankServiceException_Exception {
-        
         if (customer.getId() != null) dtupay.unregister(customer.getId().toString());
         if (merchant.getId() != null) dtupay.unregister(merchant.getId().toString());
 
@@ -209,23 +206,24 @@ public class DTUPaySteps {
 
 }
 
-class PaymentThread extends Thread{
+class PaymentThread extends Thread {
     private String merchantID;
     private UUID token;
     private int amount;
     private DtuPay service;
     private Exception ex;
-    public PaymentThread(String MID, UUID T, int amount, DtuPay service){
+
+    public PaymentThread(String MID, UUID T, int amount, DtuPay service) {
         this.merchantID = MID;
         this.token = T;
         this.amount = amount;
         this.service = service;
     }
-    public void run(){
+    public void run() {
         try {
-            service.pay(amount,token,merchantID);
+            service.pay(amount, token, merchantID);
         } catch (Exception e) {
-            e=ex;
+            e = ex;
         }
     }
     public Exception getEx() {

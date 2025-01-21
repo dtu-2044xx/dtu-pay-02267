@@ -1,5 +1,4 @@
-Feature: Layment
-
+Feature: Registration
 
   Scenario: Customer signing up using already registered bank account
     Given a customer with name "Susan", last name "Baldwin", and CPR "030157-4422"
