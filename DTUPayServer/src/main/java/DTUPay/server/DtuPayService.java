@@ -83,15 +83,15 @@ public class DtuPayService {
         }
     }
 
-    public void pay(BigDecimal amount, UUID customerToken, String merchantAccountId) {
+    public void pay(BigDecimal amount, UUID customerToken, String merchantId) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
+
         Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[]{customerToken, correlationId}); 
         queue.publish(event);
-        event = new Event(PAYMENT_REQ, new Object[]{correlationId, merchantAccountId, amount, customerToken});
+
+        event = new Event(PAYMENT_REQ, new Object[]{correlationId, merchantId, amount, customerToken});
         queue.publish(event);
-        System.err.println("TOKEN_TO_CUSTOMER_REQ requested");
-        System.err.println("PAYMENT_REQ requested");
         correlations.get(correlationId).join();
     }
     

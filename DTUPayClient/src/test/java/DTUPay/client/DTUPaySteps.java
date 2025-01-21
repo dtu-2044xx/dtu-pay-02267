@@ -88,7 +88,7 @@ public class DTUPaySteps {
     public void theMerchantInitiatesAPaymentForKrByTheCustomer(BigDecimal amount) {
         usedToken = tokens.removeFirst();
         try {
-            dtupay.pay(amount, usedToken, merchant.getBankAccountID());
+            dtupay.pay(amount, usedToken, merchant.getId().toString());
         } catch (Exception e) {
             this.e = e;
         }
@@ -145,8 +145,8 @@ public class DTUPaySteps {
 
     @When("the merchant initiates a payment for {bigdecimal} kr and another payment of {bigdecimal} by the customer at the same time")
     public void the_merchant_initiates_a_payment_for_kr_and_another_payment_of_by_the_customer_at_the_same_time(BigDecimal amount1, BigDecimal amount2) throws InterruptedException {
-        PaymentThread p1 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), amount1, dtupay);
-        PaymentThread p2 = new PaymentThread(merchant.getBankAccountID(), tokens.removeFirst(), amount2, dtupay);
+        PaymentThread p1 = new PaymentThread(merchant.getId().toString(), tokens.removeFirst(), amount1, dtupay);
+        PaymentThread p2 = new PaymentThread(merchant.getId().toString(), tokens.removeFirst(), amount2, dtupay);
         p1.run();
         p2.run();
         p1.join();
@@ -163,7 +163,7 @@ public class DTUPaySteps {
     @When("the merchant initiates a payment for {bigdecimal} kr with a made up token")
     public void the_merchant_initiates_a_payment_for_kr_with_a_made_up_token(BigDecimal amount) {
         try {
-            dtupay.pay(amount, UUID.randomUUID(), merchant.getBankAccountID());
+            dtupay.pay(amount, UUID.randomUUID(), merchant.getId().toString());
         } catch (Exception e) {
             this.e = e;
         }
@@ -172,7 +172,7 @@ public class DTUPaySteps {
     @Then("the merchant initiates a payment for {bigdecimal} kr by the customer with the same token")
     public void the_merchant_ineitiates_a_payment_for_kr_by_the_customer_with_the_same_token(BigDecimal amount) {
         try {
-            dtupay.pay(amount, usedToken, merchant.getBankAccountID());
+            dtupay.pay(amount, usedToken, merchant.getId().toString());
         } catch (Exception e) {
             this.e = e;
         }
@@ -188,6 +188,15 @@ public class DTUPaySteps {
     public void the_customer_request_for_token(int count) {
         try {
             tokens = dtupay.requestTokens(customer.getId(), count);
+        } catch (Exception e) {
+            this.e = e;
+        }
+    }
+
+    @When("an unregistered merchant with ID {string} initiates a payment for {int} kr by the customer")
+    public void an_unregistered_merchant_with_ID_initiates_a_payment_for_kr_by_the_customer(String merchantId, BigDecimal amount) {
+        try {
+            dtupay.pay(amount, UUID.randomUUID(), merchantId);
         } catch (Exception e) {
             this.e = e;
         }

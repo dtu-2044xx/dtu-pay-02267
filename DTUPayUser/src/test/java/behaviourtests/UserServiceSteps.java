@@ -63,7 +63,7 @@ public class UserServiceSteps {
         }else if(eventName.equals("TokenToCustomerCompleted")){
             correlationId = CorrelationId.randomId();
             Event ev = new Event(eventName ,new Object[] {sentId,correlationId});
-            service.retrieveBankAccountID(ev);
+            service.retrieveUserBankAccountID(ev);
         }
     }
 

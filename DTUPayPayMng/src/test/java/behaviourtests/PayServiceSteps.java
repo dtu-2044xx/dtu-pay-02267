@@ -47,7 +47,7 @@ public class PayServiceSteps {
     @Then("a {string} event is sent with the same correlation id")
     public void aEventIsSentWithTheSameCorrelationId(String eventName) {
         ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
-        verify(queue, times(3)).publish(argument.capture());
+        verify(queue, times(4)).publish(argument.capture());
         List<Event> arguments = argument.getAllValues();
         assertEquals(eventName, arguments.get(0).getType());
         CorrelationId sentCorrelationId = arguments.get(0).getArgument(0, CorrelationId.class);
