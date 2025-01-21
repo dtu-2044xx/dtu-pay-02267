@@ -47,6 +47,7 @@ public class DtuPayService {
         exceptionMap.put("CustomerNotRegistered",CustomerNotRegisteredException.class);
         exceptionMap.put("UserHasEnoughTokens",UserHasEnoughTokensException.class);
         exceptionMap.put("InvalidNumberOfTokensRequested", InvalidNumberOfTokensRequestedException.class);
+        exceptionMap.put("UnknownMerchant", UnknownMerchantException.class);
     }
 
     public String register(Customer customer) throws InvalidRegistrationException{

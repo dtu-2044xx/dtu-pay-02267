@@ -72,35 +72,32 @@ public class UserService {
 
 	public void retrieveMerchantBankAccountID(Event ev) {
 		CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
-        String userId = ev.getArgument(1, String.class);
-
-        // Find the user with the given userId
-        User user = registeredUsers.stream()
-            .filter(u -> u.getId().toString().equals(userId))
-            .findFirst()
-            .orElse(null);
-
-        if (user == null) {
-            Event errorEvt = new Event(EXCEPTION_EVENT,
-                new Object[]{
-                    new ExceptionResponse("UserNotFound", "No user found with ID = " + userId),
-                    correlationId
-                }
-            );
-            queue.publish(errorEvt);
-            return;
-        }
-
-        String bankAccountId = user.getBankAccountID();
-
-        // Publish the response event back
-        Event responseEvt = new Event(
-            MERCHANT_BANK_ACCOUNT_RETRIEVED,
-            new Object[]{  correlationId, bankAccountId, userId } // bankAccount, correlationId, the original userId
-        );
-        queue.publish(responseEvt);
-    }
-
+		String userId = ev.getArgument(1, String.class);
+	
+		User user = registeredUsers.stream()
+			.filter(u -> u.getId().toString().equals(userId))
+			.findFirst()
+			.orElse(null);
+	
+		if (user == null) {
+			Event errorEvt = new Event(
+				EXCEPTION_EVENT,
+				new Object[] {
+					new ExceptionResponse("UnknownMerchant", "Unknown merchant id was used for the payment."),
+					correlationId
+				}
+			);
+			queue.publish(errorEvt);
+			return;
+		}
+	
+		String bankAccountId = user.getBankAccountID();
+		Event responseEvt = new Event(
+			MERCHANT_BANK_ACCOUNT_RETRIEVED,
+			new Object[]{ correlationId, bankAccountId, userId }
+		);
+		queue.publish(responseEvt);
+	}
 
     public void policyRegisterMerchant(Event ev) {
 		Merchant merchant = ev.getArgument(0, Merchant.class);

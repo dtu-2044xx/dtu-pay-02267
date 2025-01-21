@@ -38,7 +38,7 @@ public class DtuPay {
         return response.readEntity(String.class);
     }
 
-    public void pay(BigDecimal amount, UUID customerToken, String merchantAccountID) throws UnknownIDException, TokenNotExistingException, TokenUsedTwiceException {
+    public void pay(BigDecimal amount, UUID customerToken, String merchantAccountID) throws UnknownIDException, TokenNotExistingException, TokenUsedTwiceException, UnknownMerchantException {
         Payment payment = new Payment(amount, customerToken, merchantAccountID);
 
         Response response = target.path("/dtu-pay/payments").request()
@@ -53,6 +53,8 @@ public class DtuPay {
                     throw new TokenNotExistingException(error.message());
                 case TOKEN_USED_TWICE:
                     throw new TokenUsedTwiceException(error.message());
+                case UNKNOWN_MERCHANT:
+                    throw new UnknownMerchantException(error.message());
                 default:
                     throw new UnknownIDException("Unknown error occurred");
             }
