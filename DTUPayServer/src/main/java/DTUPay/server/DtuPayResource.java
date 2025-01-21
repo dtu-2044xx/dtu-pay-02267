@@ -1,5 +1,6 @@
 package DTUPay.server;
 
+import java.util.UUID;
 import java.util.concurrent.CompletionException;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
@@ -90,6 +91,41 @@ public class DtuPayResource {
             .build();
         }
     }
+
+    @Path("/reports/customers/{userId}")
+    @GET
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Fetch Reports")
+    public Response requestReportCustomers(@PathParam("userId") UUID customerAccountID) {
+        try {
+            return Response.status(Response.Status.OK).entity(service.requestReport(ReportType.CUSTOMER, customerAccountID)).build();
+        }
+        catch (Exception e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(new ErrorResponse(ErrorType.USER_HAS_ENOUGH_TOKENS, e.getMessage()))
+                    .type(MediaType.APPLICATION_JSON)
+                    .build();
+        }
+    }
+
+    @Path("/reports/merchants/{userId}")
+    @GET
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Fetch Reports")
+    public Response requestReportMerchants(@PathParam("userId") UUID customerAccountID) { // todo: renmae
+        try {
+            return Response.status(Response.Status.OK).entity(service.requestReport(ReportType.MERCHANT, customerAccountID)).build();
+        }
+        catch (Exception e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(new ErrorResponse(ErrorType.USER_HAS_ENOUGH_TOKENS, e.getMessage()))
+                    .type(MediaType.APPLICATION_JSON)
+                    .build();
+        }
+    }
+
 
     @DELETE
     @Operation(summary = "Unregisters a user")

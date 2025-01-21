@@ -1,4 +1,4 @@
-package reportService;
+package DTUPay.server;
 
 import java.util.UUID;
 

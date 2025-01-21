@@ -21,6 +21,7 @@ public class DTUPaySteps {
     private ArrayList<UUID> tokens = new ArrayList<>();
     private ArrayList<UUID> tmpTokens = new ArrayList<>();
     private ArrayList<String> accounts = new ArrayList<>();
+    private ArrayList<PaymentMerchant> paymentsByMerchants = new ArrayList<>();
     private Exception e;
 
     @Given("a customer with name {string}, last name {string}, and CPR {string}")
@@ -45,6 +46,7 @@ public class DTUPaySteps {
         customer.setBankAccountID(customerAccountID);
         accounts.add(customerAccountID);
     }
+
 
     @Given("the customer is registered with DTU Pay using their bank account")
     public void theCustomerIsRegisteredWithDTUPayUsingTheirBankAccount() throws InvalidRegistrationException {
@@ -178,7 +180,7 @@ public class DTUPaySteps {
         }
     }
 
-    @Then("the existing {int} token(s) remains the same")
+    @Then("the existing {int} token\\(s) remains the same")
     public void the_existing_tokens_remains_the_same(int count) {
         assertArrayEquals(tmpTokens.toArray(), tokens.toArray());
         assertEquals(tokens.size(), count);
@@ -188,6 +190,25 @@ public class DTUPaySteps {
     public void the_customer_request_for_token(int count) {
         try {
             tokens = dtupay.requestTokens(customer.getId(), count);
+        } catch (Exception e) {
+            this.e = e;
+        }
+    }
+
+
+    @Then("a list containing {int} payment\\(s) is received")
+    public void a_list_containing_payments_is_received(int count) {
+        System.out.println(paymentsByMerchants.stream().findFirst());
+        assertEquals(count, paymentsByMerchants.size());
+    }
+
+
+    @When("the merchant gets the report for themselves")
+    public void the_merchant_gets_the_report_for_themselves() {
+        try {
+            ArrayList<PaymentMerchant> payments = dtupay.getReportMerchant(merchant);
+            System.out.println(payments);
+
         } catch (Exception e) {
             this.e = e;
         }
@@ -206,6 +227,7 @@ public class DTUPaySteps {
         }
         accounts = new ArrayList<>();
     }
+
 
 }
 

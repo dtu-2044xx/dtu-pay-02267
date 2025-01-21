@@ -1,6 +1,8 @@
 package DTUPay.client;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import jakarta.ws.rs.client.Client;
@@ -17,6 +19,29 @@ public class DtuPay {
     private WebTarget target = client.target("http://localhost:8080");
 
     public DtuPay() {}
+
+    public ArrayList<PaymentMerchant> getReportMerchant(Merchant user) throws InvalidFetchReportException{
+        Response response = target.path("/dtu-pay/reports/merchants/" + user.getId()).request().get();
+        if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
+            throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
+        }
+        Map<String, Object> responseMap = (Map<String, Object>) response.readEntity(Object.class);
+        ArrayList<PaymentMerchant> paymentMerchants = (ArrayList<PaymentMerchant>) responseMap.get("paymentMerchants");
+
+        System.out.println(paymentMerchants);
+
+        // Return the list
+        return paymentMerchants;
+    }
+
+    public String getReportCustomer(Customer user) throws InvalidFetchReportException{
+        Response response = target.path("/dtu-pay/customers/reports/" + user.getId()).request().get();
+        if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
+            throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
+        }
+        System.out.println(response);
+        return response.readEntity(String.class);
+    }
 
     public String register(Customer customer) throws InvalidRegistrationException {
         Response response = target.path("/dtu-pay/customers").request()

@@ -23,8 +23,11 @@ public class DtuPayService {
     private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
     private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
     private static final String PAYMENT_REQ = "PaymentRequested";
-	private static final String PAYMENT_RES = "PaymentCompleted";
+    private static final String PAYMENT_RES = "PaymentCompleted";
     private static final String EXCEPTION_EVENT = "ExceptionOcurred";
+
+    private static final String REPORT_REQ = "REPORT_REQ";
+    private static final String REPORT_RES = "REPORT_RES";
     private static final HashMap<String, Class<? extends Exception>> exceptionMap = new HashMap<>();
 
     public DtuPayService(MessageQueue queue) {
@@ -36,6 +39,7 @@ public class DtuPayService {
         queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::handleTokenToCustomer);
         queue.addHandler(EXCEPTION_EVENT, this::handleException);
         queue.addHandler(PAYMENT_RES, this::handlePayment);
+        queue.addHandler(REPORT_RES, this::handleReport);
         initExceptionMap();
     }
 
@@ -134,5 +138,30 @@ public class DtuPayService {
     public void handleUnregistration(Event ev) {
         CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
         correlations.get(correlationId).complete("");
-    } 
+    }
+
+    public void handleReport(Event ev) {
+        System.out.println("_______");
+        System.out.println(ev);
+        System.out.println("_________");
+        CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
+        correlations.get(correlationId).complete(ev.getArgument(1, Object.class));
+        System.out.println("handle report fixed");
+    }
+
+    public Object requestReport(ReportType reportType, UUID userId) {
+//                ReportType reportType = ev.getArgument(0, ReportType.class);
+//        UUID id = ev.getArgument(1, UUID.class);
+
+        System.out.println("_______________________________________________");
+        System.out.println(reportType);
+        System.out.println(userId);
+        System.out.println("_______________________________________________");
+        CorrelationId correlationId = CorrelationId.randomId();
+        correlations.put(correlationId, new CompletableFuture<>());
+        Event event = new Event(REPORT_REQ, new Object[] {correlationId, reportType, userId});
+        queue.publish(event);
+        Object result = correlations.get(correlationId).join();
+        return result;
+    }
 }

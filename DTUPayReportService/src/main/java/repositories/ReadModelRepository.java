@@ -55,23 +55,27 @@ public class ReadModelRepository {
     }
 
     private void getReport(Event ev) {
-        ReportType reportType = ev.getArgument(0, ReportType.class);
-        UUID id = ev.getArgument(1, UUID.class);
+        CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
+        ReportType reportType = ev.getArgument(1, ReportType.class);
+        UUID id = ev.getArgument(2, UUID.class);
         Object[] messageContent = new Object[] {};
 
         switch (reportType) {
             case CUSTOMER:
-                messageContent = new Object[] { new PaymentCustomerMessage(paymentCustomers.get(id)) };
+                messageContent = new Object[] {correlationId, new PaymentCustomerMessage(paymentCustomers.get(id)) };
                 break;
             case MERCHANT:
-                messageContent = new Object[] { new PaymentMerchantMessage(paymentMerchants.get(id)) };
+                messageContent = new Object[] {correlationId, new PaymentMerchantMessage(paymentMerchants.get(id)) };
                 break;
             case MANAGER:
-                messageContent = new Object[] { new PaymentManagerMessage(paymentManagers) };
+                messageContent = new Object[] {correlationId, new PaymentManagerMessage(paymentManagers) };
                 break;
         }
 
+        System.out.println(reportType);
+        System.out.println(messageContent.length);
         Event event = new Event(REPORT_RES, messageContent);
+        System.out.println(event);
         queue.publish(event);
     }
 
@@ -79,24 +83,34 @@ public class ReadModelRepository {
         Integer amount = ev.getArgument(0, Integer.class);
         UUID customerToken = ev.getArgument(1, UUID.class);
         CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
+
         if (!correlations.containsKey(correlationId)) {
             correlations.put(correlationId, new CompletableFuture<>());
         }
+        System.out.println("Am I in ehre?2");
+        System.out.println(correlations.get(correlationId));
         UUID[] ids = correlations.get(correlationId).join();
         UUID customerId = ids[0];
         UUID merchantId = ids[1];
+        System.out.println("Am I in ehre?3");
 
         ArrayList<PaymentCustomer> paymentByCustomer = paymentCustomers.getOrDefault(customerId,
                 new ArrayList<PaymentCustomer>());
         paymentByCustomer.add(new PaymentCustomer(amount, customerToken, merchantId));
         paymentCustomers.put(customerId, paymentByCustomer);
 
+        System.out.println("Payment by customer: " + paymentByCustomer);
+
         ArrayList<PaymentMerchant> paymentByMerchant = paymentMerchants.getOrDefault(merchantId,
                 new ArrayList<PaymentMerchant>());
         paymentByMerchant.add(new PaymentMerchant(amount, customerToken));
         paymentMerchants.put(merchantId, paymentByMerchant);
+        System.out.println("Payment by merchant: " + paymentByMerchant);
 
         PaymentManager paymentByManager = new PaymentManager(amount, customerToken, merchantId, customerId);
         paymentManagers.add(paymentByManager);
+        System.out.println("Payment by manager: " + paymentByManager);
+        correlations.get(correlationId).complete(new UUID[] { customerId, merchantId });
+
     }
 }
