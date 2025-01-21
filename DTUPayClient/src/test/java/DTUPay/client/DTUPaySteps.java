@@ -22,26 +22,28 @@ public class DTUPaySteps {
     private ArrayList<UUID> tmpTokens = new ArrayList<>();
     private ArrayList<String> accounts = new ArrayList<>();
     private Exception e;
+    private dtu.ws.fastmoney.User customerBankUser =  new dtu.ws.fastmoney.User();
+    private dtu.ws.fastmoney.User merchantBankUser =  new dtu.ws.fastmoney.User();
 
     @Given("a customer with name {string}, last name {string}, and CPR {string}")
     public void aCustomerWithNameLastNameAndCPR(String firstName, String lastName, String cpr) {
-        customer.setFirstName(firstName);
-        customer.setLastName(lastName);
-        customer.setCprNumber(cpr);
+        customerBankUser.setFirstName(firstName);
+        customerBankUser.setLastName(lastName);
+        customerBankUser.setCprNumber(cpr);
     }
 
     @Given("the customer is registered with the bank with an initial balance of {int} kr")
     public void theCustomerIsRegisteredWithTheBankWithAnInitialBalanceOfKr(int amount)
             throws BankServiceException_Exception {
         try {
-            String id = bank.getAccountByCprNumber(customer.getCprNumber()).getId();
+            String id = bank.getAccountByCprNumber(customerBankUser.getCprNumber()).getId();
             bank.retireAccount(id);
         } catch (BankServiceException_Exception e) {
             // If this exception was caught, then the account does not already exist, which
             // is what we want.
         }
 
-        String customerAccountID = bank.createAccountWithBalance(customer.getFMUser(), new BigDecimal(amount));
+        String customerAccountID = bank.createAccountWithBalance(customerBankUser, new BigDecimal(amount));
         customer.setBankAccountID(customerAccountID);
         accounts.add(customerAccountID);
     }
@@ -55,22 +57,22 @@ public class DTUPaySteps {
 
     @Given("a merchant with name {string}, last name {string}, and CPR {string}")
     public void aMerchantWithNameLastNameAndCPR(String firstName, String lastName, String cpr) {
-        merchant.setFirstName(firstName);
-        merchant.setLastName(lastName);
-        merchant.setCprNumber(cpr);
+        merchantBankUser.setFirstName(firstName);
+        merchantBankUser.setLastName(lastName);
+        merchantBankUser.setCprNumber(cpr);
     }
 
     @Given("the merchant is registered with the bank with an initial balance of {int} kr")
     public void theMerchantIsRegisteredWithTheBankWithAnInitialBalanceOfKr(int amount)
             throws BankServiceException_Exception {
         try {
-            String id = bank.getAccountByCprNumber(merchant.getCprNumber()).getId();
+            String id = bank.getAccountByCprNumber(merchantBankUser.getCprNumber()).getId();
             bank.retireAccount(id);
         } catch (BankServiceException_Exception e) {
             // If this exception was caught, then the account does not already exist, which
             // is what we want.
         }
-        String merchantAccountID = bank.createAccountWithBalance(merchant.getFMUser(), new BigDecimal(amount));
+        String merchantAccountID = bank.createAccountWithBalance(merchantBankUser, new BigDecimal(amount));
         merchant.setBankAccountID(merchantAccountID);
         accounts.add(merchantAccountID);
     }
