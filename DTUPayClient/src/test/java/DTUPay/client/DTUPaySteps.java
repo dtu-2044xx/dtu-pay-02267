@@ -7,7 +7,6 @@ import static org.junit.Assert.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import dtu.ws.fastmoney.*;
-import org.junit.jupiter.api.Disabled;
 
 import java.math.BigDecimal;
 
