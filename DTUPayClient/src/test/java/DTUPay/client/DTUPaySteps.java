@@ -167,7 +167,7 @@ public class DTUPaySteps {
         }
     }
 
-    @Then("a list containing {int} payment\\(s) is received")
+    @Then("a list containing {int} payment\\(s\\) is received")
     public void a_list_containing_payments_is_received(int count) {
         assertEquals(count, payments.size());
     }
@@ -210,7 +210,7 @@ public class DTUPaySteps {
         }
     }
 
-    @Then("the existing {int} token(s) remains the same")
+    @Then("the existing {int} token\\(s\\) remains the same")
     public void the_existing_tokens_remains_the_same(int count) {
         assertArrayEquals(tmpTokens.toArray(), tokens.toArray());
         assertEquals(tokens.size(), count);
