@@ -53,7 +53,7 @@ public class UserService {
 		String customerId = ev.getArgument(0, String.class);
 		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
 		String bankAccountId = registeredUsers.stream().filter(u -> (u.getId().toString().equals(customerId))).findFirst().get().getBankAccountID();
-		Event event = new Event(CUSTOMER_BANK_ACCOUNT_RETRIEVED, new Object[]{bankAccountId, correlationId});
+		Event event = new Event(CUSTOMER_BANK_ACCOUNT_RETRIEVED, new Object[]{correlationId, bankAccountId});
 		queue.publish(event);
 	}
 
