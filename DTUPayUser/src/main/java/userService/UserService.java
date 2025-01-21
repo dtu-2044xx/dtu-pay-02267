@@ -80,7 +80,6 @@ public class UserService {
     }
 
 	public void unregister(Event ev) {
-		
 		String idString = ev.getArgument(0, String.class);
 		UUID id = UUID.fromString(idString);
 		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
@@ -89,26 +88,6 @@ public class UserService {
 		queue.publish(event);
 	}
 
-    // public void checkCustomerId(Event ev) {
-	// 	
-    //     String customerId = ev.getArgument(0, String.class);
-    //     CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
-    //     boolean isCustomerRegistered = registeredUsers.stream().filter(u -> (u.getId().toString().equals(customerId))).toArray().length > 0;
-        
-	// 	boolean customerExists = registeredUsers.stream()
-    //     .filter(u -> u.getId().toString().equals(customerId))
-    //     .findFirst()
-    //     .isPresent();
-
-	// 	if(!isCustomerRegistered) {
-    //         Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("CustomerNotRegistered", "Customer does not exist"), correlationId });
-	// 		queue.publish(event);
-	// 		return;
-    //     } 
-
-    //     Event event = new Event(CUSTOMER_EXIST_TOKEN, new Object[] {correlationId});
-	// 	queue.publish(event);
-    // }
 
 	public void checkCustomerId(Event ev) {
 		
@@ -127,7 +106,6 @@ public class UserService {
 			queue.publish(event);
 			return;
 		} 
-	
 		// Only send back correlationId - TokenService has the rest stored
 		Event event = new Event(CUSTOMER_EXIST_TOKEN, new Object[] {correlationId});
 		queue.publish(event);
