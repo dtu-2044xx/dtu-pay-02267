@@ -50,7 +50,7 @@ public class TokenService {
 			queue.publish(event);
 			return;
 		}
-		if (count > 5) {
+		if (count < 1 || count > 5) {
 			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidNumberOfTokensRequested", "Invalid number of tokens requested"), correlationId});
 			queue.publish(event);
 			return;

@@ -6,7 +6,7 @@ Feature: Token
     And the customer has 2 tokens
     When the customer requests 1 token
     Then an error message is given saying "User has enough tokens"
-    And the existing 2 tokens remains the same
+    And the existing 2 tokens remain the same
 
   Scenario: Customer requests 6 tokens when they have 1
     Given a customer with name "Susan", last name "Baldwin", and CPR "030157-4422"
@@ -14,5 +14,23 @@ Feature: Token
     And the customer is registered with DTU Pay using their bank account
     And the customer has 1 token
     When the customer requests 6 tokens
+    Then an error message is given saying "Invalid number of tokens requested"
+    And the existing 1 token remains the same
+
+  Scenario: Customer requests 0 tokens when they have 1
+    Given a customer with name "Susan", last name "Baldwin", and CPR "030157-4422"
+    And the customer is registered with the bank with an initial balance of 1000 kr
+    And the customer is registered with DTU Pay using their bank account
+    And the customer has 1 token
+    When the customer requests 0 tokens
+    Then an error message is given saying "Invalid number of tokens requested"
+    And the existing 1 token remains the same
+
+  Scenario: Customer requests -1 tokens when they have 1
+    Given a customer with name "Susan", last name "Baldwin", and CPR "030157-4422"
+    And the customer is registered with the bank with an initial balance of 1000 kr
+    And the customer is registered with DTU Pay using their bank account
+    And the customer has 1 token
+    When the customer requests -1 token
     Then an error message is given saying "Invalid number of tokens requested"
     And the existing 1 token remains the same
