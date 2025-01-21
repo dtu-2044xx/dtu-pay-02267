@@ -1,4 +1,4 @@
-package repositories;
+package reportService;
 
 import java.util.Map;
 import java.util.UUID;
@@ -12,7 +12,7 @@ import messaging.MessageQueue;
 import messaging.Event;
 import reportService.*;
 
-public class ReadModelRepository {
+public class ReportService {
     private Map<UUID, ArrayList<PaymentCustomer>> paymentCustomers = new HashMap<>();
     private Map<UUID, ArrayList<PaymentMerchant>> paymentMerchants = new HashMap<>();
     private ArrayList<PaymentManager> paymentManagers = new ArrayList<>();
@@ -25,7 +25,7 @@ public class ReadModelRepository {
 
     private MessageQueue queue;
 
-    public ReadModelRepository(MessageQueue queue) {
+    public ReportService(MessageQueue queue) {
         this.queue = queue;
         this.queue.addHandler(PAYMENTS_TO_LOG_EVENT, this::apply);
         this.queue.addHandler(REPORT_REQ, this::getReport);
