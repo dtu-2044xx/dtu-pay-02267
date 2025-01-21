@@ -16,8 +16,8 @@ public class TokenService {
 	private HashMap<UUID, String> usedTokenMap = new HashMap<>();
 	private static final String TOKEN_REQ = "TokensRequested";
 	private static final String TOKEN_RES = "TokensCompleted";
-	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
 	private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
+	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
 	private static final String EXCEPTION_EVENT = "ExceptionOcurred";
 	private static final String CUSTOMER_EXIST_TOKEN = "CustomerExistToken";
 
@@ -29,7 +29,6 @@ public class TokenService {
 		this.queue.addHandler(CUSTOMER_EXIST_TOKEN, this::policyCustomerExist);
 		this.queue.addHandler(TOKEN_TO_CUSTOMER_REQ, this::tokenToCustomer);
 	}
-	
 
 	public void requestTokens(TokenReq req, CorrelationId correlationId) {
 		ArrayList<UUID> tokens = createTokens(req.count);
@@ -37,7 +36,6 @@ public class TokenService {
 		TokenMsg tokenMsg = new TokenMsg(tokens);
 		Event event = new Event(TOKEN_RES, new Object[] {tokenMsg, correlationId});
 		queue.publish(event);
-		
 	}
 
 	public void policyRequestTokens(Event ev) {
@@ -63,7 +61,6 @@ public class TokenService {
 	}
 
 	public void policyCustomerExist(Event ev) {
-		
 		CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
 		TokenReq tokenReq = new TokenReq();
 		tokenReq.isCustomerRegistered = true;
@@ -77,44 +74,36 @@ public class TokenService {
     }
 
 	public void tokenToCustomer(Event ev) {
-		
-		UUID customerTokenid = ev.getArgument(0, UUID.class);
+		UUID customerToken = ev.getArgument(0, UUID.class);
 		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-		String usedToken = usedTokenMap.get(customerTokenid);
 		
-		if(usedToken != null) {
+		if(usedTokenMap.containsKey(customerToken)) {
 			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("TokenUsedTwice", "Customer token is already used"),correlationId });
 			queue.publish(event);
 			return;
 		}
 		
-		String customerAccountId = tokenMap.get(customerTokenid);
+		String customerAccountId = tokenMap.get(customerToken);
 		if(customerAccountId == null) {
 			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("TokenNotExising", "Unknown customer token was used for the payment"),correlationId });
 			queue.publish(event);
 			return;
 		}
 
-		usedTokenMap.put(customerTokenid, customerAccountId);
+		usedTokenMap.put(customerToken, customerAccountId);
 		Event event = new Event(TOKEN_TO_CUSTOMER_RES, new Object[] {customerAccountId, correlationId});
 		queue.publish(event);
 	}
 
 	private synchronized void policy(TokenReq tokenReq, CorrelationId correlationId) {
-		if (onGoingTokenRequests.containsKey(correlationId)) {
-			
-
-			TokenReq onGoingTokenRequest = onGoingTokenRequests.get(correlationId);
-			if (tokenReq.count != null) onGoingTokenRequest.count = tokenReq.count;
-			if (tokenReq.customerID != null) onGoingTokenRequest.customerID = tokenReq.customerID;
-			if (tokenReq.isCustomerRegistered != null) onGoingTokenRequest.isCustomerRegistered = tokenReq.isCustomerRegistered;
-			if (onGoingTokenRequest.isReady()) {
-				
-				requestTokens(onGoingTokenRequest, correlationId);
-				onGoingTokenRequests.remove(correlationId);
-			}
-		} else {
-			onGoingTokenRequests.put(correlationId, tokenReq);
+		if (!onGoingTokenRequests.containsKey(correlationId)) onGoingTokenRequests.put(correlationId, new TokenReq());
+		TokenReq onGoingTokenRequest = onGoingTokenRequests.get(correlationId);
+		if (tokenReq.count != null) onGoingTokenRequest.count = tokenReq.count;
+		if (tokenReq.customerID != null) onGoingTokenRequest.customerID = tokenReq.customerID;
+		if (tokenReq.isCustomerRegistered != null) onGoingTokenRequest.isCustomerRegistered = tokenReq.isCustomerRegistered;
+		if (onGoingTokenRequest.isReady()) {
+			requestTokens(onGoingTokenRequest, correlationId);
+			onGoingTokenRequests.remove(correlationId);
 		}
 	}
 }
