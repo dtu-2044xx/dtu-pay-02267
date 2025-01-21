@@ -7,6 +7,8 @@ import static org.junit.Assert.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import dtu.ws.fastmoney.*;
+import org.junit.jupiter.api.Disabled;
+
 import java.math.BigDecimal;
 
 import java.util.ArrayList;
@@ -21,7 +23,7 @@ public class DTUPaySteps {
     private ArrayList<UUID> tokens = new ArrayList<>();
     private ArrayList<UUID> tmpTokens = new ArrayList<>();
     private ArrayList<String> accounts = new ArrayList<>();
-    private ArrayList<PaymentMerchant> paymentsByMerchants = new ArrayList<>();
+    private ArrayList<ReportPaymentType> payments = new ArrayList<>();
     private Exception e;
     private dtu.ws.fastmoney.User customerBankUser = new dtu.ws.fastmoney.User();
     private dtu.ws.fastmoney.User merchantBankUser = new dtu.ws.fastmoney.User();
@@ -144,6 +146,35 @@ public class DTUPaySteps {
         }
     }
 
+    @When("the customer requests a report of payments")
+    public void theCustomerRequestsAReportOfPayments() {
+        try {
+            ArrayList<PaymentCustomer> payments = dtupay.getReportCustomer(customer);
+            System.out.println(payments);
+            this.payments = new ArrayList<>(payments);
+        } catch (Exception e) {
+            this.e = e;
+        }
+    }
+
+    @When("the merchant gets the report for themselves")
+    public void the_merchant_gets_the_report_for_themselves() {
+        try {
+            ArrayList<PaymentMerchant> payments = dtupay.getReportMerchant(merchant);
+            this.payments = new ArrayList<>(payments);
+
+
+        } catch (Exception e) {
+            this.e = e;
+        }
+    }
+
+
+    @Then("a list containing {int} payment\\(s) is received")
+    public void a_list_containing_payments_is_received(int count) {
+        assertEquals(count, payments.size());
+    }
+
     @When("the merchant initiates a payment for {bigdecimal} kr and another payment of {bigdecimal} by the customer at the same time")
     public void the_merchant_initiates_a_payment_for_kr_and_another_payment_of_by_the_customer_at_the_same_time(
             BigDecimal amount1, BigDecimal amount2) throws InterruptedException {
@@ -210,6 +241,41 @@ public class DTUPaySteps {
         accounts = new ArrayList<>();
     }
 
+    @And("the payment amount is {bigdecimal} kr")
+    public void thePaymentAmountIsKr(BigDecimal arg1) {
+        assertEquals(arg1,(BigDecimal) payments.getFirst().amount());;
+    }
+
+    @And("the token is the same as the one the customer received")
+    public void theTokenIsTheSameAsTheOneTheCustomerReceived() {
+        assertEquals(usedToken, payments.getFirst().token());
+    }
+
+
+    @And("the merchant ID corresponds to the merchant receiving the payment")
+    public void theMerchantIDCorrespondsToTheMerchantReceivingThePayment() {
+        PaymentCustomer paymentCustomer = (PaymentCustomer) payments.get(0);
+        UUID merchantId = paymentCustomer.merchantId();
+        assertEquals(merchant.getId(), merchantId);
+
+    }
+
+    @When("the manager requests a report of payments")
+    public void theManagerRequestsAReportOfPayments() {
+        try{
+            ArrayList<PaymentManager> payments = dtupay.getReportManager();
+            this.payments = new ArrayList<>(payments);
+        } catch (Exception e) {
+            this.e = e;
+        }
+    }
+
+    @And("the customer ID corresponds to the customer paying")
+    public void theCustomerIDCorrespondsToTheCustomerPaying() {
+        PaymentCustomer paymentCustomer = (PaymentCustomer) payments.get(0);
+        UUID customerId = paymentCustomer.merchantId();
+        assertEquals(customer.getId(), customerId);
+    }
 }
 
 class PaymentThread extends Thread {

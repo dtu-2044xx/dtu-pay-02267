@@ -147,23 +147,24 @@ public class DtuPayService {
         System.out.println(ev);
         System.out.println("_________");
         CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
-        correlations.get(correlationId).complete(ev.getArgument(1, Object.class));
+        correlations.get(correlationId).complete(ev.getArgument(1, PaymentMessage.class));
         System.out.println("handle report fixed");
     }
 
-    public Object requestReport(ReportType reportType, UUID userId) {
-//                ReportType reportType = ev.getArgument(0, ReportType.class);
-//        UUID id = ev.getArgument(1, UUID.class);
+    public ArrayList<?> requestReport(ReportType reportType, UUID userId) {
 
-        System.out.println("_______________________________________________");
         System.out.println(reportType);
-        System.out.println(userId);
-        System.out.println("_______________________________________________");
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(REPORT_REQ, new Object[] {correlationId, reportType, userId});
         queue.publish(event);
         Object result = correlations.get(correlationId).join();
-        return result;
+
+        System.out.println(result.getClass());
+        PaymentMessage<?> message = (PaymentMessage<?>) result;
+        System.out.println(message.payments());
+        System.out.println(message);
+
+        return message.payments();
     }
 }

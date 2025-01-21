@@ -10,13 +10,7 @@ import java.util.HashMap;
 
 import messaging.MessageQueue;
 import messaging.Event;
-import reportService.CorrelationId;
-import reportService.PaymentCustomer;
-import reportService.PaymentCustomerMessage;
-import reportService.PaymentManager;
-import reportService.PaymentManagerMessage;
-import reportService.PaymentMerchant;
-import reportService.PaymentMerchantMessage;
+import reportService.*;
 
 public class ReadModelRepository {
     private Map<UUID, ArrayList<PaymentCustomer>> paymentCustomers = new HashMap<>();
@@ -61,20 +55,30 @@ public class ReadModelRepository {
         UUID id = ev.getArgument(2, UUID.class);
         Object[] messageContent = new Object[] {};
 
+        System.out.println("jtioagphpagsio");
         switch (reportType) {
+
             case CUSTOMER:
-                messageContent = new Object[] {correlationId, new PaymentCustomerMessage(paymentCustomers.get(id)) };
+                System.out.println("spgeojpoåujg");
+                System.out.println(paymentCustomers.get(id));
+                messageContent = new Object[] {correlationId, new PaymentMessage<PaymentCustomer>(paymentCustomers.get(id)) };
+
                 break;
             case MERCHANT:
-                messageContent = new Object[] {correlationId, new PaymentMerchantMessage(paymentMerchants.get(id)) };
+                System.out.println(paymentMerchants.get(id));
+                System.out.println("spgeojpoåujgpiåkew");
+                messageContent = new Object[] {correlationId, new PaymentMessage<PaymentMerchant>(paymentMerchants.get(id)) };
                 break;
             case MANAGER:
-                messageContent = new Object[] {correlationId, new PaymentManagerMessage(paymentManagers) };
+                System.out.println("spgeojpoåujgfsagsaffsafsa");
+
+                messageContent = new Object[] {correlationId, new PaymentMessage<PaymentManager>(paymentManagers) };
                 break;
         }
 
         System.out.println(reportType);
         System.out.println(messageContent.length);
+        System.out.println(messageContent);
         Event event = new Event(REPORT_RES, messageContent);
         System.out.println(event);
         queue.publish(event);
@@ -88,12 +92,10 @@ public class ReadModelRepository {
         if (!correlations.containsKey(correlationId)) {
             correlations.put(correlationId, new CompletableFuture<>());
         }
-        System.out.println("Am I in ehre?2");
         System.out.println(correlations.get(correlationId));
         UUID[] ids = correlations.get(correlationId).join();
         UUID customerId = ids[0];
         UUID merchantId = ids[1];
-        System.out.println("Am I in ehre?3");
 
         ArrayList<PaymentCustomer> paymentByCustomer = paymentCustomers.getOrDefault(customerId,
                 new ArrayList<PaymentCustomer>());

@@ -26,22 +26,25 @@ public class DtuPay {
         if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
             throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
         }
-        Map<String, Object> responseMap = (Map<String, Object>) response.readEntity(Object.class);
-        ArrayList<PaymentMerchant> paymentMerchants = (ArrayList<PaymentMerchant>) responseMap.get("paymentMerchants");
-
-        System.out.println(paymentMerchants);
-
-        // Return the list
-        return paymentMerchants;
+        return response.readEntity(new GenericType<ArrayList<PaymentMerchant>>(){});
     }
 
-    public String getReportCustomer(Customer user) throws InvalidFetchReportException{
-        Response response = target.path("/dtu-pay/customers/reports/" + user.getId()).request().get();
+    public ArrayList<PaymentCustomer> getReportCustomer(Customer user) throws InvalidFetchReportException{
+        Response response = target.path("/dtu-pay/reports/customers/" + user.getId()).request().get();
+        System.out.println(response.getStatus());
         if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
             throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
         }
-        System.out.println(response);
-        return response.readEntity(String.class);
+        return response.readEntity(new GenericType<ArrayList<PaymentCustomer>>(){});
+    }
+
+    public ArrayList<PaymentManager> getReportManager() throws InvalidFetchReportException{
+        Response response = target.path("/dtu-pay/reports/managers").request().get();
+        System.out.println(response.getStatus());
+        if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
+            throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
+        }
+        return response.readEntity(new GenericType<ArrayList<PaymentManager>>(){});
     }
 
     public String register(Customer customer) throws InvalidRegistrationException {

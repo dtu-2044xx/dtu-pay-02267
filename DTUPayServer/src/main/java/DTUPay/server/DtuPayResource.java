@@ -114,9 +114,26 @@ public class DtuPayResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     @Operation(summary = "Fetch Reports")
-    public Response requestReportMerchants(@PathParam("userId") UUID customerAccountID) { // todo: renmae
+    public Response requestReportMerchants(@PathParam("userId") UUID customerAccountID) {
         try {
             return Response.status(Response.Status.OK).entity(service.requestReport(ReportType.MERCHANT, customerAccountID)).build();
+        }
+        catch (Exception e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(new ErrorResponse(ErrorType.USER_HAS_ENOUGH_TOKENS, e.getMessage()))
+                    .type(MediaType.APPLICATION_JSON)
+                    .build();
+        }
+    }
+
+    @Path("/reports/managers")
+    @GET
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Fetch Reports")
+    public Response requestReportManagers() { // todo: renmae
+        try {
+            return Response.status(Response.Status.OK).entity(service.requestReport(ReportType.MANAGER, null)).build();
         }
         catch (Exception e) {
             return Response.status(Response.Status.BAD_REQUEST)
