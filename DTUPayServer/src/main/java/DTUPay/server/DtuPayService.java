@@ -154,7 +154,6 @@ public class DtuPayService {
         System.out.println("_________");
         CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
         correlations.get(correlationId).complete(ev.getArgument(1, PaymentMessage.class));
-        System.out.println("handle report fixed");
     }
 
     public ArrayList<?> requestReport(ReportType reportType, UUID userId) {

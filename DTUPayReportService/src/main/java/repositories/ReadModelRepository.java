@@ -55,22 +55,18 @@ public class ReadModelRepository {
         UUID id = ev.getArgument(2, UUID.class);
         Object[] messageContent = new Object[] {};
 
-        System.out.println("jtioagphpagsio");
         switch (reportType) {
 
             case CUSTOMER:
-                System.out.println("spgeojpoåujg");
                 System.out.println(paymentCustomers.get(id));
                 messageContent = new Object[] {correlationId, new PaymentMessage<PaymentCustomer>(paymentCustomers.get(id)) };
 
                 break;
             case MERCHANT:
                 System.out.println(paymentMerchants.get(id));
-                System.out.println("spgeojpoåujgpiåkew");
                 messageContent = new Object[] {correlationId, new PaymentMessage<PaymentMerchant>(paymentMerchants.get(id)) };
                 break;
             case MANAGER:
-                System.out.println("spgeojpoåujgfsagsaffsafsa");
 
                 messageContent = new Object[] {correlationId, new PaymentMessage<PaymentManager>(paymentManagers) };
                 break;
@@ -103,7 +99,6 @@ public class ReadModelRepository {
         paymentCustomers.put(customerId, paymentByCustomer);
 
         System.out.println("Payment by customer: " + paymentByCustomer);
-
         ArrayList<PaymentMerchant> paymentByMerchant = paymentMerchants.getOrDefault(merchantId,
                 new ArrayList<PaymentMerchant>());
         paymentByMerchant.add(new PaymentMerchant(amount, customerToken));
