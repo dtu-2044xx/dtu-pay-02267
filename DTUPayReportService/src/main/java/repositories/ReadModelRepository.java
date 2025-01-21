@@ -55,6 +55,10 @@ public class ReadModelRepository {
         UUID id = ev.getArgument(2, UUID.class);
         Object[] messageContent = new Object[] {};
 
+        if (!correlations.containsKey(correlationId)) {
+            correlations.put(correlationId, new CompletableFuture<>());
+        }
+
         switch (reportType) {
 
             case CUSTOMER:
@@ -78,6 +82,9 @@ public class ReadModelRepository {
         Event event = new Event(REPORT_RES, messageContent);
         System.out.println(event);
         queue.publish(event);
+        //correlations.get(correlationId).join();
+        correlations.get(correlationId).complete(new UUID[] { id });
+
     }
 
     private void apply(Event ev) {
@@ -108,7 +115,8 @@ public class ReadModelRepository {
         PaymentManager paymentByManager = new PaymentManager(amount, customerToken, merchantId, customerId);
         paymentManagers.add(paymentByManager);
         System.out.println("Payment by manager: " + paymentByManager);
-        correlations.get(correlationId).complete(new UUID[] { customerId, merchantId });
+        //correlations.get(correlationId).complete(new UUID[] { customerId, merchantId });
+        correlations.get(correlationId).join();
 
     }
 }

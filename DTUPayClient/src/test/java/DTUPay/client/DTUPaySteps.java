@@ -210,7 +210,7 @@ public class DTUPaySteps {
         }
     }
 
-    @Then("the existing {int} token\\(s\\) remains the same")
+    @Then("the existing {int} token\\(s) remains the same")
     public void the_existing_tokens_remains_the_same(int count) {
         assertArrayEquals(tmpTokens.toArray(), tokens.toArray());
         assertEquals(tokens.size(), count);
