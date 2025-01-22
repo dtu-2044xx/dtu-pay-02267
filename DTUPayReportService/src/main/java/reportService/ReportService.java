@@ -10,7 +10,6 @@ import java.util.HashMap;
 
 import messaging.MessageQueue;
 import messaging.Event;
-import reportService.*;
 
 public class ReportService {
     private Map<UUID, ArrayList<PaymentCustomer>> paymentCustomers = new HashMap<>();
