@@ -43,15 +43,9 @@ public class TokenService {
 
 	public void policyRequestTokens(Event ev) {
 		AmountMessage msg = ev.getArgument(0, AmountMessage.class);
-		String customerId = ev.getArgument(1, String.class);
 		Integer count = msg.amount().intValue();
 		CorrelationId correlationId = msg.correlationId();
 		
-		if (Collections.frequency(tokenMap.values(), customerId) > 1 ) {
-			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("UserHasEnoughTokens", "User has enough tokens"), correlationId });
-			queue.publish(event);
-			return;
-		}
 		if (count < 1 || count > 5) {
 			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidNumberOfTokensRequested", "Invalid number of tokens requested"), correlationId});
 			queue.publish(event);
@@ -59,15 +53,21 @@ public class TokenService {
 		}
 
 		TokenReq tokenReq = new TokenReq();
-		tokenReq.customerID = customerId;
 		tokenReq.count = count;
 		policy(tokenReq, correlationId);
 	}
 
 	public void policyCustomerExist(Event ev) {
-		CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
+		StringMsg msg = ev.getArgument(0, StringMsg.class);
+		CorrelationId correlationId = msg.correlationId();
 		TokenReq tokenReq = new TokenReq();
 		tokenReq.isCustomerRegistered = true;
+		tokenReq.customerID = msg.msg();
+		if (Collections.frequency(tokenMap.values(), msg.msg()) > 1 ) {
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("UserHasEnoughTokens", "User has enough tokens"), correlationId });
+			queue.publish(event);
+			return;
+		}
 		policy(tokenReq, correlationId);
 	}
 	

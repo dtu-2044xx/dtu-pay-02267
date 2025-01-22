@@ -75,10 +75,11 @@ public class UserServiceSteps {
         verify(queue, atLeastOnce()).publish(argument.capture());
         assertEquals(eventName, argument.getValue().getType());
         CorrelationId actualCorrelationId;
-        if(eventName.equals("UnregistrationCompleted")||eventName.equals("CustomerExistToken")){
+        if(eventName.equals("CustomerExistToken")){
+            actualCorrelationId = argument.getValue().getArgument(0, StringMsg.class).correlationId();
+        }else if(eventName.equals("UnregistrationCompleted")){
             actualCorrelationId = argument.getValue().getArgument(0, CorrelationId.class);
-        }
-        else{
+        }else{
             StringMsg msg = argument.getValue().getArgument(0, StringMsg.class);
             actualCorrelationId = msg.correlationId();
             if (!eventName.equals("CustomerBankAccountRetrieved")) sentId = msg.msg();

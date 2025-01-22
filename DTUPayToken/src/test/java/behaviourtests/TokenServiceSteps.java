@@ -46,10 +46,10 @@ public class TokenServiceSteps {
         if (eventName.equals("TokenAmountRequested")) {
             if (this.useRandomCustomerAccountID) this.customerAccountID = UUID.randomUUID().toString();
 
-            Event event = new Event(eventName, new Object[] {this.correlationId});
+            Event event = new Event(eventName, new Object[] {new StringMsg(this.correlationId,this.customerAccountID)});
             service.policyCustomerExist(event);
 
-            event = new Event(eventName, new Object[] {new AmountMessage(this.correlationId, BigDecimal.valueOf(this.count)),this.customerAccountID});
+            event = new Event(eventName, new Object[] {new AmountMessage(this.correlationId, BigDecimal.valueOf(this.count))});
             service.policyRequestTokens(event);
 
         }

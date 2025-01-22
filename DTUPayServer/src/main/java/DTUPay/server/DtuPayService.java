@@ -113,7 +113,7 @@ public class DtuPayService {
     public ArrayList<UUID> requestTokens(String customerAccountID, int count) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event countevent = new Event(TOKEN_NUM_REQ, new Object[] {new AmountMessage(correlationId,BigDecimal.valueOf(count)),customerAccountID});
+        Event countevent = new Event(TOKEN_NUM_REQ, new Object[] {new AmountMessage(correlationId,BigDecimal.valueOf(count))});
         queue.publish(countevent);
         Event event = new Event(TOKEN_REQ, new Object[] {new StringMsg(correlationId, customerAccountID)});
         queue.publish(event);

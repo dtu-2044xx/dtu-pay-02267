@@ -140,7 +140,7 @@ public class UserService {
 			return;
 		} 
 	
-		Event event = new Event(CUSTOMER_EXIST_TOKEN, new Object[] {correlationId});
+		Event event = new Event(CUSTOMER_EXIST_TOKEN, new Object[] {new StringMsg(correlationId, customerId)});
 		queue.publish(event);
 	}
 
