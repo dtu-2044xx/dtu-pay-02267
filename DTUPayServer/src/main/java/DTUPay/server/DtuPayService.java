@@ -123,14 +123,15 @@ public class DtuPayService {
         Event event = new Event(TOKEN_REQ, new Object[] { customerAccountID, count, correlationId });
         queue.publish(event);
 
-        TokenMsg tokenMsg = (TokenMsg) correlations.get(correlationId).join();
-        return tokenMsg.tokens();
+        StringListMsg tokenMsg = (StringListMsg) correlations.get(correlationId).join();
+        ArrayList<UUID> tokens = new ArrayList<>();
+        for (String tokenString : tokenMsg.strings()) tokens.add(UUID.fromString(tokenString));
+        return tokens;
     }
 
     public void handleTokensReceived(Event ev) {
-
-        TokenMsg tokenMsg = ev.getArgument(0, TokenMsg.class);
-        CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
+        StringListMsg tokenMsg = ev.getArgument(0, StringListMsg.class);
+        CorrelationId correlationId = tokenMsg.correlationId();
         correlations.get(correlationId).complete(tokenMsg);
     }
 

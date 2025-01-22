@@ -8,7 +8,7 @@ import messaging.MessageQueue;
 import tokenService.TokenService;
 import tokenService.CorrelationId;
 import tokenService.ExceptionResponse;
-import tokenService.TokenMsg;
+import tokenService.StringListMsg;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -30,6 +30,7 @@ public class TokenServiceSteps {
     private int count;
     private UUID tokenToUse;
     private boolean useRandomCustomerAccountID = true;
+    private String returnedAccountID;
 
     @Given("the desired amount of tokens to request is {int}")
     public void the_count_is(int count) {
@@ -57,19 +58,30 @@ public class TokenServiceSteps {
 
     @Then("a(n) {string} event is sent with the same correlation id")
     public void theEventIsSentWithTheSameCorrelationId(String eventName) {
-        this.argument = ArgumentCaptor.forClass(Event.class);
-        verify(queue, atLeastOnce()).publish(this.argument.capture());
-        assertEquals(eventName, this.argument.getValue().getType());
-        CorrelationId actualCorrelationId = this.argument.getValue().getArgument(1, CorrelationId.class);
-        assertEquals(this.correlationId, actualCorrelationId);
+        if (eventName.equals("TokensCompleted")) {
+            this.argument = ArgumentCaptor.forClass(Event.class);
+            verify(queue, atLeastOnce()).publish(this.argument.capture());
+            assertEquals(eventName, this.argument.getValue().getType());
+            StringListMsg eventMsg =  this.argument.getValue().getArgument(0, StringListMsg.class);
+            CorrelationId actualCorrelationId = eventMsg.correlationId();
+            assertEquals(this.correlationId, actualCorrelationId);
+        } else if (eventName.equals("ExceptionOcurred") ||eventName.equals("TokenToCustomerCompleted") ) {
+            this.argument = ArgumentCaptor.forClass(Event.class);
+            verify(queue, atLeastOnce()).publish(this.argument.capture());
+            assertEquals(eventName, this.argument.getValue().getType());
+            CorrelationId actualCorrelationId = this.argument.getValue().getArgument(1, CorrelationId.class);
+            assertEquals(this.correlationId, actualCorrelationId);    
+            if (eventName.equals("TokenToCustomerCompleted")) this.returnedAccountID = this.argument.getValue().getArgument(0, String.class); 
+        }
     }
 
     @Then("the event contains the created tokens")
     public void event_contains_tokens() {
-        ArrayList<UUID> tokens = this.argument.getValue().getArgument(0, TokenMsg.class).tokens();
+        StringListMsg eventMsg = this.argument.getValue().getArgument(0, StringListMsg.class);
+        ArrayList<String> tokens = eventMsg.strings();
         assertEquals(this.count, tokens.size());
         for (int i = 0; i < this.count; i++) assertTrue(tokens.get(i) != null && !"".equals(tokens.get(i).toString()));
-        this.tokenToUse = tokens.get(0);
+        this.tokenToUse = UUID.fromString(tokens.get(0));
     }
 
     @Then("the error type is {string} and message is {string}")
@@ -86,7 +98,6 @@ public class TokenServiceSteps {
 
     @Then("the returned account ID is not null or empty")
     public void the_returned_account_ID_is_not_null_or_empty() {
-        String accountID = this.argument.getValue().getArgument(0, String.class);
-        assertTrue(accountID != null && !"".equals(accountID));
+        assertTrue(this.returnedAccountID != null && !"".equals(this.returnedAccountID));
     }
 }

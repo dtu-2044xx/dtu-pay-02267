@@ -32,9 +32,11 @@ public class TokenService {
 
 	public void requestTokens(TokenReq req, CorrelationId correlationId) {
 		ArrayList<UUID> tokens = createTokens(req.count);
+		ArrayList<String> tokensStrings = new ArrayList<>();
         for (UUID token: tokens) this.tokenMap.put(token, req.customerID);
-		TokenMsg tokenMsg = new TokenMsg(tokens);
-		Event event = new Event(TOKEN_RES, new Object[] {tokenMsg, correlationId});
+        for (UUID token: tokens) tokensStrings.add(token.toString());
+		StringListMsg tokenMsg = new StringListMsg(correlationId, tokensStrings);
+		Event event = new Event(TOKEN_RES, new Object[] {tokenMsg});
 		queue.publish(event);
 	}
 
