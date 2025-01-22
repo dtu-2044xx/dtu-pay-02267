@@ -37,7 +37,7 @@ public class TokenService {
         for (UUID token: tokens) this.tokenMap.put(token, req.customerID);
         for (UUID token: tokens) tokensStrings.add(token.toString());
 		StringListMsg tokenMsg = new StringListMsg(correlationId, tokensStrings);
-		Event event = new Event(TOKEN_RES, new Object[] {tokenMsg});
+		Event event = new Event(TOKEN_RES, tokenMsg);
 		queue.publish(event);
 	}
 
@@ -96,7 +96,7 @@ public class TokenService {
 		}
 
 		usedTokenMap.put(customerToken, customerAccountId);
-		Event event = new Event(TOKEN_TO_CUSTOMER_RES, new Object[] {new StringMsg(correlationId, customerAccountId)});
+		Event event = new Event(TOKEN_TO_CUSTOMER_RES, new StringMsg(correlationId, customerAccountId));
 		queue.publish(event);
 	}
 

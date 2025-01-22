@@ -36,12 +36,12 @@ public class ReportServiceSteps {
             this.correlationId = CorrelationId.randomId();
             this.amount = new BigDecimal(10.0);
             AmountMessage amountMessage = new AmountMessage(this.correlationId, this.amount);
-            Event event = new Event(eventName, new Object[] { amountMessage });
+            Event event = new Event(eventName, amountMessage);
             service.eventPolicy(event);
         } else if (eventName.equals("CustomerReportReq")) {
             this.correlationId = CorrelationId.randomId();
             StringMsg stringMsg = new StringMsg(this.correlationId, this.customerId.toString());
-            Event event = new Event(eventName, new Object[] { stringMsg });
+            Event event = new Event(eventName, stringMsg);
             service.getCustomerReport(event);
         } else if (eventName.equals("MerchantReportReq")) {
             this.correlationId = CorrelationId.randomId();
@@ -62,20 +62,20 @@ public class ReportServiceSteps {
         if (eventName.equals("GET_USER_BANK_ACCOUNT_REQ")) {
             this.merchantId = UUID.randomUUID();
             StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
-            Event event = new Event(eventName, new Object[] { stringMsg });
+            Event event = new Event(eventName, stringMsg);
             service.eventPolicy(event);
         } else if (eventName.equals("TOKEN_TO_CUSTOMER_REQ")) {
             this.token = UUID.randomUUID();
             StringMsg stringMsg = new StringMsg(this.correlationId, this.token.toString());
-            Event event = new Event(eventName, new Object[] { stringMsg });
+            Event event = new Event(eventName, stringMsg);
             service.eventPolicy(event);
         } else if (eventName.equals("Customer_id_from_token")) {
             this.customerId = UUID.randomUUID();
             StringMsg stringMsg = new StringMsg(this.correlationId, this.customerId.toString());
-            Event event = new Event(eventName, new Object[] { stringMsg });
+            Event event = new Event(eventName, stringMsg);
             service.eventPolicy(event);
         } else if (eventName.equals("Payment_successful")) {
-            Event event = new Event(eventName, new Object[] { this.correlationId });
+            Event event = new Event(eventName, this.correlationId);
             service.eventPolicy(event);
         }
     }

@@ -45,7 +45,7 @@ public class UserService {
 		Customer customer = customerMsg.customer();
 		boolean bankAccountIsAlreadyRegistred = registeredUsers.stream().filter(u -> (u.getBankAccountID().equals(customer.getBankAccountID()))).toArray().length > 0;
 		if (bankAccountIsAlreadyRegistred) {
-			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"),correlationId });
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"), correlationId });
 			queue.publish(event);
 		} else {
 			registerUser(customer, correlationId);
@@ -57,7 +57,7 @@ public class UserService {
 		CorrelationId correlationId = msg.correlationId();
 		String customerId = msg.msg();
 		String bankAccountId = registeredUsers.stream().filter(u -> (u.getId().toString().equals(customerId))).findFirst().get().getBankAccountID();
-		Event event = new Event(CUSTOMER_BANK_ACCOUNT_RETRIEVED, new Object[]{ new StringMsg(correlationId, bankAccountId)});
+		Event event = new Event(CUSTOMER_BANK_ACCOUNT_RETRIEVED, new StringMsg(correlationId, bankAccountId));
 		queue.publish(event);
 	}
 
@@ -66,7 +66,7 @@ public class UserService {
 		user.setId(UUID.randomUUID());
 		registeredUsers.add(user);
 		String topic = (user instanceof Customer) ? CUSTOMER_REG_RES : MERCHANT_REG_RES;
-		Event event = new Event(topic, new Object[] {new StringMsg(correlationId, user.getId().toString())});
+		Event event = new Event(topic, new StringMsg(correlationId, user.getId().toString()));
 		queue.publish(event);
 		
 	}
@@ -95,9 +95,7 @@ public class UserService {
 	
 		String bankAccountId = user.getBankAccountID();
 		Event responseEvt = new Event(
-			MERCHANT_BANK_ACCOUNT_RETRIEVED,
-			new Object[]{new StringMsg(correlationId, bankAccountId)}
-		);
+			MERCHANT_BANK_ACCOUNT_RETRIEVED, new StringMsg(correlationId, bankAccountId));
 		queue.publish(responseEvt);
 	}
 
@@ -107,7 +105,7 @@ public class UserService {
 		Merchant merchant = merchantMsg.merchant();
 		boolean bankAccountIsAlreadyRegistred = registeredUsers.stream().filter(u -> (u.getBankAccountID().equals(merchant.getBankAccountID()))).toArray().length > 0;
 		if (bankAccountIsAlreadyRegistred) {
-			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"),correlationId });
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"), correlationId});
 			queue.publish(event);
 		} else {
 			registerUser(merchant, correlationId);
@@ -120,7 +118,7 @@ public class UserService {
 		UUID id = UUID.fromString(idString);
 		CorrelationId correlationId = msg.correlationId();
 		registeredUsers.removeIf(u -> (u.getId().equals(id)));
-		Event event = new Event(UNREGISTER_RES, new Object[] {correlationId});
+		Event event = new Event(UNREGISTER_RES, correlationId);
 		queue.publish(event);
 	}
 
@@ -140,7 +138,7 @@ public class UserService {
 			return;
 		} 
 	
-		Event event = new Event(CUSTOMER_EXIST_TOKEN, new Object[] {new StringMsg(correlationId, customerId)});
+		Event event = new Event(CUSTOMER_EXIST_TOKEN, new StringMsg(correlationId, customerId));
 		queue.publish(event);
 	}
 

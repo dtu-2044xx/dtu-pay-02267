@@ -45,26 +45,26 @@ public class UserServiceSteps {
             customer.setBankAccountID("1234");
             assertNull(customer.getId());
             correlationId = CorrelationId.randomId();
-            Event event = new Event(eventName, new Object[] {new CustomerMsg(correlationId, customer)});
+            Event event = new Event(eventName, new CustomerMsg(correlationId, customer));
             service.policyRegisterCustomer(event);
         } else if(eventName.equals("MerchantRegistrationRequested")){
             Merchant merchant = new Merchant();
             merchant.setBankAccountID("1234");
             assertNull(merchant.getId());
             correlationId = CorrelationId.randomId();
-            Event event = new Event(eventName, new Object[] {new MerchantMsg(correlationId, merchant)});
+            Event event = new Event(eventName, new MerchantMsg(correlationId, merchant));
             service.policyRegisterMerchant(event);
         }else if(eventName.equals("UnregistrationRequested")){
             correlationId = CorrelationId.randomId();
-            Event ev = new Event(eventName ,new Object[] {new StringMsg(correlationId, sentId)});
+            Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
             service.unregister(ev);
         }else if(eventName.equals("TokensRequested")){
             correlationId = CorrelationId.randomId();
-            Event ev = new Event(eventName ,new Object[] {new StringMsg(correlationId, sentId)});
+            Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
             service.checkCustomerId(ev);
         }else if(eventName.equals("TokenToCustomerCompleted")){
             correlationId = CorrelationId.randomId();
-            Event ev = new Event(eventName ,new Object[] {new StringMsg(correlationId, sentId)});
+            Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
             service.retrieveUserBankAccountID(ev);
         }
     }

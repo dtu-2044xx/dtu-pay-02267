@@ -57,7 +57,7 @@ public class DtuPayService {
     public String register(Customer customer) throws InvalidRegistrationException {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(CUSTOMER_REG_REQ, new Object[] {new CustomerMsg(correlationId, customer)});
+        Event event = new Event(CUSTOMER_REG_REQ, new CustomerMsg(correlationId, customer));
         queue.publish(event);
 
         return (String) correlations.get(correlationId).join();
@@ -66,7 +66,7 @@ public class DtuPayService {
     public String register(Merchant merchant) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(MERCHANT_REG_REQ, new Object[] {new MerchantMsg(correlationId, merchant)});
+        Event event = new Event(MERCHANT_REG_REQ, new MerchantMsg(correlationId, merchant));
         queue.publish(event);
 
         return (String) correlations.get(correlationId).join();
@@ -94,10 +94,10 @@ public class DtuPayService {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
 
-        Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new Object[] { new StringMsg(correlationId, customerToken.toString())});
+        Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new StringMsg(correlationId, customerToken.toString()));
         queue.publish(event);
 
-        event = new Event(GET_USER_BANK_ACCOUNT_REQ, new Object[] { new StringMsg(correlationId, merchantId)});
+        event = new Event(GET_USER_BANK_ACCOUNT_REQ, new StringMsg(correlationId, merchantId));
         queue.publish(event);
 
         event = new Event(PAYMENT_REQ, new Object[] { new AmountMessage(correlationId, amount) });
@@ -115,7 +115,7 @@ public class DtuPayService {
         correlations.put(correlationId, new CompletableFuture<>());
         Event countevent = new Event(TOKEN_NUM_REQ, new Object[] {new AmountMessage(correlationId,BigDecimal.valueOf(count))});
         queue.publish(countevent);
-        Event event = new Event(TOKEN_REQ, new Object[] {new StringMsg(correlationId, customerAccountID)});
+        Event event = new Event(TOKEN_REQ, new StringMsg(correlationId, customerAccountID));
         queue.publish(event);
 
         StringListMsg tokenMsg = (StringListMsg) correlations.get(correlationId).join();
@@ -133,7 +133,7 @@ public class DtuPayService {
     public void unregister(String id) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(UNREGISTER_REQ, new Object[] { id, correlationId });
+        Event event = new Event(UNREGISTER_REQ, new StringMsg(correlationId, id));
 
         queue.publish(event);
         correlations.get(correlationId).join();

@@ -64,7 +64,7 @@ public class PaymentService {
 					paymentReq.amount, "-");
 		} catch (BankServiceException_Exception e) {
 		}
-		Event event = new Event(PAYMENT_RES, new Object[] { correlationId });
+		Event event = new Event(PAYMENT_RES, correlationId);
 		queue.publish(event);
 		/* 
 		correlationId = CorrelationId.randomId();

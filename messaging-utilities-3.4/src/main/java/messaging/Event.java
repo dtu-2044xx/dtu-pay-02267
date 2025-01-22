@@ -1,6 +1,7 @@
 package messaging;
 
 import java.io.Serializable;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -18,6 +19,11 @@ public class Event implements Serializable {
 	public Event(String topic, Object[] arguments) {
 		this.type = topic;
 		this.arguments = arguments;
+	}
+
+	public Event(String topic, Object argument) {
+		this.type = topic;
+		this.arguments = new Object[] {argument};
 	}
 	
 	public Event(String type) {
