@@ -40,9 +40,9 @@ public class UserService {
 	}
 
 	public void policyRegisterCustomer(Event ev) {
-		
-        CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-		Customer customer = ev.getArgument(0, Customer.class);
+		CustomerMsg customerMsg = ev.getArgument(0, CustomerMsg.class);
+        CorrelationId correlationId = customerMsg.correlationId();
+		Customer customer = customerMsg.customer();
 		boolean bankAccountIsAlreadyRegistred = registeredUsers.stream().filter(u -> (u.getBankAccountID().equals(customer.getBankAccountID()))).toArray().length > 0;
 		if (bankAccountIsAlreadyRegistred) {
 			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"),correlationId });
@@ -102,8 +102,9 @@ public class UserService {
 	}
 
     public void policyRegisterMerchant(Event ev) {
-		Merchant merchant = ev.getArgument(0, Merchant.class);
-        CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
+		MerchantMsg  merchantMsg = ev.getArgument(0, MerchantMsg.class);
+        CorrelationId correlationId = merchantMsg.correlationId();
+		Merchant merchant = merchantMsg.merchant();
 		boolean bankAccountIsAlreadyRegistred = registeredUsers.stream().filter(u -> (u.getBankAccountID().equals(merchant.getBankAccountID()))).toArray().length > 0;
 		if (bankAccountIsAlreadyRegistred) {
 			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"),correlationId });

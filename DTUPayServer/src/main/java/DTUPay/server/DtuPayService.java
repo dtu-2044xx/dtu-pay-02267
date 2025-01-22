@@ -59,7 +59,7 @@ public class DtuPayService {
     public String register(Customer customer) throws InvalidRegistrationException {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(CUSTOMER_REG_REQ, new Object[] { customer, correlationId });
+        Event event = new Event(CUSTOMER_REG_REQ, new Object[] {new CustomerMsg(correlationId, customer)});
         queue.publish(event);
 
         return (String) correlations.get(correlationId).join();
@@ -68,7 +68,7 @@ public class DtuPayService {
     public String register(Merchant merchant) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(MERCHANT_REG_REQ, new Object[] { merchant, correlationId });
+        Event event = new Event(MERCHANT_REG_REQ, new Object[] {new MerchantMsg(correlationId, merchant)});
         queue.publish(event);
 
         return (String) correlations.get(correlationId).join();

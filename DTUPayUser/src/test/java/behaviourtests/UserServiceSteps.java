@@ -7,8 +7,10 @@ import messaging.Event;
 import messaging.MessageQueue;
 import userService.CorrelationId;
 import userService.Customer;
+import userService.CustomerMsg;
 import userService.ExceptionResponse;
 import userService.Merchant;
+import userService.MerchantMsg;
 import userService.StringMsg;
 import userService.UserService;
 
@@ -43,14 +45,14 @@ public class UserServiceSteps {
             customer.setBankAccountID("1234");
             assertNull(customer.getId());
             correlationId = CorrelationId.randomId();
-            Event event = new Event(eventName, new Object[] { customer, correlationId });
+            Event event = new Event(eventName, new Object[] {new CustomerMsg(correlationId, customer)});
             service.policyRegisterCustomer(event);
         } else if(eventName.equals("MerchantRegistrationRequested")){
             Merchant merchant = new Merchant();
             merchant.setBankAccountID("1234");
             assertNull(merchant.getId());
             correlationId = CorrelationId.randomId();
-            Event event = new Event(eventName, new Object[] { merchant, correlationId });
+            Event event = new Event(eventName, new Object[] {new MerchantMsg(correlationId, merchant)});
             service.policyRegisterMerchant(event);
         }else if(eventName.equals("UnregistrationRequested")){
             correlationId = CorrelationId.randomId();
