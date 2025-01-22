@@ -93,10 +93,10 @@ public class DtuPay {
 
     public ArrayList<UUID> requestTokens(UUID customerID, int count) throws UserHasEnoughTokensException {
 
-        Response response = target.path("/dtu-pay/tokens/" + customerID)
-        .queryParam("count", count)
+        TokenPost tokenPost = new TokenPost(customerID.toString(), count);
+        Response response = target.path("/dtu-pay/tokens")
         .request()
-        .get();
+        .post(Entity.entity(tokenPost, MediaType.APPLICATION_JSON));
 
         if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
             throw new UserHasEnoughTokensException(response.readEntity(ErrorResponse.class).message());

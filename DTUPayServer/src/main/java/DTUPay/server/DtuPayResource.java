@@ -76,14 +76,14 @@ public class DtuPayResource {
         }
     }
 
-    @Path("/tokens/{customerAccountID}")
-    @GET
+    @Path("/tokens")
+    @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     @Operation(summary = "Request Tokens")
-    public Response requestTokens(@PathParam("customerAccountID") String customerAccountID, @QueryParam("count") int count) {
+    public Response requestTokens(TokenPost request) {
         try {
-            return Response.status(Response.Status.OK).entity(service.requestTokens(customerAccountID, count)).build();
+            return Response.status(Response.Status.OK).entity(service.requestTokens(request.customerId(), request.count())).build();
         } 
         catch (Exception e) {
             return Response.status(Response.Status.BAD_REQUEST)
