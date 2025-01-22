@@ -42,9 +42,10 @@ public class TokenService {
 	}
 
 	public void policyRequestTokens(Event ev) {
-		String customerId = ev.getArgument(0, String.class);
-		Integer count = ev.getArgument(1, Integer.class);
-		CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
+		AmountMessage msg = ev.getArgument(0, AmountMessage.class);
+		String customerId = ev.getArgument(1, String.class);
+		Integer count = msg.amount().intValue();
+		CorrelationId correlationId = msg.correlationId();
 		
 		if (Collections.frequency(tokenMap.values(), customerId) > 1 ) {
 			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("UserHasEnoughTokens", "User has enough tokens"), correlationId });

@@ -6,6 +6,7 @@ import io.cucumber.java.en.When;
 import messaging.Event;
 import messaging.MessageQueue;
 import tokenService.TokenService;
+import tokenService.AmountMessage;
 import tokenService.CorrelationId;
 import tokenService.ExceptionResponse;
 import tokenService.StringListMsg;
@@ -16,6 +17,7 @@ import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -46,7 +48,7 @@ public class TokenServiceSteps {
             Event event = new Event(eventName, new Object[] {this.correlationId});
             service.policyCustomerExist(event);
 
-            event = new Event(eventName, new Object[] {this.customerAccountID, count, this.correlationId});
+            event = new Event(eventName, new Object[] {new AmountMessage(this.correlationId, BigDecimal.valueOf(this.count)),this.customerAccountID});
             service.policyRequestTokens(event);
 
         }
