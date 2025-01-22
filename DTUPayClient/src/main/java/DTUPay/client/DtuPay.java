@@ -64,8 +64,8 @@ public class DtuPay {
         return response.readEntity(String.class);
     }
 
-    public void pay(BigDecimal amount, UUID customerToken, String merchantAccountID) throws UnknownIDException, TokenNotExistingException, TokenUsedTwiceException, UnknownMerchantException {
-        Payment payment = new Payment(amount, customerToken, merchantAccountID);
+    public void pay(BigDecimal amount, UUID customerToken, String merchantId) throws UnknownIDException, TokenNotExistingException, TokenUsedTwiceException, UnknownMerchantException {
+        Payment payment = new Payment(amount, customerToken, merchantId);
 
         Response response = target.path("/dtu-pay/payments").request()
                 .post(Entity.entity(payment, MediaType.APPLICATION_JSON));

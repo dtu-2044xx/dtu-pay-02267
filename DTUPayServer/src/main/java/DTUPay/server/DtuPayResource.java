@@ -60,7 +60,7 @@ public class DtuPayResource {
     @Operation(summary = "Makes a payment")
     public Response pay(Payment payment) {
         try {
-            service.pay(payment.amount(), payment.customerToken(), payment.merchantAccountId());
+            service.pay(payment.amount(), payment.customerToken(), payment.merchantId());
             return Response.status(Response.Status.OK)
                     .build();
         }  catch (CompletionException e) {
