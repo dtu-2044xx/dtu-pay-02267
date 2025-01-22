@@ -100,7 +100,7 @@ public class DtuPayService {
         event = new Event(GET_USER_BANK_ACCOUNT_REQ, new Object[] { new StringMsg(correlationId, merchantId)});
         queue.publish(event);
 
-        event = new Event(PAYMENT_REQ, new Object[] { correlationId, amount, customerToken });
+        event = new Event(PAYMENT_REQ, new Object[] { new AmountMessage(correlationId, amount) });
         queue.publish(event);
         correlations.get(correlationId).join();
     }

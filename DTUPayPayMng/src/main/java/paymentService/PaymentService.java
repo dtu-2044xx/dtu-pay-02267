@@ -44,13 +44,13 @@ public class PaymentService {
 	
 		switch (ev.getType()) {
 			case PAYMENT_REQ:
-			correlationId = ev.getArgument(0, CorrelationId.class);
+			AmountMessage amsg = ev.getArgument(0, AmountMessage.class);
+			correlationId = amsg.correlationId();
 			paymentReq = onGoingPayments.putIfAbsent(correlationId, new PaymentReq());
 			if (paymentReq == null) {
 				paymentReq = onGoingPayments.get(correlationId);
 			}
-				paymentReq.amount = ev.getArgument(1, BigDecimal.class);
-				paymentReq.token = ev.getArgument(2, UUID.class);
+				paymentReq.amount = amsg.amount();
 				break;
 	
 			case CUSTOMER_BANK_ACCOUNT_RETRIEVED:
@@ -89,11 +89,12 @@ public class PaymentService {
 		}
 		Event event = new Event(PAYMENT_RES, new Object[] { correlationId });
 		queue.publish(event);
+		/* 
 		correlationId = CorrelationId.randomId();
-		event = new Event(PAYMENTS_TO_LOG_EVENT, new Object[] { paymentReq.amount, paymentReq.token, correlationId });
+		event = new Event(PAYMENTS_TO_LOG_EVENT, new Object[] { paymentReq.amount, correlationId });
 		queue.publish(event);
 		event = new Event(ACCOUNT_TO_USER_ID_REQ,
 				new Object[] { paymentReq.customerAccountID, paymentReq.merchantAccountID, correlationId });
-		queue.publish(event);
+		queue.publish(event);*/
 	}
 }

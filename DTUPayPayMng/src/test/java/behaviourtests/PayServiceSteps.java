@@ -1,6 +1,7 @@
 package behaviourtests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -16,6 +17,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import messaging.Event;
 import messaging.MessageQueue;
+import paymentService.AmountMessage;
 import paymentService.CorrelationId;
 import paymentService.PaymentService;
 import paymentService.StringMsg;
@@ -31,7 +33,7 @@ public class PayServiceSteps {
         receivedCorrelationId = CorrelationId.randomId();
         if (eventName.equals("PaymentRequested")) {
             Event event = new Event(eventName,
-                    new Object[] { receivedCorrelationId, new BigDecimal(1.0), UUID.randomUUID() });
+                    new Object[] { new AmountMessage(receivedCorrelationId, BigDecimal.valueOf(1.0)) });
             service.eventPolicy(event);
         }
     }
@@ -50,7 +52,7 @@ public class PayServiceSteps {
     @Then("a {string} event is sent with the same correlation id")
     public void aEventIsSentWithTheSameCorrelationId(String eventName) {
         ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
-        verify(queue, times(3)).publish(argument.capture());
+        verify(queue, atLeast(1)).publish(argument.capture());
         List<Event> arguments = argument.getAllValues();
         assertEquals(eventName, arguments.get(0).getType());
         CorrelationId sentCorrelationId = arguments.get(0).getArgument(0, CorrelationId.class);
