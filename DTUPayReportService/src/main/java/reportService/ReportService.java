@@ -23,9 +23,13 @@ public class ReportService {
     private static final String Customer_id_from_token = "Customer_id_from_token";
     private static final String Payment_successful = "Payment_successful";
     private static final String CustomerReportReq = "CustomerReportReq";
+    private static final String MerchantReportReq = "MerchantReportReq";
+    private static final String ManagerReportReq = "ManagerReportReq";
 
     private static final String Paymentlogged = "Paymentlogged";
     private static final String ReportFetched = "ReportFetched";
+    private static final String MerchantReportFetched = "MerchantReportFetched";
+    private static final String ManagerReportFetched = "ManagerReportFetched";
 
     public ReportService(MessageQueue queue) {
         this.queue = queue;
@@ -35,6 +39,8 @@ public class ReportService {
         this.queue.addHandler(Customer_id_from_token, this::eventPolicy);
         this.queue.addHandler(Payment_successful, this::eventPolicy);
         this.queue.addHandler(CustomerReportReq, this::getCustomerReport);
+        this.queue.addHandler(MerchantReportReq, this::getMerchantReport);
+        this.queue.addHandler(ManagerReportReq, this::getManagerReport);
     }
 
     public void eventPolicy(Event ev) {
@@ -56,6 +62,46 @@ public class ReportService {
         Event event = new Event(ReportFetched, new Object[]{stringListMsg});
         queue.publish(event);
     }
+
+
+    public void getMerchantReport(Event ev) {
+        StringMsg stringMsg = ev.getArgument(0, StringMsg.class);
+        CorrelationId correlationId = stringMsg.correlationId();
+        UUID id = UUID.fromString(stringMsg.msg());
+        ArrayList<String> logs = new ArrayList<>();
+        ArrayList<PaymentMerchant> merchantLogs = paymentMerchants.get(id);
+
+        for (PaymentMerchant log : merchantLogs) {
+            logs.add("Received " + log.amount().toString() + " from token " + log.token().toString());
+
+        }
+
+        StringListMsg stringListMsg = new StringListMsg(correlationId, logs);
+        Event event = new Event(MerchantReportFetched, new Object[]{stringListMsg});
+        queue.publish(event);
+    }
+
+    public void getManagerReport(Event ev) {
+        StringMsg stringMsg = ev.getArgument(0, StringMsg.class);
+        CorrelationId correlationId = stringMsg.correlationId();
+        UUID id = UUID.fromString(stringMsg.msg());
+        ArrayList<String> logs = new ArrayList<>();
+        ArrayList<PaymentManager> managerLogs = paymentManagers;
+
+        for (PaymentManager log : managerLogs) {
+            logs.add(
+                    "Transaction: Customer " + log.customerId() +
+                            " paid " + log.amount().toString() +
+                            " to Merchant " + log.merchantId() +
+                            " using Token " + log.token().toString()
+            );
+        }
+
+        StringListMsg stringListMsg = new StringListMsg(correlationId, logs);
+        Event event = new Event(ManagerReportFetched, new Object[]{stringListMsg});
+        queue.publish(event);
+    }
+
 
     private synchronized void syncedEventHandler(Event ev) {
         CorrelationId correlationId = null;

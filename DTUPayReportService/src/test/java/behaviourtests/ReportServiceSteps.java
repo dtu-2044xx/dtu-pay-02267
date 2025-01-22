@@ -5,6 +5,7 @@ import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import messaging.Event;
@@ -26,6 +27,8 @@ public class ReportServiceSteps {
     private UUID token;
     private BigDecimal amount;
     private ArrayList<String> customerLog;
+    private ArrayList<String> merchantLog;
+    private ArrayList<String> managerLog;
 
     @When("a {string} event is received with some correlation id")
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
@@ -40,7 +43,18 @@ public class ReportServiceSteps {
             StringMsg stringMsg = new StringMsg(this.correlationId, this.customerId.toString());
             Event event = new Event(eventName, new Object[] { stringMsg });
             service.getCustomerReport(event);
-        }
+        } else if (eventName.equals("MerchantReportReq")) {
+            this.correlationId = CorrelationId.randomId();
+            System.out.println("Test");
+            StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
+            Event event = new Event(eventName, new Object[]{stringMsg});
+            service.getMerchantReport(event);
+        }else if (eventName.equals("ManagerReportReq")) {
+        this.correlationId = CorrelationId.randomId();
+        StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
+        Event event = new Event(eventName, new Object[]{stringMsg});
+        service.getManagerReport(event);
+    }
     }
     
     @When("a {string} event is received with the same correlation id")
@@ -83,8 +97,30 @@ public class ReportServiceSteps {
             StringListMsg stringListMsg = arguments.get(1).getArgument(0, StringListMsg.class);
             CorrelationId actualCorrelationId = stringListMsg.correlationId();
             assertEquals(this.correlationId, actualCorrelationId);
+
             this.customerLog = stringListMsg.strings();
-        }
+
+        } else if (eventName.equals("MerchantReportFetched")) {
+            ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
+            verify(queue, atLeastOnce()).publish(argument.capture());
+            List<Event> arguments = argument.getAllValues();
+            assertEquals(eventName, arguments.get(1).getType());
+            StringListMsg stringListMsg = arguments.get(1).getArgument(0, StringListMsg.class);
+            CorrelationId actualCorrelationId = stringListMsg.correlationId();
+            assertEquals(this.correlationId, actualCorrelationId);
+
+            this.merchantLog = stringListMsg.strings();
+        } else if (eventName.equals("ManagerReportFetched")) {
+        ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
+        verify(queue, atLeastOnce()).publish(argument.capture());
+        List<Event> arguments = argument.getAllValues();
+        assertEquals(eventName, arguments.get(1).getType());
+        StringListMsg stringListMsg = arguments.get(1).getArgument(0, StringListMsg.class);
+        CorrelationId actualCorrelationId = stringListMsg.correlationId();
+        assertEquals(this.correlationId, actualCorrelationId);
+
+        this.managerLog = stringListMsg.strings();
+    }
     }
 
     @Then("the report contains the correct payment details")
@@ -93,4 +129,29 @@ public class ReportServiceSteps {
         assertEquals(expected,this.customerLog.getFirst());
     }
 
+
+    @And("the report contains the list of all payments made to the merchant")
+    public void theReportContainsTheListOfAllPaymentsMadeToTheMerchant() {
+        String expected = "Received " + this.amount.toString() + " from token " + this.token.toString();
+        assertEquals(expected,this.merchantLog.getFirst());
+    }
+
+    @And("the report does not include customer details")
+    public void theReportDoesNotIncludeCustomerDetails() {
+        assertEquals(false, this.merchantLog.contains(customerId));
+    }
+
+    @And("the report includes payment amounts and tokens used")
+    public void theReportIncludesPaymentAmountsAndTokensUsed() {
+        assertEquals(true, this.merchantLog.toString().contains(this.amount.toString()));
+        assertEquals(true, this.merchantLog.toString().contains(this.token.toString()));
+    }
+
+    @And("the report contains a summary of all payments")
+    public void theReportContainsASummaryOfAllPayments() {
+        assertEquals(true, this.managerLog.toString().contains(this.amount.toString()));
+        assertEquals(true, this.managerLog.toString().contains(this.customerId.toString()));
+        assertEquals(true, this.managerLog.toString().contains(this.merchantId.toString()));
+        assertEquals(true, this.managerLog.toString().contains(this.token.toString()));
+    }
 }
