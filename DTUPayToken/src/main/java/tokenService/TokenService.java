@@ -18,6 +18,7 @@ public class TokenService {
 	private static final String TOKEN_RES = "TokensCompleted";
 	private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
 	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
+	private static final String TOKEN_NUM_REQ = "TokenAmountRequested";
 	private static final String EXCEPTION_EVENT = "ExceptionOcurred";
 	private static final String CUSTOMER_EXIST_TOKEN = "CustomerExistToken";
 
@@ -25,7 +26,7 @@ public class TokenService {
 
 	public TokenService(MessageQueue queue) {
 		this.queue = queue;
-		this.queue.addHandler(TOKEN_REQ, this::policyRequestTokens);
+		this.queue.addHandler(TOKEN_NUM_REQ, this::policyRequestTokens);
 		this.queue.addHandler(CUSTOMER_EXIST_TOKEN, this::policyCustomerExist);
 		this.queue.addHandler(TOKEN_TO_CUSTOMER_REQ, this::tokenToCustomer);
 	}

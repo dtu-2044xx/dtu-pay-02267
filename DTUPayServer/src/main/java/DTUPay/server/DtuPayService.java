@@ -20,6 +20,7 @@ public class DtuPayService {
     private static final String UNREGISTER_REQ = "UnregistrationRequested";
     private static final String UNREGISTER_RES = "UnregistrationCompleted";
     private static final String TOKEN_REQ = "TokensRequested";
+    private static final String TOKEN_NUM_REQ = "TokenAmountRequested";
     private static final String TOKEN_RES = "TokensCompleted";
     private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
     private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
@@ -120,6 +121,8 @@ public class DtuPayService {
     public ArrayList<UUID> requestTokens(String customerAccountID, int count) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
+        Event countevent = new Event(TOKEN_NUM_REQ, new Object[] { customerAccountID, count, correlationId });
+        queue.publish(countevent);
         Event event = new Event(TOKEN_REQ, new Object[] { customerAccountID, count, correlationId });
         queue.publish(event);
 
