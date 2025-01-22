@@ -32,8 +32,7 @@ public class PayServiceSteps {
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
         receivedCorrelationId = CorrelationId.randomId();
         if (eventName.equals("PaymentRequested")) {
-            Event event = new Event(eventName,
-                    new Object[] { new AmountMessage(receivedCorrelationId, BigDecimal.valueOf(1.0)) });
+            Event event = new Event(eventName, new AmountMessage(receivedCorrelationId, BigDecimal.valueOf(1.0)));
             service.eventPolicy(event);
         }
     }
@@ -41,10 +40,10 @@ public class PayServiceSteps {
     @When("a {string} event is received with the same correlation id")
     public void aEventIsReceivedWithTheSameCorrelationId(String eventName) {
         if (eventName.equals("CustomerBankAccountRetrieved")) {
-            Event event = new Event(eventName, new Object[] { new StringMsg(receivedCorrelationId, "customerAccountId")});
+            Event event = new Event(eventName, new StringMsg(receivedCorrelationId, "customerAccountId"));
             service.eventPolicy(event);
         } else if (eventName.equals("UserBankAccountRetrieved")) {
-            Event event = new Event(eventName, new Object[] { new StringMsg(receivedCorrelationId, "merchantAccountId")});
+            Event event = new Event(eventName, new StringMsg(receivedCorrelationId, "merchantAccountId"));
             service.eventPolicy(event);
         }
     }

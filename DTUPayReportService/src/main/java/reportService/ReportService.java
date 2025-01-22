@@ -53,7 +53,7 @@ public class ReportService {
         }
         
         StringListMsg stringListMsg = new StringListMsg(correlationId, logs);
-        Event event = new Event(ReportFetched, new Object[]{stringListMsg});
+        Event event = new Event(ReportFetched, stringListMsg);
         queue.publish(event);
     }
 
@@ -130,7 +130,7 @@ public class ReportService {
                 paymentLog.customerId);
         paymentManagers.add(paymentByManager);
 
-        Event event = new Event(Paymentlogged, new Object[] { correlationId });
+        Event event = new Event(Paymentlogged, correlationId);
         queue.publish(event);
     }
 }
