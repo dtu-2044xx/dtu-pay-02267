@@ -78,8 +78,9 @@ public class TokenService {
     }
 
 	public void tokenToCustomer(Event ev) {
-		UUID customerToken = ev.getArgument(0, UUID.class);
-		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
+		StringMsg msg = ev.getArgument(0, StringMsg.class);
+		UUID customerToken = msg.msg() == null ? null : UUID.fromString(msg.msg());
+		CorrelationId correlationId = msg.correlationId();
 		
 		if(usedTokenMap.containsKey(customerToken)) {
 			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("TokenUsedTwice", "Customer token is already used"),correlationId });
@@ -95,7 +96,7 @@ public class TokenService {
 		}
 
 		usedTokenMap.put(customerToken, customerAccountId);
-		Event event = new Event(TOKEN_TO_CUSTOMER_RES, new Object[] {customerAccountId, correlationId});
+		Event event = new Event(TOKEN_TO_CUSTOMER_RES, new Object[] {new StringMsg(correlationId, customerAccountId)});
 		queue.publish(event);
 	}
 

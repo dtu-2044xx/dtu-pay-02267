@@ -10,6 +10,7 @@ import tokenService.AmountMessage;
 import tokenService.CorrelationId;
 import tokenService.ExceptionResponse;
 import tokenService.StringListMsg;
+import tokenService.StringMsg;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -52,8 +53,10 @@ public class TokenServiceSteps {
             service.policyRequestTokens(event);
 
         }
+
         else if (eventName.equals("TokenToCustomerRequested")) {
-            Event event = new Event(eventName, new Object[] {this.tokenToUse, this.correlationId});
+            String token = this.tokenToUse == null ? null : this.tokenToUse.toString();
+            Event event = new Event(eventName, new Object[] {new StringMsg(this.correlationId, token)});
             service.tokenToCustomer(event);
         }
     }
@@ -67,14 +70,22 @@ public class TokenServiceSteps {
             StringListMsg eventMsg =  this.argument.getValue().getArgument(0, StringListMsg.class);
             CorrelationId actualCorrelationId = eventMsg.correlationId();
             assertEquals(this.correlationId, actualCorrelationId);
-        } else if (eventName.equals("ExceptionOcurred") ||eventName.equals("TokenToCustomerCompleted") ) {
+        } else if (eventName.equals("ExceptionOcurred")) {
             this.argument = ArgumentCaptor.forClass(Event.class);
             verify(queue, atLeastOnce()).publish(this.argument.capture());
             assertEquals(eventName, this.argument.getValue().getType());
             CorrelationId actualCorrelationId = this.argument.getValue().getArgument(1, CorrelationId.class);
             assertEquals(this.correlationId, actualCorrelationId);    
-            if (eventName.equals("TokenToCustomerCompleted")) this.returnedAccountID = this.argument.getValue().getArgument(0, String.class); 
         }
+        else if (eventName.equals("TokenToCustomerCompleted") ) {
+            this.argument = ArgumentCaptor.forClass(Event.class);
+            verify(queue, atLeastOnce()).publish(this.argument.capture());
+            assertEquals(eventName, this.argument.getValue().getType());
+            StringMsg msg = this.argument.getValue().getArgument(0, StringMsg.class);
+            CorrelationId actualCorrelationId = msg.correlationId();
+            assertEquals(this.correlationId, actualCorrelationId);    
+            this.returnedAccountID = msg.msg();
+        } 
     }
 
     @Then("the event contains the created tokens")

@@ -18,6 +18,7 @@ import messaging.Event;
 import messaging.MessageQueue;
 import paymentService.CorrelationId;
 import paymentService.PaymentService;
+import paymentService.StringMsg;
 
 public class PayServiceSteps {
     private MessageQueue queue = mock(MessageQueue.class);
@@ -38,10 +39,10 @@ public class PayServiceSteps {
     @When("a {string} event is received with the same correlation id")
     public void aEventIsReceivedWithTheSameCorrelationId(String eventName) {
         if (eventName.equals("CustomerBankAccountRetrieved")) {
-            Event event = new Event(eventName, new Object[] { receivedCorrelationId, "customerAccountId" });
+            Event event = new Event(eventName, new Object[] { new StringMsg(receivedCorrelationId, "customerAccountId")});
             service.eventPolicy(event);
         } else if (eventName.equals("UserBankAccountRetrieved")) {
-            Event event = new Event(eventName, new Object[] { receivedCorrelationId, "merchantAccountId" });
+            Event event = new Event(eventName, new Object[] { new StringMsg(receivedCorrelationId, "merchantAccountId")});
             service.eventPolicy(event);
         }
     }

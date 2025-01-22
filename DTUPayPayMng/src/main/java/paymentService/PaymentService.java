@@ -38,24 +38,39 @@ public class PaymentService {
 	}
 
 	private synchronized void syncedEventHandler(Event ev) {
-		CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
-		PaymentReq paymentReq = onGoingPayments.putIfAbsent(correlationId, new PaymentReq());
-		if (paymentReq == null) {
-			paymentReq = onGoingPayments.get(correlationId);
-		}
+
+		CorrelationId correlationId = null;
+		PaymentReq paymentReq = null;
 	
 		switch (ev.getType()) {
 			case PAYMENT_REQ:
+			correlationId = ev.getArgument(0, CorrelationId.class);
+			paymentReq = onGoingPayments.putIfAbsent(correlationId, new PaymentReq());
+			if (paymentReq == null) {
+				paymentReq = onGoingPayments.get(correlationId);
+			}
 				paymentReq.amount = ev.getArgument(1, BigDecimal.class);
 				paymentReq.token = ev.getArgument(2, UUID.class);
 				break;
 	
 			case CUSTOMER_BANK_ACCOUNT_RETRIEVED:
-				paymentReq.customerAccountID = ev.getArgument(1, String.class);
+				StringMsg msg = ev.getArgument(0, StringMsg.class);
+				correlationId = msg.correlationId();
+				paymentReq = onGoingPayments.putIfAbsent(correlationId, new PaymentReq());
+				if (paymentReq == null) {
+					paymentReq = onGoingPayments.get(correlationId);
+				}
+				paymentReq.customerAccountID = msg.msg();
 				break;
 	
 			case MERCHANT_BANK_ACCOUNT_RETRIEVED: {
-				paymentReq.merchantAccountID = ev.getArgument(1, String.class);
+				msg = ev.getArgument(0, StringMsg.class);
+				correlationId = msg.correlationId();
+				paymentReq = onGoingPayments.putIfAbsent(correlationId, new PaymentReq());
+				if (paymentReq == null) {
+					paymentReq = onGoingPayments.get(correlationId);
+				}
+				paymentReq.merchantAccountID = msg.msg();
 				break;
 			}
 		}

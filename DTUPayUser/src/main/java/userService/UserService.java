@@ -53,10 +53,11 @@ public class UserService {
     }
 
 	public void retrieveUserBankAccountID(Event ev){
-		String customerId = ev.getArgument(0, String.class);
-		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
+		StringMsg msg = ev.getArgument(0, StringMsg.class);
+		CorrelationId correlationId = msg.correlationId();
+		String customerId = msg.msg();
 		String bankAccountId = registeredUsers.stream().filter(u -> (u.getId().toString().equals(customerId))).findFirst().get().getBankAccountID();
-		Event event = new Event(CUSTOMER_BANK_ACCOUNT_RETRIEVED, new Object[]{correlationId, bankAccountId});
+		Event event = new Event(CUSTOMER_BANK_ACCOUNT_RETRIEVED, new Object[]{ new StringMsg(correlationId, bankAccountId)});
 		queue.publish(event);
 	}
 
@@ -65,14 +66,15 @@ public class UserService {
 		user.setId(UUID.randomUUID());
 		registeredUsers.add(user);
 		String topic = (user instanceof Customer) ? CUSTOMER_REG_RES : MERCHANT_REG_RES;
-		Event event = new Event(topic, new Object[] {user.getId().toString(), correlationId});
+		Event event = new Event(topic, new Object[] {new StringMsg(correlationId, user.getId().toString())});
 		queue.publish(event);
 		
 	}
 
 	public void retrieveMerchantBankAccountID(Event ev) {
-		CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
-		String userId = ev.getArgument(1, String.class);
+		StringMsg msg = ev.getArgument(0, StringMsg.class);
+		CorrelationId correlationId = msg.correlationId();
+		String userId = msg.msg();
 	
 		User user = registeredUsers.stream()
 			.filter(u -> u.getId().toString().equals(userId))
@@ -94,7 +96,7 @@ public class UserService {
 		String bankAccountId = user.getBankAccountID();
 		Event responseEvt = new Event(
 			MERCHANT_BANK_ACCOUNT_RETRIEVED,
-			new Object[]{ correlationId, bankAccountId }
+			new Object[]{new StringMsg(correlationId, bankAccountId)}
 		);
 		queue.publish(responseEvt);
 	}
@@ -112,17 +114,19 @@ public class UserService {
     }
 
 	public void unregister(Event ev) {
-		String idString = ev.getArgument(0, String.class);
+		StringMsg msg = ev.getArgument(0, StringMsg.class);
+		String idString = msg.msg();
 		UUID id = UUID.fromString(idString);
-		CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
+		CorrelationId correlationId = msg.correlationId();
 		registeredUsers.removeIf(u -> (u.getId().equals(id)));
 		Event event = new Event(UNREGISTER_RES, new Object[] {correlationId});
 		queue.publish(event);
 	}
 
 	public void checkCustomerId(Event ev) {
-		String customerId = ev.getArgument(0, String.class);
-		CorrelationId correlationId = ev.getArgument(2, CorrelationId.class);
+		StringMsg msg = ev.getArgument(0, StringMsg.class);
+		String customerId = msg.msg();
+		CorrelationId correlationId = msg.correlationId();
 		boolean isCustomerRegistered = registeredUsers.stream()
 			.filter(u -> u.getId().toString().equals(customerId))
 			.findFirst()

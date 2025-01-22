@@ -9,6 +9,7 @@ import userService.CorrelationId;
 import userService.Customer;
 import userService.ExceptionResponse;
 import userService.Merchant;
+import userService.StringMsg;
 import userService.UserService;
 
 import static org.junit.Assert.assertNotEquals;
@@ -53,15 +54,15 @@ public class UserServiceSteps {
             service.policyRegisterMerchant(event);
         }else if(eventName.equals("UnregistrationRequested")){
             correlationId = CorrelationId.randomId();
-            Event ev = new Event(eventName ,new Object[] {sentId,correlationId});
+            Event ev = new Event(eventName ,new Object[] {new StringMsg(correlationId, sentId)});
             service.unregister(ev);
         }else if(eventName.equals("TokensRequested")){
             correlationId = CorrelationId.randomId();
-            Event ev = new Event(eventName ,new Object[] {sentId,22,correlationId});
+            Event ev = new Event(eventName ,new Object[] {new StringMsg(correlationId, sentId)});
             service.checkCustomerId(ev);
         }else if(eventName.equals("TokenToCustomerCompleted")){
             correlationId = CorrelationId.randomId();
-            Event ev = new Event(eventName ,new Object[] {sentId,correlationId});
+            Event ev = new Event(eventName ,new Object[] {new StringMsg(correlationId, sentId)});
             service.retrieveUserBankAccountID(ev);
         }
     }
@@ -72,11 +73,13 @@ public class UserServiceSteps {
         verify(queue, atLeastOnce()).publish(argument.capture());
         assertEquals(eventName, argument.getValue().getType());
         CorrelationId actualCorrelationId;
-        if(eventName.equals("UnregistrationCompleted")||eventName.equals("CustomerExistToken")||eventName.equals("CustomerBankAccountRetrieved")){
+        if(eventName.equals("UnregistrationCompleted")||eventName.equals("CustomerExistToken")){
             actualCorrelationId = argument.getValue().getArgument(0, CorrelationId.class);
-        }else{
-            actualCorrelationId = argument.getValue().getArgument(1, CorrelationId.class);
-            sentId = argument.getValue().getArgument(0, String.class);
+        }
+        else{
+            StringMsg msg = argument.getValue().getArgument(0, StringMsg.class);
+            actualCorrelationId = msg.correlationId();
+            if (!eventName.equals("CustomerBankAccountRetrieved")) sentId = msg.msg();
         }
         assertEquals(correlationId, actualCorrelationId);
     }
