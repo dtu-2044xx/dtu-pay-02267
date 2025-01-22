@@ -23,7 +23,6 @@ public class DtuPayService {
     private static final String TOKEN_NUM_REQ = "TokenAmountRequested";
     private static final String TOKEN_RES = "TokensCompleted";
     private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
-    private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
     private static final String PAYMENT_REQ = "PaymentRequested";
     private static final String PAYMENT_RES = "PaymentCompleted";
     private static final String EXCEPTION_EVENT = "ExceptionOcurred";
@@ -39,7 +38,6 @@ public class DtuPayService {
         queue.addHandler(MERCHANT_REG_RES, this::handleRegistrationComplete);
         queue.addHandler(UNREGISTER_RES, this::handleUnregistration);
         queue.addHandler(TOKEN_RES, this::handleTokensReceived);
-        queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::handleTokenToCustomer);
         queue.addHandler(EXCEPTION_EVENT, this::handleException);
         queue.addHandler(PAYMENT_RES, this::handlePayment);
         queue.addHandler(REPORT_RES, this::handleReport);
@@ -105,13 +103,6 @@ public class DtuPayService {
         event = new Event(PAYMENT_REQ, new Object[] { correlationId, amount, customerToken });
         queue.publish(event);
         correlations.get(correlationId).join();
-    }
-
-    public void handleTokenToCustomer(Event ev) {
-        String customerAccountId = ev.getArgument(0, String.class);
-        CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
-        Boolean tokenIsUsedTwice = ev.getArgument(2, Boolean.class);
-        correlations.get(correlationId).complete(new TokenValidationResponse(customerAccountId, tokenIsUsedTwice));
     }
 
     public void handlePayment(Event ev) {
