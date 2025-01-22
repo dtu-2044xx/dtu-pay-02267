@@ -239,9 +239,9 @@ public class DTUPaySteps {
     @After
     public void unregister() throws BankServiceException_Exception {
         if (customer.getId() != null)
-            dtupay.unregister(customer.getId().toString());
+            dtupay.unregister(customer);
         if (merchant.getId() != null)
-            dtupay.unregister(merchant.getId().toString());
+            dtupay.unregister(merchant);
 
         for (String account : accounts) {
             bank.retireAccount(account);

@@ -87,8 +87,12 @@ public class DtuPay {
         }
     }
 
-    public void unregister(String id) {
-        target.path("/dtu-pay/" + id).request().delete();
+    public void unregister(Customer customer) {
+        target.path("/dtu-pay/reports/customers/" + customer.getId().toString()).request().delete();
+    }
+
+    public void unregister(Merchant merchant) {
+        target.path("/dtu-pay/reports/merchants/" + merchant.getId().toString()).request().delete();
     }
 
     public ArrayList<UUID> requestTokens(UUID customerID, int count) throws UserHasEnoughTokensException {

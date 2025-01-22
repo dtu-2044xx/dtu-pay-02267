@@ -144,10 +144,17 @@ public class DtuPayResource {
         }
     }
 
-
+    @Path("/customers")
     @DELETE
-    @Operation(summary = "Unregisters a user")
-    public void unregister(@PathParam("id") String id) {
+    @Operation(summary = "Unregisters a customer")
+    public void unregisterCustomer(@PathParam("id") String id) {
+        service.unregister(id);
+    }
+
+    @Path("/merchants")
+    @DELETE
+    @Operation(summary = "Unregisters a merchant")
+    public void unregisterMerchant(@PathParam("id") String id) {
         service.unregister(id);
     }
 }
