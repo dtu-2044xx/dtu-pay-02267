@@ -40,7 +40,7 @@ public class TokenServiceSteps {
     @When("a(n) {string} event is received with some correlation id")
     public void anEventIsReceivedWithSomeCorrelationId(String eventName) {
         this.correlationId = CorrelationId.randomId();
-        if (eventName.equals("TokensRequested")) {
+        if (eventName.equals("TokenAmountRequested")) {
             if (this.useRandomCustomerAccountID) this.customerAccountID = UUID.randomUUID().toString();
 
             Event event = new Event(eventName, new Object[] {this.correlationId});
