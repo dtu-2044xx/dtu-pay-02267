@@ -18,7 +18,6 @@ public class PaymentService {
 	private static final String PAYMENT_RES = "PaymentCompleted";
 	private static final String PAYMENTS_TO_LOG_EVENT = "PaymentToLogEvent";
 	private static final String ACCOUNT_TO_USER_ID_REQ = "ACCOUNT_TO_USER_ID_REQ";
-	
 
 	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
 	private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "UserBankAccountRetrieved";
@@ -38,43 +37,21 @@ public class PaymentService {
 	}
 
 	private synchronized void syncedEventHandler(Event ev) {
-
 		CorrelationId correlationId = null;
-		PaymentReq paymentReq = null;
-	
-		switch (ev.getType()) {
-			case PAYMENT_REQ:
-			AmountMessage amsg = ev.getArgument(0, AmountMessage.class);
-			correlationId = amsg.correlationId();
-			paymentReq = onGoingPayments.putIfAbsent(correlationId, new PaymentReq());
-			if (paymentReq == null) {
-				paymentReq = onGoingPayments.get(correlationId);
-			}
-				paymentReq.amount = amsg.amount();
-				break;
-	
-			case CUSTOMER_BANK_ACCOUNT_RETRIEVED:
-				StringMsg msg = ev.getArgument(0, StringMsg.class);
-				correlationId = msg.correlationId();
-				paymentReq = onGoingPayments.putIfAbsent(correlationId, new PaymentReq());
-				if (paymentReq == null) {
-					paymentReq = onGoingPayments.get(correlationId);
-				}
-				paymentReq.customerAccountID = msg.msg();
-				break;
-	
-			case MERCHANT_BANK_ACCOUNT_RETRIEVED: {
-				msg = ev.getArgument(0, StringMsg.class);
-				correlationId = msg.correlationId();
-				paymentReq = onGoingPayments.putIfAbsent(correlationId, new PaymentReq());
-				if (paymentReq == null) {
-					paymentReq = onGoingPayments.get(correlationId);
-				}
-				paymentReq.merchantAccountID = msg.msg();
-				break;
-			}
-		}
-	
+		if (ev.getType().equals(PAYMENT_REQ))
+			correlationId = ev.getArgument(0, AmountMessage.class).correlationId();
+		else if (ev.getType().equals(CUSTOMER_BANK_ACCOUNT_RETRIEVED) || ev.getType().equals(MERCHANT_BANK_ACCOUNT_RETRIEVED))
+			correlationId = ev.getArgument(0, StringMsg.class).correlationId();
+
+		if (!onGoingPayments.containsKey(correlationId)) onGoingPayments.put(correlationId, new PaymentReq());
+		PaymentReq paymentReq = onGoingPayments.get(correlationId);
+		if (ev.getType().equals(PAYMENT_REQ))
+			paymentReq.amount = ev.getArgument(0, AmountMessage.class).amount();
+		else if (ev.getType().equals(CUSTOMER_BANK_ACCOUNT_RETRIEVED))
+			paymentReq.customerAccountID = ev.getArgument(0, StringMsg.class).msg();
+		else if (ev.getType().equals(MERCHANT_BANK_ACCOUNT_RETRIEVED))
+			paymentReq.merchantAccountID = ev.getArgument(0, StringMsg.class).msg();
+
 		if (paymentReq.isReady()) {
 			onGoingPayments.remove(correlationId);
 			transfer(paymentReq, correlationId);
