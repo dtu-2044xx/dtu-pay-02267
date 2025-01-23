@@ -1,7 +1,7 @@
 Feature: Report service
 
     Scenario: Retrieve a customer's report
-        When a "PaymentRequested.Logged" event is received with some correlation id
+        When a "Pay.PaymentRequested.Logged" event is received with some correlation id
         And a "GetMerchantBankAccountRequested.Logged" event is received with the same correlation id
         And a "TokenToCustomerRequested.Logged" event is received with the same correlation id
         And a "TokenToCustomerCompleted.Logged" event is received with the same correlation id
@@ -12,7 +12,7 @@ Feature: Report service
         And the report contains the correct payment details
 
     Scenario: Retrieve a merchant's report
-        When a "PaymentRequested.Logged" event is received with some correlation id
+        When a "Pay.PaymentRequested.Logged" event is received with some correlation id
         And a "GetMerchantBankAccountRequested.Logged" event is received with the same correlation id
         And a "TokenToCustomerRequested.Logged" event is received with the same correlation id
         And a "TokenToCustomerCompleted.Logged" event is received with the same correlation id
@@ -25,7 +25,7 @@ Feature: Report service
         And the report includes payment amounts and tokens used
 
     Scenario: Retrieve a managers's report
-        When a "PaymentRequested.Logged" event is received with some correlation id
+        When a "Pay.PaymentRequested.Logged" event is received with some correlation id
         And a "GetMerchantBankAccountRequested.Logged" event is received with the same correlation id
         And a "TokenToCustomerRequested.Logged" event is received with the same correlation id
         And a "TokenToCustomerCompleted.Logged" event is received with the same correlation id

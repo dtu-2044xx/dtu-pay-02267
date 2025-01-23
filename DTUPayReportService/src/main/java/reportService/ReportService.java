@@ -17,7 +17,7 @@ public class ReportService {
     private Map<UUID, ArrayList<PaymentMerchant>> paymentMerchants = new HashMap<>();
     private ArrayList<PaymentManager> paymentManagers = new ArrayList<>();
 
-    private static final String PAYMENT_REQ = "PaymentRequested.Logged";
+    private static final String PAYMENT_REQ = "Pay.PaymentRequested.Logged";
     private static final String GET_MERCHANT_BANK_ACCOUNT_REQ = "GetMerchantBankAccountRequested.Logged";
     private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested.Logged";
     private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted.Logged";

@@ -26,13 +26,13 @@ Feature: User registration
     When a "CustomerRegistrationRequested" event is received with some correlation id
     Then the "CustomerRegistrationCompleted" event is sent with the same correlation id
     When a "TokenToCustomerCompleted.Logged" event is received with some correlation id
-    Then the "CustomerBankAccountRetrieved" event is sent with the same correlation id
+    Then the "Pay.CustomerBankAccountRetrieved" event is sent with the same correlation id
 
   Scenario: A merchant's bank account is requested
     When a "MerchantRegistrationRequested" event is received with some correlation id
     Then the "MerchantRegistrationCompleted" event is sent with the same correlation id
     When a "GetMerchantBankAccountRequested.Logged" event is received with some correlation id
-    Then the "MerchantBankAccountRetrieved" event is sent with the same correlation id
+    Then the "Pay.MerchantBankAccountRetrieved" event is sent with the same correlation id
 
   Scenario: A unregistered merchant's bank account is requested
     Given a non-existant merchant

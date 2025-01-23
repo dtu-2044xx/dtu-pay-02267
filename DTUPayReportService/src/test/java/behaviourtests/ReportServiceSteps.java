@@ -32,7 +32,7 @@ public class ReportServiceSteps {
 
     @When("a {string} event is received with some correlation id")
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
-        if (eventName.equals("PaymentRequested.Logged")) {
+        if (eventName.equals("Pay.PaymentRequested.Logged")) {
             this.correlationId = CorrelationId.randomId();
             this.amount = new BigDecimal(10.0);
             AmountMsg amountMessage = new AmountMsg(this.correlationId, this.amount);

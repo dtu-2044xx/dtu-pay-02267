@@ -34,7 +34,7 @@ public class DtuPayService {
     private static final String TOKEN_NUM_REQ = "TokenAmountRequested";
     private static final String TOKEN_RES = "TokensCompleted";
     private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested.Logged";
-    private static final String PAYMENT_REQ = "PaymentRequested.Logged";
+    private static final String PAYMENT_REQ = "Pay.PaymentRequested.Logged";
     private static final String Paymentlogged = "Paymentlogged";
     private static final String EXCEPTION_EVENT = "ExceptionOcurred";
     private static final String GET_MERCHANT_BANK_ACCOUNT_REQ = "GetMerchantBankAccountRequested.Logged";

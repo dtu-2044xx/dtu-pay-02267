@@ -20,9 +20,9 @@ public class UserService {
 	private static final String TOKEN_REQ = "TokensRequested";
 	private static final String CUSTOMER_EXIST_TOKEN = "CustomerExistToken";
 	private static final String EXCEPTION_EVENT = "ExceptionOcurred";
-	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
+	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "Pay.CustomerBankAccountRetrieved";
 	private static final String GET_MERCHANT_BANK_ACCOUNT_REQ = "GetMerchantBankAccountRequested.#";
-    private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "MerchantBankAccountRetrieved";
+    private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "Pay.MerchantBankAccountRetrieved";
 
 	private MessageQueue queue;
 

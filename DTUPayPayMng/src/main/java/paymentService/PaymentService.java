@@ -12,20 +12,19 @@ import dtu.ws.fastmoney.BankServiceException_Exception;
 public class PaymentService {
 	private BankService bank;
 	private Map<CorrelationId, PaymentReq> onGoingPayments = new ConcurrentHashMap<>();
-	private static final String PAYMENT_REQ = "PaymentRequested.Logged";
+	private static final String PAYMENT_REQ = "Pay.PaymentRequested.Logged";
 	private static final String PAYMENT_RES = "PaymentCompleted.Logged";
 
-	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
-	private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "MerchantBankAccountRetrieved";
+	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "Pay.CustomerBankAccountRetrieved";
+	private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "Pay.MerchantBankAccountRetrieved";
+	private static final String FOR_PAYMENT = "Pay.#";
 
 	private MessageQueue queue;
 
 	public PaymentService(MessageQueue queue, BankService bank) {
 		this.bank = bank;
 		this.queue = queue;
-		this.queue.addHandler(PAYMENT_REQ, this::eventPolicy);
-		this.queue.addHandler(CUSTOMER_BANK_ACCOUNT_RETRIEVED, this::eventPolicy);
-		this.queue.addHandler(MERCHANT_BANK_ACCOUNT_RETRIEVED, this::eventPolicy);
+		this.queue.addHandler(FOR_PAYMENT, this::eventPolicy);
 	}
 
 	public void eventPolicy(Event ev) {

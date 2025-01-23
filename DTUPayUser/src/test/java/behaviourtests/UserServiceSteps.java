@@ -88,7 +88,7 @@ public class UserServiceSteps {
         } else {
             StringMsg msg = argument.getValue().getArgument(0, StringMsg.class);
             actualCorrelationId = msg.correlationId();
-            if (!eventName.equals("CustomerBankAccountRetrieved")) sentId = msg.msg();
+            if (!eventName.equals("Pay.CustomerBankAccountRetrieved")) sentId = msg.msg();
         }
         assertEquals(correlationId, actualCorrelationId);
     }
