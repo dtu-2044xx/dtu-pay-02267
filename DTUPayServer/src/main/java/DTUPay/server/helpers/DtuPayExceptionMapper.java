@@ -1,6 +1,6 @@
 package DTUPay.server.helpers;
 
-import DTUPay.server.ErrorResponse;
+import DTUPay.server.ExceptionResponse;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -10,10 +10,10 @@ import jakarta.ws.rs.ext.Provider;
 public class DtuPayExceptionMapper implements ExceptionMapper<DtuPayBaseException> {
     @Override
     public Response toResponse(DtuPayBaseException ex) {
-        ErrorResponse err = new ErrorResponse(ex.errorType(), ex.getMessage());
+        ExceptionResponse exception = new ExceptionResponse(ex.errorType(), ex.getMessage());
         return Response
             .status(Response.Status.BAD_REQUEST)
-            .entity(err)
+            .entity(exception)
             .type(MediaType.APPLICATION_JSON)
             .build();
     }

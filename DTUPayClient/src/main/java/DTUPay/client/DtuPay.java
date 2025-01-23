@@ -94,28 +94,28 @@ public class DtuPay {
     public void throwIfError(Response response) {
         if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
             // Read the JSON error body
-            ErrorResponse err = response.readEntity(ErrorResponse.class);
-            switch (err.errorType()) {
+            ExceptionResponse err = response.readEntity(ExceptionResponse.class);
+            switch (err.exceptionType()) {
                 case UNKNOWN_ID -> 
-                    throw new UnknownIDException(err.message());
+                    throw new UnknownIDException(err.errorMessage());
                 case TOKEN_NOT_EXISTING -> 
-                    throw new TokenNotExistingException(err.message());
+                    throw new TokenNotExistingException(err.errorMessage());
                 case TOKEN_USED_TWICE -> 
-                    throw new TokenUsedTwiceException(err.message());
+                    throw new TokenUsedTwiceException(err.errorMessage());
                 case INVALID_REGISTRATION -> 
-                    throw new InvalidRegistrationException(err.message());
+                    throw new InvalidRegistrationException(err.errorMessage());
                 case USER_HAS_ENOUGH_TOKENS -> 
-                    throw new UserHasEnoughTokensException(err.message());
+                    throw new UserHasEnoughTokensException(err.errorMessage());
                 case INVALID_NUMBER_OF_TOKENS_REQUESTED -> 
-                    throw new InvalidNumberOfTokensRequestedException(err.message());
+                    throw new InvalidNumberOfTokensRequestedException(err.errorMessage());
                 case UNKNOWN_MERCHANT -> 
-                    throw new UnknownMerchantException(err.message());
+                    throw new UnknownMerchantException(err.errorMessage());
                 case CUSTOMER_NOT_REGISTERED -> 
-                    throw new CustomerNotRegisteredException(err.message());
+                    throw new CustomerNotRegisteredException(err.errorMessage());
                 case INVALID_FETCH_REPORT_EXCEPTION -> 
-                    throw new InvalidFetchReportException(err.message());
+                    throw new InvalidFetchReportException(err.errorMessage());
                 default -> 
-                    throw new UnknownException("Unknown exception occurred: " + err.message());
+                    throw new UnknownException("Unknown exception occurred: " + err.errorMessage());
             }
         }
     }
