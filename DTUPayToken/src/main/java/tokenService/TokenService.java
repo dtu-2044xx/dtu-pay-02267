@@ -14,7 +14,6 @@ public class TokenService {
 	private Map<CorrelationId, TokenReq> onGoingTokenRequests = new ConcurrentHashMap<>();
 	private HashMap<UUID, String> tokenMap = new HashMap<>();
 	private HashMap<UUID, String> usedTokenMap = new HashMap<>();
-	private static final String TOKEN_REQ = "TokensRequested";
 	private static final String TOKEN_RES = "TokensCompleted";
 	private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
 	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";

@@ -1,7 +1,6 @@
 package paymentService;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 public class PaymentReq {
     public BigDecimal amount;

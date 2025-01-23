@@ -1,8 +1,6 @@
 package paymentService;
 
-import java.math.BigDecimal;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import messaging.Event;
@@ -16,9 +14,6 @@ public class PaymentService {
 	private Map<CorrelationId, PaymentReq> onGoingPayments = new ConcurrentHashMap<>();
 	private static final String PAYMENT_REQ = "PaymentRequested";
 	private static final String PAYMENT_RES = "PaymentCompleted";
-	private static final String PAYMENTS_TO_LOG_EVENT = "PaymentToLogEvent";
-	private static final String ACCOUNT_TO_USER_ID_REQ = "ACCOUNT_TO_USER_ID_REQ";
-
 	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
 	private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "UserBankAccountRetrieved";
 
