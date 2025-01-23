@@ -1,4 +1,4 @@
-package DTUPay.server;
+package DTUPay.server.helpers;
 
 public enum ReportType {
     CUSTOMER,

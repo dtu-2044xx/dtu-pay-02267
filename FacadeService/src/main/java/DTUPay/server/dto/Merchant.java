@@ -1,4 +1,4 @@
-package DTUPay.server;
+package DTUPay.server.dto;
 
 public class Merchant extends User {
     public Merchant() {

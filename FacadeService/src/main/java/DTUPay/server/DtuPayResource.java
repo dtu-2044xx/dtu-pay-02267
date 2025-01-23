@@ -4,6 +4,11 @@ import java.util.UUID;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
 
+import DTUPay.server.dto.Customer;
+import DTUPay.server.dto.Merchant;
+import DTUPay.server.dto.Payment;
+import DTUPay.server.dto.TokenPost;
+import DTUPay.server.helpers.ReportType;
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;

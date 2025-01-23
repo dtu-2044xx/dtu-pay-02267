@@ -1,4 +1,4 @@
-package DTUPay.server;
+package DTUPay.server.dto;
 
 import java.math.BigDecimal;
 import java.util.UUID;

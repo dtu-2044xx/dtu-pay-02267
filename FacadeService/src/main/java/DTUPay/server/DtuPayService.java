@@ -8,6 +8,15 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 
+import DTUPay.server.dto.AmountMsg;
+import DTUPay.server.dto.CorrelationId;
+import DTUPay.server.dto.Customer;
+import DTUPay.server.dto.CustomerMsg;
+import DTUPay.server.dto.ExceptionResponse;
+import DTUPay.server.dto.Merchant;
+import DTUPay.server.dto.MerchantMsg;
+import DTUPay.server.dto.StringListMsg;
+import DTUPay.server.dto.StringMsg;
 import DTUPay.server.exceptions.CustomerNotRegisteredException;
 import DTUPay.server.exceptions.InvalidFetchReportException;
 import DTUPay.server.exceptions.InvalidNumberOfTokensRequestedException;
@@ -19,6 +28,7 @@ import DTUPay.server.exceptions.UnknownIDException;
 import DTUPay.server.exceptions.UnknownMerchantException;
 import DTUPay.server.exceptions.UserHasEnoughTokensException;
 import DTUPay.server.helpers.DtuPayBaseException;
+import DTUPay.server.helpers.ReportType;
 import messaging.*;
 
 public class DtuPayService {

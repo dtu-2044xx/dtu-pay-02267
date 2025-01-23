@@ -1,4 +1,4 @@
-package DTUPay.server;
+package DTUPay.server.dto;
 
 import java.util.ArrayList;
 
