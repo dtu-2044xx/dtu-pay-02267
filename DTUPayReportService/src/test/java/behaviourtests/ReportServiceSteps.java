@@ -32,7 +32,7 @@ public class ReportServiceSteps {
 
     @When("a {string} event is received with some correlation id")
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
-        if (eventName.equals("PAYMENT_REQ")) {
+        if (eventName.equals("PaymentRequested")) {
             this.correlationId = CorrelationId.randomId();
             this.amount = new BigDecimal(10.0);
             AmountMessage amountMessage = new AmountMessage(this.correlationId, this.amount);
@@ -47,34 +47,34 @@ public class ReportServiceSteps {
             this.correlationId = CorrelationId.randomId();
             System.out.println("Test");
             StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
-            Event event = new Event(eventName, new Object[]{stringMsg});
+            Event event = new Event(eventName, stringMsg);
             service.getMerchantReport(event);
         }else if (eventName.equals("ManagerReportReq")) {
         this.correlationId = CorrelationId.randomId();
         StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
-        Event event = new Event(eventName, new Object[]{stringMsg});
+        Event event = new Event(eventName, stringMsg);
         service.getManagerReport(event);
     }
     }
     
     @When("a {string} event is received with the same correlation id")
     public void aEventIsReceivedWithTheSameCorrelationId(String eventName) {
-        if (eventName.equals("GET_USER_BANK_ACCOUNT_REQ")) {
+        if (eventName.equals("GetUserBankAccountRequested")) {
             this.merchantId = UUID.randomUUID();
             StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
             Event event = new Event(eventName, stringMsg);
             service.eventPolicy(event);
-        } else if (eventName.equals("TOKEN_TO_CUSTOMER_REQ")) {
+        } else if (eventName.equals("TokenToCustomerRequested")) {
             this.token = UUID.randomUUID();
             StringMsg stringMsg = new StringMsg(this.correlationId, this.token.toString());
             Event event = new Event(eventName, stringMsg);
             service.eventPolicy(event);
-        } else if (eventName.equals("Customer_id_from_token")) {
+        } else if (eventName.equals("TokenToCustomerCompleted")) {
             this.customerId = UUID.randomUUID();
             StringMsg stringMsg = new StringMsg(this.correlationId, this.customerId.toString());
             Event event = new Event(eventName, stringMsg);
             service.eventPolicy(event);
-        } else if (eventName.equals("Payment_successful")) {
+        } else if (eventName.equals("PaymentCompleted")) {
             Event event = new Event(eventName, this.correlationId);
             service.eventPolicy(event);
         }

@@ -17,11 +17,11 @@ public class ReportService {
     private Map<UUID, ArrayList<PaymentMerchant>> paymentMerchants = new HashMap<>();
     private ArrayList<PaymentManager> paymentManagers = new ArrayList<>();
 
-    private static final String PAYMENT_REQ = "PAYMENT_REQ";
-    private static final String GET_USER_BANK_ACCOUNT_REQ = "GET_USER_BANK_ACCOUNT_REQ";
-    private static final String TOKEN_TO_CUSTOMER_REQ = "TOKEN_TO_CUSTOMER_REQ";
-    private static final String Customer_id_from_token = "Customer_id_from_token";
-    private static final String Payment_successful = "Payment_successful";
+    private static final String PAYMENT_REQ = "PaymentRequested";
+    private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested";
+    private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
+    private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
+    private static final String PAYMENT_RES = "PaymentCompleted";
     private static final String CustomerReportReq = "CustomerReportReq";
     private static final String MerchantReportReq = "MerchantReportReq";
     private static final String ManagerReportReq = "ManagerReportReq";
@@ -36,8 +36,8 @@ public class ReportService {
         this.queue.addHandler(PAYMENT_REQ, this::eventPolicy);
         this.queue.addHandler(GET_USER_BANK_ACCOUNT_REQ, this::eventPolicy);
         this.queue.addHandler(TOKEN_TO_CUSTOMER_REQ, this::eventPolicy);
-        this.queue.addHandler(Customer_id_from_token, this::eventPolicy);
-        this.queue.addHandler(Payment_successful, this::eventPolicy);
+        this.queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::eventPolicy);
+        this.queue.addHandler(PAYMENT_RES, this::eventPolicy);
         this.queue.addHandler(CustomerReportReq, this::getCustomerReport);
         this.queue.addHandler(MerchantReportReq, this::getMerchantReport);
         this.queue.addHandler(ManagerReportReq, this::getManagerReport);
@@ -135,7 +135,7 @@ public class ReportService {
                 }
                 paymentLog.token = UUID.fromString(stringMsg2.msg());
                 break;
-            case Customer_id_from_token:
+            case TOKEN_TO_CUSTOMER_RES:
                 StringMsg stringMsg3 = ev.getArgument(0, StringMsg.class);
                 correlationId = stringMsg3.correlationId();
                 paymentLog = onGoingLogs.putIfAbsent(correlationId, new PaymentLog());
@@ -144,7 +144,7 @@ public class ReportService {
                 }
                 paymentLog.customerId = UUID.fromString(stringMsg3.msg());
                 break;
-            case Payment_successful:
+            case PAYMENT_RES:
                 correlationId = ev.getArgument(0, CorrelationId.class);
                 paymentLog = onGoingLogs.putIfAbsent(correlationId, new PaymentLog());
                 if (paymentLog == null) {
