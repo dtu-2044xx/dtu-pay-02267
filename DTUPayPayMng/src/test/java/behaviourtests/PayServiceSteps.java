@@ -15,7 +15,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import messaging.Event;
 import messaging.MessageQueue;
-import paymentService.AmountMessage;
+import paymentService.AmountMsg;
 import paymentService.CorrelationId;
 import paymentService.PaymentService;
 import paymentService.StringMsg;
@@ -30,7 +30,7 @@ public class PayServiceSteps {
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
         receivedCorrelationId = CorrelationId.randomId();
         if (eventName.contains("PaymentRequested")) {
-            Event event = new Event(eventName, new AmountMessage(receivedCorrelationId, BigDecimal.valueOf(1.0)));
+            Event event = new Event(eventName, new AmountMsg(receivedCorrelationId, BigDecimal.valueOf(1.0)));
             service.eventPolicy(event);
         }
     }

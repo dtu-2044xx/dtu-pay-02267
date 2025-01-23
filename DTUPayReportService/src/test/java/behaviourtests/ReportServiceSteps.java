@@ -35,7 +35,7 @@ public class ReportServiceSteps {
         if (eventName.equals("PaymentRequested.Logged")) {
             this.correlationId = CorrelationId.randomId();
             this.amount = new BigDecimal(10.0);
-            AmountMessage amountMessage = new AmountMessage(this.correlationId, this.amount);
+            AmountMsg amountMessage = new AmountMsg(this.correlationId, this.amount);
             Event event = new Event(eventName, amountMessage);
             service.eventPolicy(event);
         } else if (eventName.equals("CustomerReportReq")) {

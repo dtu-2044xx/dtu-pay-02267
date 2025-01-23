@@ -35,13 +35,13 @@ public class PaymentService {
 	private synchronized void syncedEventHandler(Event ev) {
 		CorrelationId correlationId = null;
 		if (ev.getType().equals(PAYMENT_REQ))
-			correlationId = ev.getArgument(0, AmountMessage.class).correlationId();
+			correlationId = ev.getArgument(0, AmountMsg.class).correlationId();
 		else if (ev.getType().equals(CUSTOMER_BANK_ACCOUNT_RETRIEVED) || ev.getType().equals(MERCHANT_BANK_ACCOUNT_RETRIEVED))
 			correlationId = ev.getArgument(0, StringMsg.class).correlationId();
 		if (!onGoingPayments.containsKey(correlationId)) onGoingPayments.put(correlationId, new PaymentReq());
 		PaymentReq paymentReq = onGoingPayments.get(correlationId);
 		if (ev.getType().equals(PAYMENT_REQ))
-			paymentReq.amount = ev.getArgument(0, AmountMessage.class).amount();
+			paymentReq.amount = ev.getArgument(0, AmountMsg.class).amount();
 		else if (ev.getType().equals(CUSTOMER_BANK_ACCOUNT_RETRIEVED))
 			paymentReq.customerAccountID = ev.getArgument(0, StringMsg.class).msg();
 		else if (ev.getType().equals(MERCHANT_BANK_ACCOUNT_RETRIEVED))

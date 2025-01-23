@@ -6,7 +6,7 @@ import io.cucumber.java.en.When;
 import messaging.Event;
 import messaging.MessageQueue;
 import tokenService.TokenService;
-import tokenService.AmountMessage;
+import tokenService.AmountMsg;
 import tokenService.CorrelationId;
 import tokenService.ExceptionResponse;
 import tokenService.StringListMsg;
@@ -49,7 +49,7 @@ public class TokenServiceSteps {
             Event event = new Event(eventName, new StringMsg(this.correlationId, this.customerAccountID));
             service.policyCustomerExist(event);
 
-            event = new Event(eventName, new AmountMessage(this.correlationId, BigDecimal.valueOf(this.count)));
+            event = new Event(eventName, new AmountMsg(this.correlationId, BigDecimal.valueOf(this.count)));
             service.policyRequestTokens(event);
         } else if (eventName.contains("TokenToCustomerRequested")) {
             String token = this.tokenToUse == null ? null : this.tokenToUse.toString();

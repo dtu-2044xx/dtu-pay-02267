@@ -103,7 +103,7 @@ public class ReportService {
 
         switch (ev.getType()) {
             case PAYMENT_REQ:
-                AmountMessage amountMessage = ev.getArgument(0, AmountMessage.class);
+                AmountMsg amountMessage = ev.getArgument(0, AmountMsg.class);
                 correlationId = amountMessage.correlationId();
                 paymentLog = onGoingLogs.putIfAbsent(correlationId, new PaymentLog());
                 if (paymentLog == null) {

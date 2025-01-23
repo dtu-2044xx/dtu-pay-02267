@@ -42,7 +42,7 @@ public class TokenService {
 	}
 
 	public void policyRequestTokens(Event ev) {
-		AmountMessage msg = ev.getArgument(0, AmountMessage.class);
+		AmountMsg msg = ev.getArgument(0, AmountMsg.class);
 		Integer count = msg.amount().intValue();
 		CorrelationId correlationId = msg.correlationId();
 		
