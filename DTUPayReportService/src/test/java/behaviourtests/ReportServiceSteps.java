@@ -1,5 +1,7 @@
 package behaviourtests;
 
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
@@ -114,20 +116,20 @@ public class ReportServiceSteps {
 
     @And("the report does not include customer details")
     public void theReportDoesNotIncludeCustomerDetails() {
-        assertEquals(false, this.report.contains(customerId.toString()));
+        assertFalse(this.report.contains(customerId.toString()));
     }
 
     @And("the report includes payment amounts and tokens used")
     public void theReportIncludesPaymentAmountsAndTokensUsed() {
-        assertEquals(true, this.report.toString().contains(this.amount.toString()));
-        assertEquals(true, this.report.toString().contains(this.token.toString()));
+        assertTrue(this.report.toString().contains(this.amount.toString()));
+        assertTrue(this.report.toString().contains(this.token.toString()));
     }
 
     @And("the report contains a summary of all payments")
     public void theReportContainsASummaryOfAllPayments() {
-        assertEquals(true, this.report.toString().contains(this.amount.toString()));
-        assertEquals(true, this.report.toString().contains(this.customerId.toString()));
-        assertEquals(true, this.report.toString().contains(this.merchantId.toString()));
-        assertEquals(true, this.report.toString().contains(this.token.toString()));
+        assertTrue(this.report.toString().contains(this.amount.toString()));
+        assertTrue(this.report.toString().contains(this.customerId.toString()));
+        assertTrue(this.report.toString().contains(this.merchantId.toString()));
+        assertTrue(this.report.toString().contains(this.token.toString()));
     }
 }
