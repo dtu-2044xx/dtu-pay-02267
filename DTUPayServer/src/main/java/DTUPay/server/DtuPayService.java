@@ -24,7 +24,7 @@ public class DtuPayService {
     private static final String TOKEN_RES = "TokensCompleted";
     private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
     private static final String PAYMENT_REQ = "PaymentRequested";
-    private static final String PAYMENT_RES = "PaymentCompleted";
+    private static final String Paymentlogged = "Paymentlogged";
     private static final String EXCEPTION_EVENT = "ExceptionOcurred";
 
     private static final String REPORT_REQ = "REPORT_REQ";
@@ -39,7 +39,7 @@ public class DtuPayService {
         queue.addHandler(UNREGISTER_RES, this::handleUnregistration);
         queue.addHandler(TOKEN_RES, this::handleTokensReceived);
         queue.addHandler(EXCEPTION_EVENT, this::handleException);
-        queue.addHandler(PAYMENT_RES, this::handlePayment);
+        queue.addHandler(Paymentlogged, this::handlePayment);
         queue.addHandler(REPORT_RES, this::handleReport);
         initExceptionMap();
     }
