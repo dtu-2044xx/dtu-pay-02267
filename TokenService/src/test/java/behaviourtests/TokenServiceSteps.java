@@ -6,11 +6,11 @@ import io.cucumber.java.en.When;
 import messaging.Event;
 import messaging.MessageQueue;
 import tokenService.TokenService;
-import tokenService.AmountMsg;
-import tokenService.CorrelationId;
-import tokenService.ExceptionResponse;
-import tokenService.StringListMsg;
-import tokenService.StringMsg;
+import tokenService.dto.AmountMsg;
+import tokenService.dto.CorrelationId;
+import tokenService.dto.ExceptionResponse;
+import tokenService.dto.StringListMsg;
+import tokenService.dto.StringMsg;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;

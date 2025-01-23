@@ -1,4 +1,4 @@
-package tokenService;
+package tokenService.dto;
 
 import java.util.ArrayList;
 

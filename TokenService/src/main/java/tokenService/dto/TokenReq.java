@@ -1,4 +1,4 @@
-package tokenService;
+package tokenService.dto;
 
 public class TokenReq {
     public Integer count;

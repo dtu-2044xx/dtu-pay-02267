@@ -9,6 +9,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import messaging.Event;
 import messaging.MessageQueue;
+import tokenService.dto.AmountMsg;
+import tokenService.dto.CorrelationId;
+import tokenService.dto.ExceptionResponse;
+import tokenService.dto.StringListMsg;
+import tokenService.dto.StringMsg;
+import tokenService.dto.TokenReq;
 import tokenService.helpers.ErrorType;
 
 public class TokenService {
