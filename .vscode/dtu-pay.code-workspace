@@ -4,25 +4,25 @@
       "path": "../"
     },
     {
-      "path": "../DTUPayClient"
+      "path": "../Client"
     },
     {
-      "path": "../DTUPayServer"
+      "path": "../FacadeService"
     },
     {
       "path": "../messaging-utilities-3.4"
     },
     {
-      "path": "../DTUPayUser"
+      "path": "../UserService"
     },
     {
-      "path": "../DTUPayToken"
+      "path": "../TokenService"
     },
     {
-      "path": "../DTUPayPayMng"
+      "path": "../PaymentService"
     },
     {
-      "path": "../DTUPayReportService"
+      "path": "../ReportService"
     }
   ],
   "settings": {}
