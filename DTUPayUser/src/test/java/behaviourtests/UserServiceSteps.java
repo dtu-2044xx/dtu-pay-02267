@@ -38,6 +38,11 @@ public class UserServiceSteps {
         sentId = UUID.randomUUID().toString();
     }
 
+    @Given("a non-existant merchant")
+    public void a_non_existant_merchant() {
+        sentId = UUID.randomUUID().toString();
+    }
+
     @When("a {string} event is received with some correlation id")
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
         correlationId = CorrelationId.randomId();
@@ -59,10 +64,14 @@ public class UserServiceSteps {
         } else if(eventName.equals("TokensRequested")) {
             Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
             service.checkCustomerId(ev);
-        }else if(eventName.equals("TokenToCustomerCompleted.Logged")){
+        } else if(eventName.equals("TokenToCustomerCompleted.Logged")){
             correlationId = CorrelationId.randomId();
             Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
             service.retrieveCustomerBankAccountID(ev);
+        } else if (eventName.equals("GetMerchantBankAccountRequested.Logged")) {
+            correlationId = CorrelationId.randomId();
+            Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
+            service.retrieveMerchantBankAccountID(ev);
         }
     }
 
