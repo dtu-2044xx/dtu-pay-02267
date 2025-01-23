@@ -124,7 +124,11 @@ public class ReportService {
                 if (paymentLog == null) {
                     paymentLog = onGoingLogs.get(correlationId);
                 }
-                paymentLog.merchantId = UUID.fromString(stringMsg.msg());
+                try {
+                    paymentLog.merchantId = UUID.fromString(stringMsg.msg());
+                } catch (IllegalArgumentException e) {
+                    // An unknown merchant ID was likely given, meaning the payment won't be logged
+                }
                 break;
             case TOKEN_TO_CUSTOMER_REQ:
                 StringMsg stringMsg2 = ev.getArgument(0, StringMsg.class);
