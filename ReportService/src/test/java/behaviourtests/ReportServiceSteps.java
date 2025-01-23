@@ -13,6 +13,11 @@ import io.cucumber.java.en.When;
 import messaging.Event;
 import messaging.MessageQueue;
 import reportService.*;
+import reportService.dto.AmountMsg;
+import reportService.dto.CorrelationId;
+import reportService.dto.StringListMsg;
+import reportService.dto.StringMsg;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.ArrayList;

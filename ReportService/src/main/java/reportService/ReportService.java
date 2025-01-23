@@ -8,6 +8,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import messaging.Event;
 import messaging.MessageQueue;
+import reportService.dto.AmountMsg;
+import reportService.dto.CorrelationId;
+import reportService.dto.StringListMsg;
+import reportService.dto.StringMsg;
+import reportService.entities.PaymentCustomer;
+import reportService.entities.PaymentLog;
+import reportService.entities.PaymentManager;
+import reportService.entities.PaymentMerchant;
 
 public class ReportService {
     private MessageQueue queue;

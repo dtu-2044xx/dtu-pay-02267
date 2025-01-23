@@ -1,4 +1,4 @@
-package reportService;
+package reportService.dto;
 
 import java.util.ArrayList;
 
