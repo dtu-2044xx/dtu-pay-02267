@@ -15,7 +15,7 @@ public class UserService {
 	private static final String CUSTOMER_REG_RES = "CustomerRegistrationCompleted";
 	private static final String MERCHANT_REG_RES = "MerchantRegistrationCompleted";
 	private static final String DEREGISTER_REQ = "DeregistrationRequested";
-	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
+	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted.#";
 	private static final String DEREGISTER_RES = "DeregistrationCompleted";
 	private static final String TOKEN_REQ = "TokensRequested";
 	private static final String CUSTOMER_EXIST_TOKEN = "CustomerExistToken";
@@ -23,7 +23,7 @@ public class UserService {
 	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
 	private static final String ACCOUNT_TO_USER_ID_REQ = "ACCOUNT_TO_USER_ID_REQ";
 	private static final String ACCOUNT_TO_USER_ID_RES = "ACCOUNT_TO_USER_ID_RES";
-	private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested";
+	private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested.#";
     private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "UserBankAccountRetrieved";
 
 	private MessageQueue queue;

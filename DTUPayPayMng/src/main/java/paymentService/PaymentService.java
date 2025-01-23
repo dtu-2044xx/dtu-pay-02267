@@ -12,8 +12,9 @@ import dtu.ws.fastmoney.BankServiceException_Exception;
 public class PaymentService {
 	private BankService bank;
 	private Map<CorrelationId, PaymentReq> onGoingPayments = new ConcurrentHashMap<>();
-	private static final String PAYMENT_REQ = "PaymentRequested";
-	private static final String PAYMENT_RES = "PaymentCompleted";
+	private static final String PAYMENT_REQ = "PaymentRequested.Logged";
+	private static final String PAYMENT_RES = "PaymentCompleted.Logged";
+
 	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
 	private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "UserBankAccountRetrieved";
 
@@ -37,7 +38,6 @@ public class PaymentService {
 			correlationId = ev.getArgument(0, AmountMessage.class).correlationId();
 		else if (ev.getType().equals(CUSTOMER_BANK_ACCOUNT_RETRIEVED) || ev.getType().equals(MERCHANT_BANK_ACCOUNT_RETRIEVED))
 			correlationId = ev.getArgument(0, StringMsg.class).correlationId();
-
 		if (!onGoingPayments.containsKey(correlationId)) onGoingPayments.put(correlationId, new PaymentReq());
 		PaymentReq paymentReq = onGoingPayments.get(correlationId);
 		if (ev.getType().equals(PAYMENT_REQ))
@@ -61,12 +61,5 @@ public class PaymentService {
 		}
 		Event event = new Event(PAYMENT_RES, correlationId);
 		queue.publish(event);
-		/* 
-		correlationId = CorrelationId.randomId();
-		event = new Event(PAYMENTS_TO_LOG_EVENT, new Object[] { paymentReq.amount, correlationId });
-		queue.publish(event);
-		event = new Event(ACCOUNT_TO_USER_ID_REQ,
-				new Object[] { paymentReq.customerAccountID, paymentReq.merchantAccountID, correlationId });
-		queue.publish(event);*/
 	}
 }

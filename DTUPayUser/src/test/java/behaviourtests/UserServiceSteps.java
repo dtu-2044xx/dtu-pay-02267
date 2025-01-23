@@ -59,7 +59,8 @@ public class UserServiceSteps {
         } else if(eventName.equals("TokensRequested")) {
             Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
             service.checkCustomerId(ev);
-        } else if (eventName.equals("TokenToCustomerCompleted")) {
+        }else if(eventName.equals("TokenToCustomerCompleted.Logged")){
+            correlationId = CorrelationId.randomId();
             Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
             service.retrieveUserBankAccountID(ev);
         }

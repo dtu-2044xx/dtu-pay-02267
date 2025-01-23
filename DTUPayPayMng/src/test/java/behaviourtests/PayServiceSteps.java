@@ -29,7 +29,7 @@ public class PayServiceSteps {
     @When("a {string} event is received with some correlation id")
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
         receivedCorrelationId = CorrelationId.randomId();
-        if (eventName.equals("PaymentRequested")) {
+        if (eventName.contains("PaymentRequested")) {
             Event event = new Event(eventName, new AmountMessage(receivedCorrelationId, BigDecimal.valueOf(1.0)));
             service.eventPolicy(event);
         }

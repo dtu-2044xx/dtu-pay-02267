@@ -17,11 +17,12 @@ public class ReportService {
     private Map<UUID, ArrayList<PaymentMerchant>> paymentMerchants = new HashMap<>();
     private ArrayList<PaymentManager> paymentManagers = new ArrayList<>();
 
-    private static final String PAYMENT_REQ = "PaymentRequested";
-    private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested";
-    private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
-    private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
-    private static final String PAYMENT_RES = "PaymentCompleted";
+    private static final String PAYMENT_REQ = "PaymentRequested.Logged";
+    private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested.Logged";
+    private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested.Logged";
+    private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted.Logged";
+    private static final String PAYMENT_RES = "PaymentCompleted.Logged";
+    private static final String TO_BE_LOGGED = "#.Logged";
     private static final String CustomerReportReq = "CustomerReportReq";
     private static final String MerchantReportReq = "MerchantReportReq";
     private static final String ManagerReportReq = "ManagerReportReq";
@@ -31,11 +32,7 @@ public class ReportService {
 
     public ReportService(MessageQueue queue) {
         this.queue = queue;
-        this.queue.addHandler(PAYMENT_REQ, this::eventPolicy);
-        this.queue.addHandler(GET_USER_BANK_ACCOUNT_REQ, this::eventPolicy);
-        this.queue.addHandler(TOKEN_TO_CUSTOMER_REQ, this::eventPolicy);
-        this.queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::eventPolicy);
-        this.queue.addHandler(PAYMENT_RES, this::eventPolicy);
+        this.queue.addHandler(TO_BE_LOGGED, this::eventPolicy);
         this.queue.addHandler(CustomerReportReq, this::getCustomerReport);
         this.queue.addHandler(MerchantReportReq, this::getMerchantReport);
         this.queue.addHandler(ManagerReportReq, this::getManagerReport);

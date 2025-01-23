@@ -15,8 +15,8 @@ public class TokenService {
 	private HashMap<UUID, String> tokenMap = new HashMap<>();
 	private HashMap<UUID, String> usedTokenMap = new HashMap<>();
 	private static final String TOKEN_RES = "TokensCompleted";
-	private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested";
-	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
+	private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested.#";
+	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted.Logged";
 	private static final String TOKEN_NUM_REQ = "TokenAmountRequested";
 	private static final String EXCEPTION_EVENT = "ExceptionOcurred";
 	private static final String CUSTOMER_EXIST_TOKEN = "CustomerExistToken";

@@ -51,7 +51,7 @@ public class TokenServiceSteps {
 
             event = new Event(eventName, new AmountMessage(this.correlationId, BigDecimal.valueOf(this.count)));
             service.policyRequestTokens(event);
-        } else if (eventName.equals("TokenToCustomerRequested")) {
+        } else if (eventName.contains("TokenToCustomerRequested")) {
             String token = this.tokenToUse == null ? null : this.tokenToUse.toString();
             Event event = new Event(eventName, new StringMsg(this.correlationId, token));
             service.tokenToCustomer(event);
@@ -68,7 +68,7 @@ public class TokenServiceSteps {
             actualCorrelationId = this.argument.getValue().getArgument(0, StringListMsg.class).correlationId();
         else if (eventName.equals("ExceptionOcurred"))
             actualCorrelationId = this.argument.getValue().getArgument(1, CorrelationId.class);
-        else if (eventName.equals("TokenToCustomerCompleted")) {
+        else if (eventName.equals("TokenToCustomerCompleted.Logged")) {
             StringMsg msg = this.argument.getValue().getArgument(0, StringMsg.class);
             actualCorrelationId = msg.correlationId();
             this.returnedAccountID = msg.msg();

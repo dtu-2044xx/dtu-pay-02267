@@ -32,7 +32,7 @@ public class ReportServiceSteps {
 
     @When("a {string} event is received with some correlation id")
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
-        if (eventName.equals("PaymentRequested")) {
+        if (eventName.equals("PaymentRequested.Logged")) {
             this.correlationId = CorrelationId.randomId();
             this.amount = new BigDecimal(10.0);
             AmountMessage amountMessage = new AmountMessage(this.correlationId, this.amount);
@@ -59,22 +59,22 @@ public class ReportServiceSteps {
     
     @When("a {string} event is received with the same correlation id")
     public void aEventIsReceivedWithTheSameCorrelationId(String eventName) {
-        if (eventName.equals("GetUserBankAccountRequested")) {
+        if (eventName.equals("GetUserBankAccountRequested.Logged")) {
             this.merchantId = UUID.randomUUID();
             StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
             Event event = new Event(eventName, stringMsg);
             service.eventPolicy(event);
-        } else if (eventName.equals("TokenToCustomerRequested")) {
+        } else if (eventName.equals("TokenToCustomerRequested.Logged")) {
             this.token = UUID.randomUUID();
             StringMsg stringMsg = new StringMsg(this.correlationId, this.token.toString());
             Event event = new Event(eventName, stringMsg);
             service.eventPolicy(event);
-        } else if (eventName.equals("TokenToCustomerCompleted")) {
+        } else if (eventName.equals("TokenToCustomerCompleted.Logged")) {
             this.customerId = UUID.randomUUID();
             StringMsg stringMsg = new StringMsg(this.correlationId, this.customerId.toString());
             Event event = new Event(eventName, stringMsg);
             service.eventPolicy(event);
-        } else if (eventName.equals("PaymentCompleted")) {
+        } else if (eventName.equals("PaymentCompleted.Logged")) {
             Event event = new Event(eventName, this.correlationId);
             service.eventPolicy(event);
         }

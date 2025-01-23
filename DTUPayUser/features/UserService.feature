@@ -25,7 +25,7 @@ Feature: User registration
     Scenario: A customer's bank account is requested
       When a "CustomerRegistrationRequested" event is received with some correlation id
       Then the "CustomerRegistrationCompleted" event is sent with the same correlation id
-      When a "TokenToCustomerCompleted" event is received with some correlation id
+      When a "TokenToCustomerCompleted.Logged" event is received with some correlation id
       Then the "CustomerBankAccountRetrieved" event is sent with the same correlation id
 
 

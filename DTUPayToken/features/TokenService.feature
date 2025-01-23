@@ -35,7 +35,7 @@ Feature: Token Service
     Then a "TokensCompleted" event is sent with the same correlation id
     And the event contains the created tokens
     When a "TokenToCustomerRequested" event is received with some correlation id
-    Then a "TokenToCustomerCompleted" event is sent with the same correlation id
+    Then a "TokenToCustomerCompleted.Logged" event is sent with the same correlation id
     And the returned account ID is not null or empty
 
   Scenario: Getting account ID from made up token
@@ -49,7 +49,7 @@ Feature: Token Service
     Then a "TokensCompleted" event is sent with the same correlation id
     And the event contains the created tokens
     When a "TokenToCustomerRequested" event is received with some correlation id
-    Then a "TokenToCustomerCompleted" event is sent with the same correlation id
+    Then a "TokenToCustomerCompleted.Logged" event is sent with the same correlation id
     And the returned account ID is not null or empty
     When a "TokenToCustomerRequested" event is received with some correlation id
     Then a "ExceptionOcurred" event is sent with the same correlation id
