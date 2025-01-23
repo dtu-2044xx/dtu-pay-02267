@@ -2,7 +2,6 @@ package DTUPay.server;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -19,7 +18,6 @@ import DTUPay.server.exceptions.UnknownIDException;
 import DTUPay.server.exceptions.UnknownMerchantException;
 import DTUPay.server.exceptions.UserHasEnoughTokensException;
 import DTUPay.server.helpers.DtuPayBaseException;
-import DTUPay.server.helpers.ErrorType;
 import messaging.*;
 
 public class DtuPayService {
@@ -43,7 +41,6 @@ public class DtuPayService {
     private static final String CustomerReportReq = "CustomerReportReq";
     private static final String ManagerReportReq = "ManagerReportReq";
     private static final String REPORT_FETCHED = "ReportFetched";
-    private static final HashMap<ErrorType, Class<? extends Exception>> exceptionMap = new HashMap<>();
 
     public DtuPayService(MessageQueue queue) {
         this.queue = queue;
@@ -54,17 +51,6 @@ public class DtuPayService {
         queue.addHandler(EXCEPTION_EVENT, this::handleException);
         queue.addHandler(Paymentlogged, this::handlePayment);
         queue.addHandler(REPORT_FETCHED, this::handleReport);
-        initExceptionMap();
-    }
-
-    private void initExceptionMap() {
-        exceptionMap.put(ErrorType.INVALID_REGISTRATION, InvalidRegistrationException.class);
-        exceptionMap.put(ErrorType.TOKEN_NOT_EXISTING, TokenNotExisingException.class);
-        exceptionMap.put(ErrorType.TOKEN_USED_TWICE, TokenUsedTwiceException.class);
-        exceptionMap.put(ErrorType.CUSTOMER_NOT_REGISTERED, CustomerNotRegisteredException.class);
-        exceptionMap.put(ErrorType.USER_HAS_ENOUGH_TOKENS, UserHasEnoughTokensException.class);
-        exceptionMap.put(ErrorType.INVALID_NUMBER_OF_TOKENS_REQUESTED, InvalidNumberOfTokensRequestedException.class);
-        exceptionMap.put(ErrorType.UNKNOWN_MERCHANT, UnknownMerchantException.class);
     }
 
     public String register(Customer customer) {
