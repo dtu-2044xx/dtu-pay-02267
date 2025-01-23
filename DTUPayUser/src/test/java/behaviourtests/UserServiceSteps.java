@@ -54,10 +54,10 @@ public class UserServiceSteps {
             correlationId = CorrelationId.randomId();
             Event event = new Event(eventName, new MerchantMsg(correlationId, merchant));
             service.policyRegisterMerchant(event);
-        }else if(eventName.equals("UnregistrationRequested")){
+        }else if(eventName.equals("DeregistrationRequested")){
             correlationId = CorrelationId.randomId();
             Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
-            service.unregister(ev);
+            service.deregister(ev);
         }else if(eventName.equals("TokensRequested")){
             correlationId = CorrelationId.randomId();
             Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
@@ -77,7 +77,7 @@ public class UserServiceSteps {
         CorrelationId actualCorrelationId;
         if(eventName.equals("CustomerExistToken")){
             actualCorrelationId = argument.getValue().getArgument(0, StringMsg.class).correlationId();
-        }else if(eventName.equals("UnregistrationCompleted")){
+        }else if(eventName.equals("DeregistrationCompleted")){
             actualCorrelationId = argument.getValue().getArgument(0, CorrelationId.class);
         }else{
             StringMsg msg = argument.getValue().getArgument(0, StringMsg.class);

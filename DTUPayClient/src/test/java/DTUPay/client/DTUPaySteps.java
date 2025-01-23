@@ -225,8 +225,8 @@ public class DTUPaySteps {
         }
     }
 
-    @When("an unregistered merchant with ID {string} initiates a payment for {bigdecimal} kr by the customer")
-    public void an_unregistered_merchant_with_ID_initiates_a_payment_for_kr_by_the_customer(String merchantId,
+    @When("an deregistered merchant with ID {string} initiates a payment for {bigdecimal} kr by the customer")
+    public void an_deregistered_merchant_with_ID_initiates_a_payment_for_kr_by_the_customer(String merchantId,
             BigDecimal amount) {
         usedToken = tokens.removeFirst();
         try {
@@ -237,11 +237,11 @@ public class DTUPaySteps {
     }
 
     @After
-    public void unregister() throws BankServiceException_Exception {
+    public void deregister() throws BankServiceException_Exception {
         if (customer.getId() != null)
-            dtupay.unregister(customer);
+            dtupay.deregister(customer);
         if (merchant.getId() != null)
-            dtupay.unregister(merchant);
+            dtupay.deregister(merchant);
 
         for (String account : accounts) {
             bank.retireAccount(account);

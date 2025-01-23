@@ -87,11 +87,11 @@ public class DtuPay {
         }
     }
 
-    public void unregister(Customer customer) {
+    public void deregister(Customer customer) {
         target.path("/dtu-pay/reports/customers/" + customer.getId().toString()).request().delete();
     }
 
-    public void unregister(Merchant merchant) {
+    public void deregister(Merchant merchant) {
         target.path("/dtu-pay/reports/merchants/" + merchant.getId().toString()).request().delete();
     }
 

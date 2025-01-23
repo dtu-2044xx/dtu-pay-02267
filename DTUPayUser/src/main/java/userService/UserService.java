@@ -14,9 +14,9 @@ public class UserService {
 	private static final String MERCHANT_REG_REQ = "MerchantRegistrationRequested";
 	private static final String CUSTOMER_REG_RES = "CustomerRegistrationCompleted";
 	private static final String MERCHANT_REG_RES = "MerchantRegistrationCompleted";
-	private static final String UNREGISTER_REQ = "UnregistrationRequested";
+	private static final String DEREGISTER_REQ = "DeregistrationRequested";
 	private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted";
-	private static final String UNREGISTER_RES = "UnregistrationCompleted";
+	private static final String DEREGISTER_RES = "DeregistrationCompleted";
 	private static final String TOKEN_REQ = "TokensRequested";
 	private static final String CUSTOMER_EXIST_TOKEN = "CustomerExistToken";
 	private static final String EXCEPTION_EVENT = "ExceptionOcurred";
@@ -32,7 +32,7 @@ public class UserService {
 		this.queue = queue;
 		this.queue.addHandler(CUSTOMER_REG_REQ, this::policyRegisterCustomer);
 		this.queue.addHandler(MERCHANT_REG_REQ, this::policyRegisterMerchant);
-		this.queue.addHandler(UNREGISTER_REQ, this::unregister);
+		this.queue.addHandler(DEREGISTER_REQ, this::deregister);
 		this.queue.addHandler(TOKEN_REQ, this::checkCustomerId);
 		this.queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::retrieveUserBankAccountID);
 		this.queue.addHandler(ACCOUNT_TO_USER_ID_REQ, this::accountToCustomerId);
@@ -112,13 +112,13 @@ public class UserService {
 		}
     }
 
-	public void unregister(Event ev) {
+	public void deregister(Event ev) {
 		StringMsg msg = ev.getArgument(0, StringMsg.class);
 		String idString = msg.msg();
 		UUID id = UUID.fromString(idString);
 		CorrelationId correlationId = msg.correlationId();
 		registeredUsers.removeIf(u -> (u.getId().equals(id)));
-		Event event = new Event(UNREGISTER_RES, correlationId);
+		Event event = new Event(DEREGISTER_RES, correlationId);
 		queue.publish(event);
 	}
 

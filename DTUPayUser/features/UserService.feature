@@ -32,8 +32,8 @@ Feature: User registration
   Scenario: A Customer is regigered and then deregisters
       When a "CustomerRegistrationRequested" event is received with some correlation id
       Then the "CustomerRegistrationCompleted" event is sent with the same correlation id
-      When a "UnregistrationRequested" event is received with some correlation id
-      Then the "UnregistrationCompleted" event is sent with the same correlation id
+      When a "DeregistrationRequested" event is received with some correlation id
+      Then the "DeregistrationCompleted" event is sent with the same correlation id
   
 
 

@@ -58,7 +58,7 @@ Feature: Payment
     And the customer is registered with the bank with an initial balance of 1000.0 kr
     And the customer is registered with DTU Pay using their bank account
     And the customer has 1 token
-    When an unregistered merchant with ID "IDDONTEXIST" initiates a payment for 10.0 kr by the customer
+    When an deregistered merchant with ID "IDDONTEXIST" initiates a payment for 10.0 kr by the customer
     Then the payment is not successful
     And an error message is given saying "Unknown merchant id was used for the payment."
     And the balance of the customer at the bank is 1000.0 kr
