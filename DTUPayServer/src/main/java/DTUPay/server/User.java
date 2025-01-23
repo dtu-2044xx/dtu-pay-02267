@@ -2,7 +2,7 @@ package DTUPay.server;
 
 import java.util.UUID;
 import java.io.Serializable;
-
+ 
 public class User implements Serializable {
     private String bankAccountID;
     private UUID id;

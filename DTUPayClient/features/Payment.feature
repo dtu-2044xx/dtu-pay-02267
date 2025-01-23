@@ -26,6 +26,7 @@ Feature: Payment
     And the balance of the customer at the bank is 950.0 kr
     And the balance of the merchant at the bank is 1050.0 kr
 
+  # @author Miklos (s240069)
   Scenario: Merchant attempts to reuse a token
     Given a customer with name "Susan", last name "Baldwin", and CPR "030157-4422"
     And the customer is registered with the bank with an initial balance of 1000.0 kr
@@ -44,6 +45,7 @@ Feature: Payment
     And the balance of the customer at the bank is 990.0 kr
     And the balance of the merchant at the bank is 1010.0 kr
 
+  # @author Miklos (s240069)
   Scenario: Merchant initiates a payment with a made up customer token
     Given a merchant with name "Daniel", last name "Oliver", and CPR "131164-3047"
     And the merchant is registered with the bank with an initial balance of 1000.0 kr
@@ -53,6 +55,7 @@ Feature: Payment
     And the balance of the merchant at the bank is 1000.0 kr
     And an error message is given saying "Unknown customer token was used for the payment"
 
+  # @author Miklos (s240069)
   Scenario: Unknown merchant initiate the payment
     Given a customer with name "Susan", last name "Baldwin", and CPR "030157-4422-512"
     And the customer is registered with the bank with an initial balance of 1000.0 kr

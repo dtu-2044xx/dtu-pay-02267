@@ -1,4 +1,6 @@
 Feature: Token
+  
+	# @author Miklos (s240069)
   Scenario: Customer requests tokens when they have more than 1 token
     Given a customer with name "Susan", last name "Baldwin", and CPR "030140-4422"
     And the customer is registered with the bank with an initial balance of 1000.0 kr

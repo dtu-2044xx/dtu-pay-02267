@@ -1,3 +1,4 @@
+# @author Miklos (s240069) 
 $ErrorActionPreference = "Stop"
 
 Push-Location -Path "messaging-utilities-3.4"

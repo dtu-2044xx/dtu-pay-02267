@@ -38,6 +38,9 @@ public class DtuPayResource {
             .build();
     }
 
+    /**
+		@author Miklos (s240069)
+	*/ 
     @Path("/payments")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -48,6 +51,9 @@ public class DtuPayResource {
                 .build();
     }
 
+    /**
+		@author Miklos (s240069)
+	*/ 
     @Path("/tokens")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -57,6 +63,9 @@ public class DtuPayResource {
         return Response.status(Response.Status.OK).entity(service.requestTokens(request.customerId(), request.count())).build();
     }
 
+    /**
+		@author Miklos (s240069)
+	*/ 
     @Path("/reports/customers/{userId}")
     @GET
     @Consumes(MediaType.APPLICATION_JSON)

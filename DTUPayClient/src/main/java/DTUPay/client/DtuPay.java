@@ -62,6 +62,9 @@ public class DtuPay {
         return response.readEntity(String.class);
     }
 
+    /**
+        @author Miklos (s240069)
+    */ 
     public void pay(BigDecimal amount, UUID customerToken, String merchantId) {
         Payment payment = new Payment(amount, customerToken, merchantId);
 
@@ -79,6 +82,9 @@ public class DtuPay {
         target.path("/dtu-pay/reports/merchants/" + merchant.getId().toString()).request().delete();
     }
 
+    /**
+        @author Miklos (s240069)
+    */ 
     public ArrayList<UUID> requestTokens(UUID customerID, int count) {
 
         TokenPost tokenPost = new TokenPost(customerID.toString(), count);
@@ -91,6 +97,9 @@ public class DtuPay {
         return response.readEntity(new GenericType<ArrayList<UUID>>(){});
     }
 
+    /**
+        @author Miklos (s240069)
+    */ 
     public void throwIfError(Response response) {
         if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
             // Read the JSON error body

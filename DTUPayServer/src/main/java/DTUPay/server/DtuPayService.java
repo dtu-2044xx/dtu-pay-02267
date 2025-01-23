@@ -79,6 +79,9 @@ public class DtuPayService {
         correlations.get(correlationId).complete(id);
     }
 
+    /**
+		@author Miklos (s240069)
+	*/ 
     public void handleException(Event ev) {
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
         ExceptionResponse er = ev.getArgument(0, ExceptionResponse.class);
@@ -172,6 +175,9 @@ public class DtuPayService {
         return result.strings();
     }
 
+    /**
+		@author Miklos (s240069)
+	*/ 
     private DtuPayBaseException mapToDomainException(ExceptionResponse resp) {
         switch (resp.exceptionType()) {
             case UNKNOWN_ID:
@@ -196,7 +202,11 @@ public class DtuPayService {
                 return new UnknownException(resp.errorMessage());
         }
     }
-
+    
+    /**
+		@author Miklos (s240069)
+        @ref Chatgpt 4.0
+	*/ 
     private <T> T joinAndUnwrap(CompletableFuture<Object> future, Class<T> clazz) {
         try {
             Object result = future.join(); 

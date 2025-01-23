@@ -1,5 +1,8 @@
 package DTUPay.server.helpers;
 
+/**
+    @author Miklos (s240069)
+*/ 
 public enum ErrorType {
     UNKNOWN_ID,
     TOKEN_NOT_EXISTING,
