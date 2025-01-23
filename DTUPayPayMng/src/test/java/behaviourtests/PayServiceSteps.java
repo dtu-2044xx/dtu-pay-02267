@@ -37,13 +37,11 @@ public class PayServiceSteps {
 
     @When("a {string} event is received with the same correlation id")
     public void aEventIsReceivedWithTheSameCorrelationId(String eventName) {
-        if (eventName.equals("CustomerBankAccountRetrieved")) {
-            Event event = new Event(eventName, new StringMsg(receivedCorrelationId, "customerAccountId"));
-            service.eventPolicy(event);
-        } else if (eventName.equals("UserBankAccountRetrieved")) {
-            Event event = new Event(eventName, new StringMsg(receivedCorrelationId, "merchantAccountId"));
-            service.eventPolicy(event);
-        }
+        String msg = null;
+        if (eventName.equals("CustomerBankAccountRetrieved")) msg = "customerAccountId";
+        else if (eventName.equals("UserBankAccountRetrieved")) msg = "merchantAccountId";
+        Event event = new Event(eventName, new StringMsg(receivedCorrelationId, msg));
+        service.eventPolicy(event);
     }
 
     @Then("a {string} event is sent with the same correlation id")
