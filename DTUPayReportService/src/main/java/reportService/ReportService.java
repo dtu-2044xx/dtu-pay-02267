@@ -28,8 +28,6 @@ public class ReportService {
 
     private static final String Paymentlogged = "Paymentlogged";
     private static final String ReportFetched = "ReportFetched";
-    private static final String MerchantReportFetched = "MerchantReportFetched";
-    private static final String ManagerReportFetched = "ManagerReportFetched";
 
     public ReportService(MessageQueue queue) {
         this.queue = queue;
@@ -70,14 +68,14 @@ public class ReportService {
         UUID id = UUID.fromString(stringMsg.msg());
         ArrayList<String> logs = new ArrayList<>();
         ArrayList<PaymentMerchant> merchantLogs = paymentMerchants.get(id);
-
+        
         for (PaymentMerchant log : merchantLogs) {
             logs.add("Received " + log.amount().toString() + " from token " + log.token().toString());
-
+            
         }
-
+        
         StringListMsg stringListMsg = new StringListMsg(correlationId, logs);
-        Event event = new Event(MerchantReportFetched, new Object[]{stringListMsg});
+        Event event = new Event(ReportFetched, new Object[]{stringListMsg});
         queue.publish(event);
     }
 
@@ -96,7 +94,7 @@ public class ReportService {
         }
 
         StringListMsg stringListMsg = new StringListMsg(correlationId, logs);
-        Event event = new Event(ManagerReportFetched, new Object[]{stringListMsg});
+        Event event = new Event(ReportFetched, new Object[]{stringListMsg});
         queue.publish(event);
     }
 
@@ -163,21 +161,20 @@ public class ReportService {
     }
 
     private void logPayment(PaymentLog paymentLog, CorrelationId correlationId) {
-
         ArrayList<PaymentCustomer> paymentByCustomer = paymentCustomers.getOrDefault(paymentLog.customerId,
-                new ArrayList<PaymentCustomer>());
+        new ArrayList<PaymentCustomer>());
         paymentByCustomer.add(new PaymentCustomer(paymentLog.amount, paymentLog.token, paymentLog.merchantId));
         paymentCustomers.put(paymentLog.customerId, paymentByCustomer);
-
+        
         ArrayList<PaymentMerchant> paymentByMerchant = paymentMerchants.getOrDefault(paymentLog.merchantId,
-                new ArrayList<PaymentMerchant>());
+        new ArrayList<PaymentMerchant>());
         paymentByMerchant.add(new PaymentMerchant(paymentLog.amount, paymentLog.token));
         paymentMerchants.put(paymentLog.merchantId, paymentByMerchant);
-
+        
         PaymentManager paymentByManager = new PaymentManager(paymentLog.amount, paymentLog.token, paymentLog.merchantId,
-                paymentLog.customerId);
+        paymentLog.customerId);
         paymentManagers.add(paymentByManager);
-
+        
         Event event = new Event(Paymentlogged, correlationId);
         queue.publish(event);
     }

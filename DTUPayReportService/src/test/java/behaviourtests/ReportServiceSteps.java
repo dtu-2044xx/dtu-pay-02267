@@ -26,9 +26,7 @@ public class ReportServiceSteps {
     private UUID customerId;
     private UUID token;
     private BigDecimal amount;
-    private ArrayList<String> customerLog;
-    private ArrayList<String> merchantLog;
-    private ArrayList<String> managerLog;
+    private ArrayList<String> report;
 
     @When("a {string} event is received with some correlation id")
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
@@ -96,61 +94,39 @@ public class ReportServiceSteps {
             StringListMsg stringListMsg = arguments.get(1).getArgument(0, StringListMsg.class);
             CorrelationId actualCorrelationId = stringListMsg.correlationId();
             assertEquals(this.correlationId, actualCorrelationId);
-
-            this.customerLog = stringListMsg.strings();
-
-        } else if (eventName.equals("MerchantReportFetched")) {
-            ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
-            verify(queue, atLeastOnce()).publish(argument.capture());
-            List<Event> arguments = argument.getAllValues();
-            assertEquals(eventName, arguments.get(1).getType());
-            StringListMsg stringListMsg = arguments.get(1).getArgument(0, StringListMsg.class);
-            CorrelationId actualCorrelationId = stringListMsg.correlationId();
-            assertEquals(this.correlationId, actualCorrelationId);
-
-            this.merchantLog = stringListMsg.strings();
-        } else if (eventName.equals("ManagerReportFetched")) {
-        ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
-        verify(queue, atLeastOnce()).publish(argument.capture());
-        List<Event> arguments = argument.getAllValues();
-        assertEquals(eventName, arguments.get(1).getType());
-        StringListMsg stringListMsg = arguments.get(1).getArgument(0, StringListMsg.class);
-        CorrelationId actualCorrelationId = stringListMsg.correlationId();
-        assertEquals(this.correlationId, actualCorrelationId);
-
-        this.managerLog = stringListMsg.strings();
-    }
+            this.report = stringListMsg.strings();
+        }
     }
 
     @Then("the report contains the correct payment details")
     public void theReportContainsTheCorrectPaymentDetails() {
         String expected = "Used token " + this.token.toString() + " to pay " + this.amount.toString() + " to merchant " + this.merchantId.toString();
-        assertEquals(expected,this.customerLog.getFirst());
+        assertEquals(expected,this.report.getFirst());
     }
 
 
     @And("the report contains the list of all payments made to the merchant")
     public void theReportContainsTheListOfAllPaymentsMadeToTheMerchant() {
         String expected = "Received " + this.amount.toString() + " from token " + this.token.toString();
-        assertEquals(expected,this.merchantLog.getFirst());
+        assertEquals(expected,this.report.getFirst());
     }
 
     @And("the report does not include customer details")
     public void theReportDoesNotIncludeCustomerDetails() {
-        assertEquals(false, this.merchantLog.contains(customerId));
+        assertEquals(false, this.report.contains(customerId.toString()));
     }
 
     @And("the report includes payment amounts and tokens used")
     public void theReportIncludesPaymentAmountsAndTokensUsed() {
-        assertEquals(true, this.merchantLog.toString().contains(this.amount.toString()));
-        assertEquals(true, this.merchantLog.toString().contains(this.token.toString()));
+        assertEquals(true, this.report.toString().contains(this.amount.toString()));
+        assertEquals(true, this.report.toString().contains(this.token.toString()));
     }
 
     @And("the report contains a summary of all payments")
     public void theReportContainsASummaryOfAllPayments() {
-        assertEquals(true, this.managerLog.toString().contains(this.amount.toString()));
-        assertEquals(true, this.managerLog.toString().contains(this.customerId.toString()));
-        assertEquals(true, this.managerLog.toString().contains(this.merchantId.toString()));
-        assertEquals(true, this.managerLog.toString().contains(this.token.toString()));
+        assertEquals(true, this.report.toString().contains(this.amount.toString()));
+        assertEquals(true, this.report.toString().contains(this.customerId.toString()));
+        assertEquals(true, this.report.toString().contains(this.merchantId.toString()));
+        assertEquals(true, this.report.toString().contains(this.token.toString()));
     }
 }
