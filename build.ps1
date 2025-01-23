@@ -5,22 +5,22 @@ Push-Location -Path "messaging-utilities-3.4"
 .\build.ps1
 Pop-Location
 
-Push-Location -Path "DTUPayUser"
+Push-Location -Path "UserService"
 .\build.ps1
 Pop-Location
 
-Push-Location -Path "DTUPayToken"
+Push-Location -Path "TokenService"
 .\build.ps1
 Pop-Location
 
-Push-Location -Path "DTUPayPayMng"
+Push-Location -Path "PaymentService"
 .\build.ps1
 Pop-Location
 
-Push-Location -Path "DTUPayServer"
+Push-Location -Path "FacadeService"
 .\build.ps1
 Pop-Location
 
-Push-Location -Path "DTUPayReportService"
+Push-Location -Path "ReportService"
 .\build.ps1
 Pop-Location

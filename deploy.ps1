@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-Push-Location -Path "DTUPayServer"
+Push-Location -Path "FacadeService"
 docker compose up --detach
 docker image prune -f
 Pop-Location

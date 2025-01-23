@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
 
-Push-Location DTUPayClient
+Push-Location Client
 .\mvnw.cmd test
 Pop-Location

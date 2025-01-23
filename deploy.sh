@@ -2,7 +2,7 @@
 
 set -e
 
-pushd DTUPayServer
+pushd FacadeService
 docker compose up --detach
 docker image prune -f
 popd

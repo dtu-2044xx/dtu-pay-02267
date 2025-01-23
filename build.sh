@@ -7,22 +7,22 @@ pushd messaging-utilities-3.4
 /bin/bash build.sh
 popd
 
-pushd DTUPayUser
+pushd UserService
 /bin/bash build.sh
 popd
 
-pushd DTUPayToken
+pushd TokenService
 /bin/bash build.sh
 popd
 
-pushd DTUPayPayMng
+pushd PaymentService
 /bin/bash build.sh
 popd
 
-pushd DTUPayServer
+pushd FacadeService
 /bin/bash build.sh
 popd
 
-pushd DTUPayReportService
+pushd ReportService
 /bin/bash build.sh
 popd

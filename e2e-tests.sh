@@ -2,6 +2,6 @@
 
 set -e
 
-pushd DTUPayClient
+pushd Client
 mvn test
 popd

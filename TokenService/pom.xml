@@ -5,8 +5,8 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>tasks02267</groupId>
-	<artifactId>DTUPayToken</artifactId>
-	<name>DTUPayToken</name>
+	<artifactId>TokenService</artifactId>
+	<name>TokenService</name>
 	<version>1.0.0</version>
 
 	<properties>

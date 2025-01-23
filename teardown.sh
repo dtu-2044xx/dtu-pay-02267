@@ -2,6 +2,6 @@
 #!/bin/bash
 set -e
 
-pushd DTUPayServer
+pushd FacadeService
 docker compose down
 popd
