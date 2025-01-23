@@ -1,3 +1,5 @@
 package DTUPay.server;
 
-public record ExceptionResponse(String exceptionType, String errorMessage) {}
+import DTUPay.server.helpers.ErrorType;
+
+public record ExceptionResponse(ErrorType exceptionType, String errorMessage) {}

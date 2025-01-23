@@ -91,7 +91,7 @@ public class TokenServiceSteps {
     @Then("the error type is {string} and message is {string}")
     public void the_error_type_is_and_message_is(String errorType, String errorMsg) {
         ExceptionResponse exceptionResponse = this.argument.getValue().getArgument(0, ExceptionResponse.class);
-        assertEquals(errorType, exceptionResponse.exceptionType());
+        assertEquals(errorType, exceptionResponse.exceptionType().toString());
         assertEquals(errorMsg, exceptionResponse.errorMessage());
     }
 

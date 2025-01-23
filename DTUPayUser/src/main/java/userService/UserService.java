@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import messaging.Event;
 import messaging.MessageQueue;
+import userService.helpers.ErrorType;
 
 public class UserService {
 
@@ -41,7 +42,7 @@ public class UserService {
 		Customer customer = customerMsg.customer();
 		boolean bankAccountIsAlreadyRegistred = registeredUsers.stream().filter(u -> (u.getBankAccountID().equals(customer.getBankAccountID()))).toArray().length > 0;
 		if (bankAccountIsAlreadyRegistred) {
-			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"), correlationId });
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse(ErrorType.INVALID_REGISTRATION, "Bank account already registered at DTU Pay"), correlationId });
 			queue.publish(event);
 		} else {
 			registerUser(customer, correlationId);
@@ -81,7 +82,7 @@ public class UserService {
 			Event errorEvt = new Event(
 				EXCEPTION_EVENT,
 				new Object[] {
-					new ExceptionResponse("UnknownMerchant", "Unknown merchant id was used for the payment."),
+					new ExceptionResponse(ErrorType.UNKNOWN_MERCHANT, "Unknown merchant id was used for the payment."),
 					correlationId
 				}
 			);
@@ -101,7 +102,7 @@ public class UserService {
 		Merchant merchant = merchantMsg.merchant();
 		boolean bankAccountIsAlreadyRegistred = registeredUsers.stream().filter(u -> (u.getBankAccountID().equals(merchant.getBankAccountID()))).toArray().length > 0;
 		if (bankAccountIsAlreadyRegistred) {
-			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidRegistration", "Bank account already registered at DTU Pay"), correlationId});
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse(ErrorType.INVALID_REGISTRATION, "Bank account already registered at DTU Pay"), correlationId});
 			queue.publish(event);
 		} else {
 			registerUser(merchant, correlationId);
@@ -129,7 +130,7 @@ public class UserService {
 		
 		if(!isCustomerRegistered) {
 			Event event = new Event(EXCEPTION_EVENT, 
-				new Object[] {new ExceptionResponse("CustomerNotRegistered", "Customer does not exist"), correlationId });
+				new Object[] {new ExceptionResponse(ErrorType.CUSTOMER_NOT_REGISTERED, "Customer does not exist"), correlationId });
 			queue.publish(event);
 			return;
 		} 

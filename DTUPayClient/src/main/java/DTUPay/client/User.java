@@ -7,8 +7,7 @@ public class User implements Serializable {
     private String bankAccountID;
     private UUID id;
 
-    public User() {
-    }
+    public User() {}
 
     public User(String bankAccountID) {
         this.bankAccountID = bankAccountID;

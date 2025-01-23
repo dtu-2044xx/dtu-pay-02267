@@ -1,3 +1,5 @@
 package tokenService;
 
-public record ExceptionResponse(String exceptionType, String errorMessage) {}
+import tokenService.helpers.ErrorType;
+
+public record ExceptionResponse(ErrorType exceptionType, String errorMessage) {}

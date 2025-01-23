@@ -102,7 +102,7 @@ public class UserServiceSteps {
 
     @Then("the error type is {string} and message is {string}")
     public void theErrorTypeIsAndMessageIs(String errorType, String errorMsg) {
-        assertEquals(errorType, sentExResp.exceptionType());
+        assertEquals(errorType, sentExResp.exceptionType().toString());
         assertEquals(errorMsg, sentExResp.errorMessage());
     }
 }

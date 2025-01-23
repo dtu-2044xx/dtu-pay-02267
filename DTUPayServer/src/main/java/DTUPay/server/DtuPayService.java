@@ -15,6 +15,7 @@ import DTUPay.server.exceptions.TokenNotExisingException;
 import DTUPay.server.exceptions.TokenUsedTwiceException;
 import DTUPay.server.exceptions.UnknownMerchantException;
 import DTUPay.server.exceptions.UserHasEnoughTokensException;
+import DTUPay.server.helpers.ErrorType;
 import messaging.*;
 
 public class DtuPayService {
@@ -38,7 +39,7 @@ public class DtuPayService {
     private static final String CustomerReportReq = "CustomerReportReq";
     private static final String ManagerReportReq = "ManagerReportReq";
     private static final String REPORT_FETCHED = "ReportFetched";
-    private static final HashMap<String, Class<? extends Exception>> exceptionMap = new HashMap<>();
+    private static final HashMap<ErrorType, Class<? extends Exception>> exceptionMap = new HashMap<>();
 
     public DtuPayService(MessageQueue queue) {
         this.queue = queue;
@@ -53,13 +54,13 @@ public class DtuPayService {
     }
 
     private void initExceptionMap() {
-        exceptionMap.put("InvalidRegistration", InvalidRegistrationException.class);
-        exceptionMap.put("TokenNotExising", TokenNotExisingException.class);
-        exceptionMap.put("TokenUsedTwice", TokenUsedTwiceException.class);
-        exceptionMap.put("CustomerNotRegistered", CustomerNotRegisteredException.class);
-        exceptionMap.put("UserHasEnoughTokens", UserHasEnoughTokensException.class);
-        exceptionMap.put("InvalidNumberOfTokensRequested", InvalidNumberOfTokensRequestedException.class);
-        exceptionMap.put("UnknownMerchant", UnknownMerchantException.class);
+        exceptionMap.put(ErrorType.INVALID_REGISTRATION, InvalidRegistrationException.class);
+        exceptionMap.put(ErrorType.TOKEN_NOT_EXISTING, TokenNotExisingException.class);
+        exceptionMap.put(ErrorType.TOKEN_USED_TWICE, TokenUsedTwiceException.class);
+        exceptionMap.put(ErrorType.CUSTOMER_NOT_REGISTERED, CustomerNotRegisteredException.class);
+        exceptionMap.put(ErrorType.USER_HAS_ENOUGH_TOKENS, UserHasEnoughTokensException.class);
+        exceptionMap.put(ErrorType.INVALID_NUMBER_OF_TOKENS_REQUESTED, InvalidNumberOfTokensRequestedException.class);
+        exceptionMap.put(ErrorType.UNKNOWN_MERCHANT, UnknownMerchantException.class);
     }
 
     public String register(Customer customer) throws InvalidRegistrationException {

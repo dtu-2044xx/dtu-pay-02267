@@ -1,3 +1,5 @@
 package userService;
 
-public record ExceptionResponse(String exceptionType, String errorMessage) {}
+import userService.helpers.ErrorType;
+
+public record ExceptionResponse(ErrorType exceptionType, String errorMessage) {}

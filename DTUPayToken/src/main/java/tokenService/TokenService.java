@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import messaging.Event;
 import messaging.MessageQueue;
+import tokenService.helpers.ErrorType;
 
 public class TokenService {
 	private Map<CorrelationId, TokenReq> onGoingTokenRequests = new ConcurrentHashMap<>();
@@ -46,7 +47,7 @@ public class TokenService {
 		CorrelationId correlationId = msg.correlationId();
 		
 		if (count < 1 || count > 5) {
-			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("InvalidNumberOfTokensRequested", "Invalid number of tokens requested"), correlationId});
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse(ErrorType.INVALID_NUMBER_OF_TOKENS_REQUESTED, "Invalid number of tokens requested"), correlationId});
 			queue.publish(event);
 			return;
 		}
@@ -63,7 +64,7 @@ public class TokenService {
 		tokenReq.isCustomerRegistered = true;
 		tokenReq.customerID = msg.msg();
 		if (Collections.frequency(tokenMap.values(), msg.msg()) > 1 ) {
-			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("UserHasEnoughTokens", "User has enough tokens"), correlationId });
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse(ErrorType.USER_HAS_ENOUGH_TOKENS, "User has enough tokens"), correlationId });
 			queue.publish(event);
 			return;
 		}
@@ -82,14 +83,14 @@ public class TokenService {
 		CorrelationId correlationId = msg.correlationId();
 		
 		if(usedTokenMap.containsKey(customerToken)) {
-			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("TokenUsedTwice", "Customer token is already used"),correlationId });
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse(ErrorType.TOKEN_USED_TWICE, "Customer token is already used"),correlationId });
 			queue.publish(event);
 			return;
 		}
 		
 		String customerAccountId = tokenMap.get(customerToken);
 		if(customerAccountId == null) {
-			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse("TokenNotExising", "Unknown customer token was used for the payment"),correlationId });
+			Event event = new Event(EXCEPTION_EVENT, new Object[] {new ExceptionResponse(ErrorType.TOKEN_NOT_EXISTING, "Unknown customer token was used for the payment"),correlationId });
 			queue.publish(event);
 			return;
 		}
