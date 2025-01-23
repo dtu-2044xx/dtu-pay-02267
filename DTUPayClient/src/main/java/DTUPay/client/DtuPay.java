@@ -19,30 +19,28 @@ public class DtuPay {
 
     public DtuPay() {}
 
-    public ArrayList<PaymentMerchant> getReportMerchant(Merchant user) throws InvalidFetchReportException{
+    public ArrayList<String> getReportMerchant(Merchant user) throws InvalidFetchReportException{
         Response response = target.path("/dtu-pay/reports/merchants/" + user.getId()).request().get();
         if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
             throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
         }
-        return response.readEntity(new GenericType<ArrayList<PaymentMerchant>>(){});
+        return response.readEntity(new GenericType<ArrayList<String>>(){});
     }
 
-    public ArrayList<PaymentCustomer> getReportCustomer(Customer user) throws InvalidFetchReportException{
+    public ArrayList<String> getReportCustomer(Customer user) throws InvalidFetchReportException{
         Response response = target.path("/dtu-pay/reports/customers/" + user.getId()).request().get();
-        System.out.println(response.getStatus());
         if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
             throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
         }
-        return response.readEntity(new GenericType<ArrayList<PaymentCustomer>>(){});
+        return response.readEntity(new GenericType<ArrayList<String>>(){});
     }
 
-    public ArrayList<PaymentManager> getReportManager() throws InvalidFetchReportException{
+    public ArrayList<String> getReportManager() throws InvalidFetchReportException{
         Response response = target.path("/dtu-pay/reports/managers").request().get();
-        System.out.println(response.getStatus());
         if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
             throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
         }
-        return response.readEntity(new GenericType<ArrayList<PaymentManager>>(){});
+        return response.readEntity(new GenericType<ArrayList<String>>(){});
     }
 
     public String register(Customer customer) throws InvalidRegistrationException {

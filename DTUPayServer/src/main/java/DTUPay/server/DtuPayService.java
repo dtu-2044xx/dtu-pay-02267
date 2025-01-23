@@ -26,10 +26,11 @@ public class DtuPayService {
     private static final String PAYMENT_REQ = "PaymentRequested";
     private static final String Paymentlogged = "Paymentlogged";
     private static final String EXCEPTION_EVENT = "ExceptionOcurred";
-
-    private static final String REPORT_REQ = "REPORT_REQ";
-    private static final String REPORT_RES = "REPORT_RES";
     private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested";
+    private static final String MerchantReportReq = "MerchantReportReq";
+    private static final String CustomerReportReq = "CustomerReportReq";
+    private static final String ManagerReportReq = "ManagerReportReq";
+    private static final String REPORT_FETCHED = "ReportFetched";
     private static final HashMap<String, Class<? extends Exception>> exceptionMap = new HashMap<>();
 
     public DtuPayService(MessageQueue queue) {
@@ -40,7 +41,7 @@ public class DtuPayService {
         queue.addHandler(TOKEN_RES, this::handleTokensReceived);
         queue.addHandler(EXCEPTION_EVENT, this::handleException);
         queue.addHandler(Paymentlogged, this::handlePayment);
-        queue.addHandler(REPORT_RES, this::handleReport);
+        queue.addHandler(REPORT_FETCHED, this::handleReport);
         initExceptionMap();
     }
 
@@ -145,27 +146,31 @@ public class DtuPayService {
     }
 
     public void handleReport(Event ev) {
-        System.out.println("_______");
-        System.out.println(ev);
-        System.out.println("_________");
-        CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
-        correlations.get(correlationId).complete(ev.getArgument(1, PaymentMessage.class));
+        StringListMsg stringListMsg = ev.getArgument(0, StringListMsg.class);
+        CorrelationId correlationId = stringListMsg.correlationId();
+        correlations.get(correlationId).complete(stringListMsg);
     }
 
-    public ArrayList<?> requestReport(ReportType reportType, UUID userId) {
-
-        System.out.println(reportType);
+    public ArrayList<String> requestReport(ReportType reportType, UUID userId) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(REPORT_REQ, new Object[] { correlationId, reportType, userId });
+        String userIdString = userId == null ? null : userId.toString();
+        StringMsg stringMsg = new StringMsg(correlationId, userIdString);
+        String topic = null;
+        switch (reportType) {
+            case MERCHANT:
+                topic = MerchantReportReq;
+                break;
+            case CUSTOMER:
+                topic = CustomerReportReq;
+                break;
+            case MANAGER:
+                topic = ManagerReportReq;
+                break;
+        }
+        Event event = new Event(topic, stringMsg);
         queue.publish(event);
-        Object result = correlations.get(correlationId).join();
-
-        System.out.println(result.getClass());
-        PaymentMessage<?> message = (PaymentMessage<?>) result;
-        System.out.println(message.payments());
-        System.out.println(message);
-
-        return message.payments();
+        StringListMsg result = (StringListMsg) correlations.get(correlationId).join();
+        return result.strings();
     }
 }

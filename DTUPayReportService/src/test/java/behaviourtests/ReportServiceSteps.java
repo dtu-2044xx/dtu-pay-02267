@@ -48,10 +48,11 @@ public class ReportServiceSteps {
             Event event = new Event(eventName, stringMsg);
             service.getMerchantReport(event);
         }else if (eventName.equals("ManagerReportReq")) {
-        this.correlationId = CorrelationId.randomId();
-        Event event = new Event(eventName, this.correlationId);
-        service.getManagerReport(event);
-    }
+            this.correlationId = CorrelationId.randomId();
+            StringMsg stringMsg = new StringMsg(this.correlationId, null);
+            Event event = new Event(eventName, stringMsg);
+            service.getManagerReport(event);
+        }
     }
     
     @When("a {string} event is received with the same correlation id")

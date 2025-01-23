@@ -22,7 +22,7 @@ public class DTUPaySteps {
     private ArrayList<UUID> tokens = new ArrayList<>();
     private ArrayList<UUID> tmpTokens = new ArrayList<>();
     private ArrayList<String> accounts = new ArrayList<>();
-    private ArrayList<ReportPaymentType> payments = new ArrayList<>();
+    private ArrayList<String> report;
     private Exception e;
     private dtu.ws.fastmoney.User customerBankUser = new dtu.ws.fastmoney.User();
     private dtu.ws.fastmoney.User merchantBankUser = new dtu.ws.fastmoney.User();
@@ -148,9 +148,7 @@ public class DTUPaySteps {
     @When("the customer requests a report of payments")
     public void theCustomerRequestsAReportOfPayments() {
         try {
-            ArrayList<PaymentCustomer> payments = dtupay.getReportCustomer(customer);
-            System.out.println(payments);
-            this.payments = new ArrayList<>(payments);
+            this.report = dtupay.getReportCustomer(customer);
         } catch (Exception e) {
             this.e = e;
         }
@@ -159,9 +157,7 @@ public class DTUPaySteps {
     @When("the merchant gets the report for themselves")
     public void the_merchant_gets_the_report_for_themselves() {
         try {
-            ArrayList<PaymentMerchant> payments = dtupay.getReportMerchant(merchant);
-            this.payments = new ArrayList<>(payments);
-
+            this.report = dtupay.getReportMerchant(merchant);
         } catch (Exception e) {
             this.e = e;
         }
@@ -169,7 +165,7 @@ public class DTUPaySteps {
 
     @Then("a list containing {int} payment\\(s\\) is received")
     public void a_list_containing_payments_is_received(int count) {
-        assertEquals(count, payments.size());
+        assertEquals(count, report.size());
     }
 
     @When("the merchant initiates a payment for {bigdecimal} kr and another payment of {bigdecimal} by the customer at the same time")
@@ -250,41 +246,32 @@ public class DTUPaySteps {
     }
 
     @And("the payment amount is {bigdecimal} kr")
-    public void thePaymentAmountIsKr(BigDecimal arg1) {
-        assertEquals(arg1, (BigDecimal) payments.getFirst().amount());
-        ;
+    public void thePaymentAmountIsKr(BigDecimal amount) {
+        assertTrue(this.report.getFirst().contains(amount.toString()));
     }
-
+    
     @And("the token is the same as the one the customer received")
     public void theTokenIsTheSameAsTheOneTheCustomerReceived() {
-        assertEquals(usedToken, payments.getFirst().token());
+        assertTrue(this.report.getFirst().contains(usedToken.toString()));
     }
-
+    
     @And("the merchant ID corresponds to the merchant receiving the payment")
     public void theMerchantIDCorrespondsToTheMerchantReceivingThePayment() {
-        PaymentCustomer paymentCustomer = (PaymentCustomer) payments.get(0);
-        UUID merchantId = paymentCustomer.merchantId();
-        assertEquals(merchant.getId(), merchantId);
-
+        assertTrue(this.report.getFirst().contains(merchant.getId().toString()));
     }
 
     @When("the manager requests a report of payments")
     public void theManagerRequestsAReportOfPayments() {
         try {
-            ArrayList<PaymentManager> payments = dtupay.getReportManager();
-            this.payments = new ArrayList<>(payments);
+            this.report = dtupay.getReportManager();
         } catch (Exception e) {
             this.e = e;
         }
     }
 
-
-
-    @And("the customer ID corresponds to the customer paying")
-    public void theCustomerIDCorrespondsToTheCustomerPaying() {
-        PaymentCustomer paymentCustomer = (PaymentCustomer) payments.get(0);
-        UUID customerId = paymentCustomer.merchantId();
-        assertEquals(customer.getId(), customerId);
+    @Then("a list containing more than {int} payment is received")
+    public void aListContainingMoreThanPaymentIsReceived(Integer int1) {
+        assertTrue(this.report.size() > 1);
     }
 }
 
