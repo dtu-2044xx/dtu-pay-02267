@@ -44,7 +44,7 @@ Feature: Payment
     And the balance of the customer at the bank is 990.0 kr
     And the balance of the merchant at the bank is 1010.0 kr
 
-  Scenario: Merchant initiate payment with unknown customer token
+  Scenario: Merchant initiates a payment with a made up customer token
     Given a merchant with name "Daniel", last name "Oliver", and CPR "131164-3047"
     And the merchant is registered with the bank with an initial balance of 1000.0 kr
     And the merchant is registered with DTU Pay using their bank account
@@ -58,7 +58,7 @@ Feature: Payment
     And the customer is registered with the bank with an initial balance of 1000.0 kr
     And the customer is registered with DTU Pay using their bank account
     And the customer has 1 token
-    When an deregistered merchant with ID "IDDONTEXIST" initiates a payment for 10.0 kr by the customer
+    When an unknown merchant with ID "IDONTEXIST" initiates a payment for 10.0 kr by the customer
     Then the payment is not successful
     And an error message is given saying "Unknown merchant id was used for the payment."
     And the balance of the customer at the bank is 1000.0 kr

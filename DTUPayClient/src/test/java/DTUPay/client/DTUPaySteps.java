@@ -154,8 +154,8 @@ public class DTUPaySteps {
         }
     }
 
-    @When("the merchant gets the report for themselves")
-    public void the_merchant_gets_the_report_for_themselves() {
+    @When("the merchant requests a report of payments")
+    public void the_merchant_requests_a_report_of_payments() {
         try {
             this.report = dtupay.getReportMerchant(merchant);
         } catch (Exception e) {
@@ -163,7 +163,7 @@ public class DTUPaySteps {
         }
     }
 
-    @Then("a list containing {int} payment\\(s\\) is received")
+    @Then("a list containing {int} payment(s) is received")
     public void a_list_containing_payments_is_received(int count) {
         assertEquals(count, report.size());
     }
@@ -198,7 +198,7 @@ public class DTUPaySteps {
     }
 
     @Then("the merchant initiates a payment for {bigdecimal} kr by the customer with the same token")
-    public void the_merchant_ineitiates_a_payment_for_kr_by_the_customer_with_the_same_token(BigDecimal amount) {
+    public void the_merchant_initiates_a_payment_for_kr_by_the_customer_with_the_same_token(BigDecimal amount) {
         try {
             dtupay.pay(amount, usedToken, merchant.getId().toString());
         } catch (Exception e) {
@@ -206,7 +206,7 @@ public class DTUPaySteps {
         }
     }
 
-    @Then("the existing {int} token\\(s) remains the same")
+    @Then("the existing {int} token(s) remain(s) the same")
     public void the_existing_tokens_remains_the_same(int count) {
         assertArrayEquals(tmpTokens.toArray(), tokens.toArray());
         assertEquals(tokens.size(), count);
@@ -221,8 +221,8 @@ public class DTUPaySteps {
         }
     }
 
-    @When("an deregistered merchant with ID {string} initiates a payment for {bigdecimal} kr by the customer")
-    public void an_deregistered_merchant_with_ID_initiates_a_payment_for_kr_by_the_customer(String merchantId,
+    @When("an unknown merchant with ID {string} initiates a payment for {bigdecimal} kr by the customer")
+    public void an_unknown_merchant_with_ID_initiates_a_payment_for_kr_by_the_customer(String merchantId,
             BigDecimal amount) {
         usedToken = tokens.removeFirst();
         try {
@@ -270,8 +270,8 @@ public class DTUPaySteps {
     }
 
     @Then("a list containing more than {int} payment is received")
-    public void aListContainingMoreThanPaymentIsReceived(Integer int1) {
-        assertTrue(this.report.size() > 1);
+    public void aListContainingMoreThanPaymentIsReceived(Integer amount) {
+        assertTrue(this.report.size() > amount);
     }
 }
 

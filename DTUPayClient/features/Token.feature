@@ -6,7 +6,7 @@ Feature: Token
     And the customer has 2 tokens
     When the customer requests 1 token
     Then an error message is given saying "User has enough tokens"
-    And the existing 2 token(s) remains the same
+    And the existing 2 tokens remain the same
 
   Scenario: Customer requests 6 tokens when they have 1
     Given a customer with name "Susan", last name "Baldwin", and CPR "0301541-4422"
@@ -15,7 +15,7 @@ Feature: Token
     And the customer has 1 token
     When the customer requests 6 tokens
     Then an error message is given saying "Invalid number of tokens requested"
-    And the existing 1 token(s) remains the same
+    And the existing 1 token remains the same
 
   Scenario: Customer requests 0 tokens when they have 1
     Given a customer with name "Susan", last name "Baldwin", and CPR "0301542-4422"
@@ -24,7 +24,7 @@ Feature: Token
     And the customer has 1 token
     When the customer requests 0 tokens
     Then an error message is given saying "Invalid number of tokens requested"
-    And the existing 1 token(s) remains the same
+    And the existing 1 token remains the same
 
   Scenario: Customer requests -1 tokens when they have 1
     Given a customer with name "Susan", last name "Baldwin", and CPR "030143-4422"
@@ -33,4 +33,4 @@ Feature: Token
     And the customer has 1 token
     When the customer requests -1 token
     Then an error message is given saying "Invalid number of tokens requested"
-    And the existing 1 token(s) remains the same
+    And the existing 1 token remains the same
