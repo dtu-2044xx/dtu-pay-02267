@@ -9,11 +9,6 @@ public class User implements Serializable {
 
     public User() {}
 
-    public User(String bankAccountID) {
-        this.bankAccountID = bankAccountID;
-        this.id = UUID.randomUUID();
-    }
-
     public String getBankAccountID() {
         return this.bankAccountID;
     }
@@ -26,7 +21,6 @@ public class User implements Serializable {
         return this.id;
     }
 
-    // Should never be used, but is required for JSON serialization.
     public void setId(UUID id) {
         this.id = id;
     }
