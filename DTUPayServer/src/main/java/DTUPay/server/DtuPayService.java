@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 
 import DTUPay.server.exceptions.CustomerNotRegisteredException;
@@ -59,7 +60,7 @@ public class DtuPayService {
         Event event = new Event(CUSTOMER_REG_REQ, new CustomerMsg(correlationId, customer));
         queue.publish(event);
 
-        return (String) correlations.get(correlationId).join();
+        return joinAndUnwrap(correlations.get(correlationId), String.class);
     }
 
     public String register(Merchant merchant) {
@@ -68,7 +69,7 @@ public class DtuPayService {
         Event event = new Event(MERCHANT_REG_REQ, new MerchantMsg(correlationId, merchant));
         queue.publish(event);
 
-        return (String) correlations.get(correlationId).join();
+        return joinAndUnwrap(correlations.get(correlationId), String.class);
     }
 
     public void handleRegistrationComplete(Event ev) {
@@ -100,7 +101,7 @@ public class DtuPayService {
 
         event = new Event(PAYMENT_REQ, new Object[] { new AmountMsg(correlationId, amount) });
         queue.publish(event);
-        correlations.get(correlationId).join();
+        joinAndUnwrap(correlations.get(correlationId), Object.class);
     }
 
     public void handlePayment(Event ev) {
@@ -116,7 +117,7 @@ public class DtuPayService {
         Event event = new Event(TOKEN_REQ, new StringMsg(correlationId, customerAccountID));
         queue.publish(event);
 
-        StringListMsg tokenMsg = (StringListMsg) correlations.get(correlationId).join();
+        StringListMsg tokenMsg = joinAndUnwrap(correlations.get(correlationId), StringListMsg.class);
         ArrayList<UUID> tokens = new ArrayList<>();
         for (String tokenString : tokenMsg.strings()) tokens.add(UUID.fromString(tokenString));
         return tokens;
@@ -134,7 +135,7 @@ public class DtuPayService {
         Event event = new Event(DEREGISTER_REQ, new StringMsg(correlationId, id));
 
         queue.publish(event);
-        correlations.get(correlationId).join();
+        joinAndUnwrap(correlations.get(correlationId), Object.class);
     }
 
     public void handleDeregistration(Event ev) {
@@ -167,7 +168,7 @@ public class DtuPayService {
         }
         Event event = new Event(topic, stringMsg);
         queue.publish(event);
-        StringListMsg result = (StringListMsg) correlations.get(correlationId).join();
+        StringListMsg result = joinAndUnwrap(correlations.get(correlationId), StringListMsg.class);
         return result.strings();
     }
 
@@ -175,34 +176,37 @@ public class DtuPayService {
         switch (resp.exceptionType()) {
             case UNKNOWN_ID:
                 return new UnknownIDException(resp.errorMessage());
-
             case TOKEN_NOT_EXISTING:
                 return new TokenNotExisingException(resp.errorMessage());
-
             case TOKEN_USED_TWICE:
                 return new TokenUsedTwiceException(resp.errorMessage());
-
             case INVALID_REGISTRATION:
                 return new InvalidRegistrationException(resp.errorMessage());
-
             case INVALID_FETCH_REPORT_EXCEPTION:
                 return new InvalidFetchReportException(resp.errorMessage());
-
             case USER_HAS_ENOUGH_TOKENS:
                 return new UserHasEnoughTokensException(resp.errorMessage());
-
             case INVALID_NUMBER_OF_TOKENS_REQUESTED:
                 return new InvalidNumberOfTokensRequestedException(resp.errorMessage());
-
             case UNKNOWN_MERCHANT:
                 return new UnknownMerchantException(resp.errorMessage());
-
             case CUSTOMER_NOT_REGISTERED:
                 return new CustomerNotRegisteredException(resp.errorMessage());
-
             default:
-                // fallback for error types not explicitly handled
                 return new UnknownException(resp.errorMessage());
+        }
+    }
+
+    private <T> T joinAndUnwrap(CompletableFuture<Object> future, Class<T> clazz) {
+        try {
+            Object result = future.join(); 
+            return clazz.cast(result);    
+        } catch (CompletionException ex) {
+            Throwable cause = ex.getCause();
+            if (cause instanceof DtuPayBaseException base) {
+                throw base;
+            }
+            throw ex;
         }
     }
 }

@@ -4,10 +4,13 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.UUID;
 
+import DTUPay.client.exceptions.CustomerNotRegisteredException;
 import DTUPay.client.exceptions.InvalidFetchReportException;
+import DTUPay.client.exceptions.InvalidNumberOfTokensRequestedException;
 import DTUPay.client.exceptions.InvalidRegistrationException;
 import DTUPay.client.exceptions.TokenNotExistingException;
 import DTUPay.client.exceptions.TokenUsedTwiceException;
+import DTUPay.client.exceptions.UnknownException;
 import DTUPay.client.exceptions.UnknownIDException;
 import DTUPay.client.exceptions.UnknownMerchantException;
 import DTUPay.client.exceptions.UserHasEnoughTokensException;
@@ -28,43 +31,33 @@ public class DtuPay {
 
     public ArrayList<String> getReportMerchant(Merchant user) {
         Response response = target.path("/dtu-pay/reports/merchants/" + user.getId()).request().get();
-        if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
-            throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
-        }
+        throwIfError(response);
         return response.readEntity(new GenericType<ArrayList<String>>(){});
     }
 
     public ArrayList<String> getReportCustomer(Customer user) {
         Response response = target.path("/dtu-pay/reports/customers/" + user.getId()).request().get();
-        if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
-            throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
-        }
+        throwIfError(response);
         return response.readEntity(new GenericType<ArrayList<String>>(){});
     }
 
     public ArrayList<String> getReportManager() {
         Response response = target.path("/dtu-pay/reports/managers").request().get();
-        if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
-            throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
-        }
+        throwIfError(response);
         return response.readEntity(new GenericType<ArrayList<String>>(){});
     }
 
     public String register(Customer customer) {
         Response response = target.path("/dtu-pay/customers").request()
                 .post(Entity.entity(customer, MediaType.APPLICATION_JSON));
-        if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
-            throw new InvalidRegistrationException(response.readEntity(ErrorResponse.class).message());
-        }
+        throwIfError(response);
         return response.readEntity(String.class);
     }
 
     public String register(Merchant merchant) {
         Response response = target.path("/dtu-pay/merchants").request()
                 .post(Entity.entity(merchant, MediaType.APPLICATION_JSON));
-        if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
-            throw new InvalidRegistrationException(response.readEntity(ErrorResponse.class).message());
-        }
+        throwIfError(response);
 
         return response.readEntity(String.class);
     }
@@ -75,21 +68,7 @@ public class DtuPay {
         Response response = target.path("/dtu-pay/payments").request()
                 .post(Entity.entity(payment, MediaType.APPLICATION_JSON));
         
-        if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
-            ErrorResponse error = response.readEntity(ErrorResponse.class);
-            switch (error.errorType()) {
-                case UNKNOWN_ID:
-                    throw new UnknownIDException(error.message());
-                case TOKEN_NOT_EXISTING:
-                    throw new TokenNotExistingException(error.message());
-                case TOKEN_USED_TWICE:
-                    throw new TokenUsedTwiceException(error.message());
-                case UNKNOWN_MERCHANT:
-                    throw new UnknownMerchantException(error.message());
-                default:
-                    throw new UnknownIDException("Unknown error occurred");
-            }
-        }
+        throwIfError(response);
     }
 
     public void deregister(Customer customer) {
@@ -107,10 +86,38 @@ public class DtuPay {
         .request()
         .post(Entity.entity(tokenPost, MediaType.APPLICATION_JSON));
 
-        if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
-            throw new UserHasEnoughTokensException(response.readEntity(ErrorResponse.class).message());
-        }
+        throwIfError(response);
 
         return response.readEntity(new GenericType<ArrayList<UUID>>(){});
     }
+
+    public void throwIfError(Response response) {
+        if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
+            // Read the JSON error body
+            ErrorResponse err = response.readEntity(ErrorResponse.class);
+            switch (err.errorType()) {
+                case UNKNOWN_ID -> 
+                    throw new UnknownIDException(err.message());
+                case TOKEN_NOT_EXISTING -> 
+                    throw new TokenNotExistingException(err.message());
+                case TOKEN_USED_TWICE -> 
+                    throw new TokenUsedTwiceException(err.message());
+                case INVALID_REGISTRATION -> 
+                    throw new InvalidRegistrationException(err.message());
+                case USER_HAS_ENOUGH_TOKENS -> 
+                    throw new UserHasEnoughTokensException(err.message());
+                case INVALID_NUMBER_OF_TOKENS_REQUESTED -> 
+                    throw new InvalidNumberOfTokensRequestedException(err.message());
+                case UNKNOWN_MERCHANT -> 
+                    throw new UnknownMerchantException(err.message());
+                case CUSTOMER_NOT_REGISTERED -> 
+                    throw new CustomerNotRegisteredException(err.message());
+                case INVALID_FETCH_REPORT_EXCEPTION -> 
+                    throw new InvalidFetchReportException(err.message());
+                default -> 
+                    throw new UnknownException("Unknown exception occurred: " + err.message());
+            }
+        }
+    }
+    
 }

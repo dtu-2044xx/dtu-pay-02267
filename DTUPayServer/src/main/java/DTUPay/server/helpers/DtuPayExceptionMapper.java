@@ -12,9 +12,9 @@ public class DtuPayExceptionMapper implements ExceptionMapper<DtuPayBaseExceptio
     public Response toResponse(DtuPayBaseException ex) {
         ErrorResponse err = new ErrorResponse(ex.errorType(), ex.getMessage());
         return Response
-                .status(Response.Status.BAD_REQUEST)
-                .entity(err)
-                .type(MediaType.APPLICATION_JSON)
-                .build();
+            .status(Response.Status.BAD_REQUEST)
+            .entity(err)
+            .type(MediaType.APPLICATION_JSON)
+            .build();
     }
 }
