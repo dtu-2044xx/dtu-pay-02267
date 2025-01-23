@@ -5,6 +5,14 @@ import java.util.UUID;
 
 import messaging.Event;
 import messaging.MessageQueue;
+import userService.dto.CorrelationId;
+import userService.dto.CustomerMsg;
+import userService.dto.ExceptionResponse;
+import userService.dto.MerchantMsg;
+import userService.dto.StringMsg;
+import userService.entities.Customer;
+import userService.entities.Merchant;
+import userService.entities.User;
 import userService.helpers.ErrorType;
 
 public class UserService {

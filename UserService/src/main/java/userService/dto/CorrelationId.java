@@ -1,4 +1,4 @@
-package userService;
+package userService.dto;
 
 import java.util.UUID;
 

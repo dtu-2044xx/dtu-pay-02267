@@ -1,4 +1,4 @@
-package userService;
+package userService.entities;
 
 import java.util.UUID;
 import java.io.Serializable;
