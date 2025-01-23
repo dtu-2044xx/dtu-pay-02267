@@ -51,8 +51,7 @@ public class ReportServiceSteps {
             service.getMerchantReport(event);
         }else if (eventName.equals("ManagerReportReq")) {
         this.correlationId = CorrelationId.randomId();
-        StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
-        Event event = new Event(eventName, stringMsg);
+        Event event = new Event(eventName, this.correlationId);
         service.getManagerReport(event);
     }
     }

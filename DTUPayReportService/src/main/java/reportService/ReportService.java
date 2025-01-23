@@ -82,9 +82,7 @@ public class ReportService {
     }
 
     public void getManagerReport(Event ev) {
-        StringMsg stringMsg = ev.getArgument(0, StringMsg.class);
-        CorrelationId correlationId = stringMsg.correlationId();
-        UUID id = UUID.fromString(stringMsg.msg());
+        CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
         ArrayList<String> logs = new ArrayList<>();
         ArrayList<PaymentManager> managerLogs = paymentManagers;
 
