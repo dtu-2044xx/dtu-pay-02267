@@ -2,6 +2,4 @@
 #!/bin/bash
 set -e
 
-pushd FacadeService
 docker compose down
-popd
