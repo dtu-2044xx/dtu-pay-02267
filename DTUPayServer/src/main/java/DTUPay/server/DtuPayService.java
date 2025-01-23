@@ -36,7 +36,7 @@ public class DtuPayService {
     private static final String PAYMENT_REQ = "PaymentRequested.Logged";
     private static final String Paymentlogged = "Paymentlogged";
     private static final String EXCEPTION_EVENT = "ExceptionOcurred";
-    private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested.Logged";
+    private static final String GET_MERCHANT_BANK_ACCOUNT_REQ = "GetMerchantBankAccountRequested.Logged";
     private static final String MerchantReportReq = "MerchantReportReq";
     private static final String CustomerReportReq = "CustomerReportReq";
     private static final String ManagerReportReq = "ManagerReportReq";
@@ -95,7 +95,7 @@ public class DtuPayService {
         Event event = new Event(TOKEN_TO_CUSTOMER_REQ, new StringMsg(correlationId, customerToken.toString()));
         queue.publish(event);
 
-        event = new Event(GET_USER_BANK_ACCOUNT_REQ, new StringMsg(correlationId, merchantId));
+        event = new Event(GET_MERCHANT_BANK_ACCOUNT_REQ, new StringMsg(correlationId, merchantId));
         queue.publish(event);
 
         event = new Event(PAYMENT_REQ, new Object[] { new AmountMessage(correlationId, amount) });

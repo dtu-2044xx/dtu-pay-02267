@@ -39,7 +39,7 @@ public class PayServiceSteps {
     public void aEventIsReceivedWithTheSameCorrelationId(String eventName) {
         String msg = null;
         if (eventName.equals("CustomerBankAccountRetrieved")) msg = "customerAccountId";
-        else if (eventName.equals("UserBankAccountRetrieved")) msg = "merchantAccountId";
+        else if (eventName.equals("MerchantBankAccountRetrieved")) msg = "merchantAccountId";
         Event event = new Event(eventName, new StringMsg(receivedCorrelationId, msg));
         service.eventPolicy(event);
     }

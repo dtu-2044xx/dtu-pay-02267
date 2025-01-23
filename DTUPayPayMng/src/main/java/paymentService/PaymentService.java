@@ -16,7 +16,7 @@ public class PaymentService {
 	private static final String PAYMENT_RES = "PaymentCompleted.Logged";
 
 	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
-	private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "UserBankAccountRetrieved";
+	private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "MerchantBankAccountRetrieved";
 
 	private MessageQueue queue;
 

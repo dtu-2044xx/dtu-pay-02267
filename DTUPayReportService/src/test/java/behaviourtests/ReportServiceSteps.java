@@ -59,7 +59,7 @@ public class ReportServiceSteps {
     
     @When("a {string} event is received with the same correlation id")
     public void aEventIsReceivedWithTheSameCorrelationId(String eventName) {
-        if (eventName.equals("GetUserBankAccountRequested.Logged")) {
+        if (eventName.equals("GetMerchantBankAccountRequested.Logged")) {
             this.merchantId = UUID.randomUUID();
             StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
             Event event = new Event(eventName, stringMsg);

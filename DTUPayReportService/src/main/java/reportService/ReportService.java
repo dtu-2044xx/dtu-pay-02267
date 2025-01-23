@@ -18,7 +18,7 @@ public class ReportService {
     private ArrayList<PaymentManager> paymentManagers = new ArrayList<>();
 
     private static final String PAYMENT_REQ = "PaymentRequested.Logged";
-    private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested.Logged";
+    private static final String GET_MERCHANT_BANK_ACCOUNT_REQ = "GetMerchantBankAccountRequested.Logged";
     private static final String TOKEN_TO_CUSTOMER_REQ = "TokenToCustomerRequested.Logged";
     private static final String TOKEN_TO_CUSTOMER_RES = "TokenToCustomerCompleted.Logged";
     private static final String PAYMENT_RES = "PaymentCompleted.Logged";
@@ -111,7 +111,7 @@ public class ReportService {
                 }
                 paymentLog.amount = amountMessage.amount();
                 break;
-            case GET_USER_BANK_ACCOUNT_REQ:
+            case GET_MERCHANT_BANK_ACCOUNT_REQ:
                 StringMsg stringMsg = ev.getArgument(0, StringMsg.class);
                 correlationId = stringMsg.correlationId();
                 paymentLog = onGoingLogs.putIfAbsent(correlationId, new PaymentLog());

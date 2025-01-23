@@ -21,8 +21,8 @@ public class UserService {
 	private static final String CUSTOMER_EXIST_TOKEN = "CustomerExistToken";
 	private static final String EXCEPTION_EVENT = "ExceptionOcurred";
 	private static final String CUSTOMER_BANK_ACCOUNT_RETRIEVED = "CustomerBankAccountRetrieved";
-	private static final String GET_USER_BANK_ACCOUNT_REQ = "GetUserBankAccountRequested.#";
-    private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "UserBankAccountRetrieved";
+	private static final String GET_MERCHANT_BANK_ACCOUNT_REQ = "GetMerchantBankAccountRequested.#";
+    private static final String MERCHANT_BANK_ACCOUNT_RETRIEVED = "MerchantBankAccountRetrieved";
 
 	private MessageQueue queue;
 
@@ -32,8 +32,8 @@ public class UserService {
 		this.queue.addHandler(MERCHANT_REG_REQ, this::policyRegisterMerchant);
 		this.queue.addHandler(DEREGISTER_REQ, this::deregister);
 		this.queue.addHandler(TOKEN_REQ, this::checkCustomerId);
-		this.queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::retrieveUserBankAccountID);
-		this.queue.addHandler(GET_USER_BANK_ACCOUNT_REQ, this::retrieveMerchantBankAccountID);
+		this.queue.addHandler(TOKEN_TO_CUSTOMER_RES, this::retrieveCustomerBankAccountID);
+		this.queue.addHandler(GET_MERCHANT_BANK_ACCOUNT_REQ, this::retrieveMerchantBankAccountID);
 	}
 
 	public void policyRegisterCustomer(Event ev) {
@@ -49,7 +49,7 @@ public class UserService {
 		}
     }
 
-	public void retrieveUserBankAccountID(Event ev){
+	public void retrieveCustomerBankAccountID(Event ev){
 		StringMsg msg = ev.getArgument(0, StringMsg.class);
 		CorrelationId correlationId = msg.correlationId();
 		String customerId = msg.msg();
@@ -58,7 +58,6 @@ public class UserService {
 		queue.publish(event);
 	}
 
-	
 	public void registerUser(User user, CorrelationId correlationId) {
 		user.setId(UUID.randomUUID());
 		registeredUsers.add(user);
