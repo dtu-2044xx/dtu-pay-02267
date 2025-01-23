@@ -1,4 +1,4 @@
-package DTUPay.client;
+package DTUPay.client.dto;
 
 import DTUPay.client.helpers.ErrorType;
 

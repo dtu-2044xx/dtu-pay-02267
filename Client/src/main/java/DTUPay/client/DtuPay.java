@@ -4,6 +4,11 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.UUID;
 
+import DTUPay.client.dto.Customer;
+import DTUPay.client.dto.ExceptionResponse;
+import DTUPay.client.dto.Merchant;
+import DTUPay.client.dto.Payment;
+import DTUPay.client.dto.TokenPost;
 import DTUPay.client.exceptions.CustomerNotRegisteredException;
 import DTUPay.client.exceptions.InvalidFetchReportException;
 import DTUPay.client.exceptions.InvalidNumberOfTokensRequestedException;

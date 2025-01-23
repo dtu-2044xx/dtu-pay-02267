@@ -1,4 +1,4 @@
-package DTUPay.client;
+package DTUPay.client.dto;
 
 import java.util.UUID;
 import java.io.Serializable;

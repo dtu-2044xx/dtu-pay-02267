@@ -12,6 +12,10 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.UUID;
 
+import DTUPay.client.dto.Customer;
+import DTUPay.client.dto.Merchant;
+import DTUPay.client.dto.User;
+
 public class DTUPaySteps {
     private BankService bank = new BankServiceService().getBankServicePort();
     private DtuPay dtupay = new DtuPay();
