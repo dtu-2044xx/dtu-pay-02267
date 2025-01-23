@@ -9,12 +9,16 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 import DTUPay.server.exceptions.CustomerNotRegisteredException;
+import DTUPay.server.exceptions.InvalidFetchReportException;
 import DTUPay.server.exceptions.InvalidNumberOfTokensRequestedException;
 import DTUPay.server.exceptions.InvalidRegistrationException;
 import DTUPay.server.exceptions.TokenNotExisingException;
 import DTUPay.server.exceptions.TokenUsedTwiceException;
+import DTUPay.server.exceptions.UnknownException;
+import DTUPay.server.exceptions.UnknownIDException;
 import DTUPay.server.exceptions.UnknownMerchantException;
 import DTUPay.server.exceptions.UserHasEnoughTokensException;
+import DTUPay.server.helpers.DtuPayBaseException;
 import DTUPay.server.helpers.ErrorType;
 import messaging.*;
 
@@ -63,7 +67,7 @@ public class DtuPayService {
         exceptionMap.put(ErrorType.UNKNOWN_MERCHANT, UnknownMerchantException.class);
     }
 
-    public String register(Customer customer) throws InvalidRegistrationException {
+    public String register(Customer customer) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
         Event event = new Event(CUSTOMER_REG_REQ, new CustomerMsg(correlationId, customer));
@@ -92,8 +96,7 @@ public class DtuPayService {
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
         ExceptionResponse er = ev.getArgument(0, ExceptionResponse.class);
         try {
-            correlations.get(correlationId).completeExceptionally(
-                    exceptionMap.get(er.exceptionType()).getConstructor(String.class).newInstance(er.errorMessage()));
+            correlations.get(correlationId).completeExceptionally(mapToDomainException(er));
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -180,5 +183,40 @@ public class DtuPayService {
         queue.publish(event);
         StringListMsg result = (StringListMsg) correlations.get(correlationId).join();
         return result.strings();
+    }
+
+    private DtuPayBaseException mapToDomainException(ExceptionResponse resp) {
+        switch (resp.exceptionType()) {
+            case UNKNOWN_ID:
+                return new UnknownIDException(resp.errorMessage());
+
+            case TOKEN_NOT_EXISTING:
+                return new TokenNotExisingException(resp.errorMessage());
+
+            case TOKEN_USED_TWICE:
+                return new TokenUsedTwiceException(resp.errorMessage());
+
+            case INVALID_REGISTRATION:
+                return new InvalidRegistrationException(resp.errorMessage());
+
+            case INVALID_FETCH_REPORT_EXCEPTION:
+                return new InvalidFetchReportException(resp.errorMessage());
+
+            case USER_HAS_ENOUGH_TOKENS:
+                return new UserHasEnoughTokensException(resp.errorMessage());
+
+            case INVALID_NUMBER_OF_TOKENS_REQUESTED:
+                return new InvalidNumberOfTokensRequestedException(resp.errorMessage());
+
+            case UNKNOWN_MERCHANT:
+                return new UnknownMerchantException(resp.errorMessage());
+
+            case CUSTOMER_NOT_REGISTERED:
+                return new CustomerNotRegisteredException(resp.errorMessage());
+
+            default:
+                // fallback for error types not explicitly handled
+                return new UnknownException(resp.errorMessage());
+        }
     }
 }

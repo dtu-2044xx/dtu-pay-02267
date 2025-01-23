@@ -13,8 +13,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import DTUPay.client.exceptions.InvalidRegistrationException;
-
 public class DTUPaySteps {
     private DtuPay dtupay = new DtuPay();
     private UUID usedToken;

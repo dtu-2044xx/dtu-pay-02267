@@ -1,7 +1,15 @@
 package DTUPay.client.exceptions;
 
-public class UnknownMerchantException extends RuntimeException {
-    public UnknownMerchantException(String message) {
-        super(message);
+import DTUPay.client.helpers.DtuPayBaseException;
+import DTUPay.client.helpers.ErrorType;
+
+public class UnknownMerchantException extends DtuPayBaseException {
+    public UnknownMerchantException(String errorMessage) {
+        super(errorMessage);
+    }
+
+    @Override
+    public ErrorType errorType() {
+        return ErrorType.UNKNOWN_MERCHANT;
     }
 }
