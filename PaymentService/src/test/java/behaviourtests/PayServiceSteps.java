@@ -15,10 +15,10 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import messaging.Event;
 import messaging.MessageQueue;
-import paymentService.AmountMsg;
-import paymentService.CorrelationId;
 import paymentService.PaymentService;
-import paymentService.StringMsg;
+import paymentService.dto.AmountMsg;
+import paymentService.dto.CorrelationId;
+import paymentService.dto.StringMsg;
 
 public class PayServiceSteps {
     private MessageQueue queue = mock(MessageQueue.class);

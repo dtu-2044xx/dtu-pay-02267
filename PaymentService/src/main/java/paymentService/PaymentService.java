@@ -5,7 +5,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import messaging.Event;
 import messaging.MessageQueue;
-
+import paymentService.dto.AmountMsg;
+import paymentService.dto.CorrelationId;
+import paymentService.dto.PaymentReq;
+import paymentService.dto.StringMsg;
 import dtu.ws.fastmoney.BankService;
 import dtu.ws.fastmoney.BankServiceException_Exception;
 

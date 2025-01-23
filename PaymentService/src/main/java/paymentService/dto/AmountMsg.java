@@ -1,4 +1,4 @@
-package paymentService;
+package paymentService.dto;
 
 import java.math.BigDecimal;
 
