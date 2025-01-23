@@ -8,6 +8,13 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
+import DTUPay.server.exceptions.CustomerNotRegisteredException;
+import DTUPay.server.exceptions.InvalidNumberOfTokensRequestedException;
+import DTUPay.server.exceptions.InvalidRegistrationException;
+import DTUPay.server.exceptions.TokenNotExisingException;
+import DTUPay.server.exceptions.TokenUsedTwiceException;
+import DTUPay.server.exceptions.UnknownMerchantException;
+import DTUPay.server.exceptions.UserHasEnoughTokensException;
 import messaging.*;
 
 public class DtuPayService {

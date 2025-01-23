@@ -5,6 +5,7 @@ import java.util.concurrent.CompletionException;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
 
+import DTUPay.server.helpers.ErrorType;
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;

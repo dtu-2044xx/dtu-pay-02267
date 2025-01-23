@@ -13,6 +13,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.UUID;
 
+import DTUPay.client.exceptions.InvalidRegistrationException;
+
 public class DTUPaySteps {
     private DtuPay dtupay = new DtuPay();
     private UUID usedToken;
@@ -51,7 +53,7 @@ public class DTUPaySteps {
     }
 
     @Given("the customer is registered with DTU Pay using their bank account")
-    public void theCustomerIsRegisteredWithDTUPayUsingTheirBankAccount() throws InvalidRegistrationException {
+    public void theCustomerIsRegisteredWithDTUPayUsingTheirBankAccount() {
         String idString = dtupay.register(customer);
         UUID id = UUID.fromString(idString);
         customer.setId(id);
@@ -80,7 +82,7 @@ public class DTUPaySteps {
     }
 
     @Given("the merchant is registered with DTU Pay using their bank account")
-    public void theMerchantIsRegisteredWithDTUPayUsingTheirBankAccount() throws InvalidRegistrationException {
+    public void theMerchantIsRegisteredWithDTUPayUsingTheirBankAccount() {
         String idString = dtupay.register(merchant);
         UUID id = UUID.fromString(idString);
         merchant.setId(id);

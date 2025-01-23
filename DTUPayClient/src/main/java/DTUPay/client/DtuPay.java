@@ -4,6 +4,13 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.UUID;
 
+import DTUPay.client.exceptions.InvalidFetchReportException;
+import DTUPay.client.exceptions.InvalidRegistrationException;
+import DTUPay.client.exceptions.TokenNotExistingException;
+import DTUPay.client.exceptions.TokenUsedTwiceException;
+import DTUPay.client.exceptions.UnknownIDException;
+import DTUPay.client.exceptions.UnknownMerchantException;
+import DTUPay.client.exceptions.UserHasEnoughTokensException;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
@@ -19,7 +26,7 @@ public class DtuPay {
 
     public DtuPay() {}
 
-    public ArrayList<String> getReportMerchant(Merchant user) throws InvalidFetchReportException{
+    public ArrayList<String> getReportMerchant(Merchant user) {
         Response response = target.path("/dtu-pay/reports/merchants/" + user.getId()).request().get();
         if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
             throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
@@ -27,7 +34,7 @@ public class DtuPay {
         return response.readEntity(new GenericType<ArrayList<String>>(){});
     }
 
-    public ArrayList<String> getReportCustomer(Customer user) throws InvalidFetchReportException{
+    public ArrayList<String> getReportCustomer(Customer user) {
         Response response = target.path("/dtu-pay/reports/customers/" + user.getId()).request().get();
         if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
             throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
@@ -35,7 +42,7 @@ public class DtuPay {
         return response.readEntity(new GenericType<ArrayList<String>>(){});
     }
 
-    public ArrayList<String> getReportManager() throws InvalidFetchReportException{
+    public ArrayList<String> getReportManager() {
         Response response = target.path("/dtu-pay/reports/managers").request().get();
         if(response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
             throw new InvalidFetchReportException(response.readEntity(ErrorResponse.class).message());
@@ -43,7 +50,7 @@ public class DtuPay {
         return response.readEntity(new GenericType<ArrayList<String>>(){});
     }
 
-    public String register(Customer customer) throws InvalidRegistrationException {
+    public String register(Customer customer) {
         Response response = target.path("/dtu-pay/customers").request()
                 .post(Entity.entity(customer, MediaType.APPLICATION_JSON));
         if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
@@ -52,7 +59,7 @@ public class DtuPay {
         return response.readEntity(String.class);
     }
 
-    public String register(Merchant merchant) throws InvalidRegistrationException {
+    public String register(Merchant merchant) {
         Response response = target.path("/dtu-pay/merchants").request()
                 .post(Entity.entity(merchant, MediaType.APPLICATION_JSON));
         if (response.getStatus() == Response.Status.BAD_REQUEST.getStatusCode()) {
@@ -62,7 +69,7 @@ public class DtuPay {
         return response.readEntity(String.class);
     }
 
-    public void pay(BigDecimal amount, UUID customerToken, String merchantId) throws UnknownIDException, TokenNotExistingException, TokenUsedTwiceException, UnknownMerchantException {
+    public void pay(BigDecimal amount, UUID customerToken, String merchantId) {
         Payment payment = new Payment(amount, customerToken, merchantId);
 
         Response response = target.path("/dtu-pay/payments").request()
@@ -93,7 +100,7 @@ public class DtuPay {
         target.path("/dtu-pay/reports/merchants/" + merchant.getId().toString()).request().delete();
     }
 
-    public ArrayList<UUID> requestTokens(UUID customerID, int count) throws UserHasEnoughTokensException {
+    public ArrayList<UUID> requestTokens(UUID customerID, int count) {
 
         TokenPost tokenPost = new TokenPost(customerID.toString(), count);
         Response response = target.path("/dtu-pay/tokens")
