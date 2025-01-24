@@ -42,32 +42,45 @@ public class UserServiceSteps {
     @When("a {string} event is received with some correlation id")
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
         correlationId = CorrelationId.randomId();
-        if (eventName.equals("CustomerRegistrationRequested")) {
-            Customer customer = new Customer();
-            customer.setBankAccountID("1234");
-            assertNull(customer.getId());
-            Event event = new Event(eventName, new CustomerMsg(correlationId, customer));
-            service.policyRegisterCustomer(event);
-        } else if (eventName.equals("MerchantRegistrationRequested")) {
-            Merchant merchant = new Merchant();
-            merchant.setBankAccountID("1234");
-            assertNull(merchant.getId());
-            Event event = new Event(eventName, new MerchantMsg(correlationId, merchant));
-            service.policyRegisterMerchant(event);
-        } else if(eventName.equals("DeregistrationRequested")) {
-            Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
-            service.deregister(ev);
-        } else if(eventName.equals("TokensRequested")) {
-            Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
-            service.checkCustomerId(ev);
-        } else if(eventName.equals("TokenToCustomerCompleted.Logged")){
-            correlationId = CorrelationId.randomId();
-            Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
-            service.retrieveCustomerBankAccountID(ev);
-        } else if (eventName.equals("GetMerchantBankAccountRequested.Logged")) {
-            correlationId = CorrelationId.randomId();
-            Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
-            service.retrieveMerchantBankAccountID(ev);
+        switch (eventName) {
+            case "CustomerRegistrationRequested": {
+                Customer customer = new Customer();
+                customer.setBankAccountID("1234");
+                assertNull(customer.getId());
+                Event event = new Event(eventName, new CustomerMsg(correlationId, customer));
+                service.policyRegisterCustomer(event);
+                break;
+            }
+            case "MerchantRegistrationRequested": {
+                Merchant merchant = new Merchant();
+                merchant.setBankAccountID("1234");
+                assertNull(merchant.getId());
+                Event event = new Event(eventName, new MerchantMsg(correlationId, merchant));
+                service.policyRegisterMerchant(event);
+                break;
+            }
+            case "DeregistrationRequested": {
+                Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
+                service.deregister(ev);
+                break;
+            }
+            case "TokensRequested": {
+                Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
+                service.checkCustomerId(ev);
+                break;
+            }
+            case "TokenToCustomerCompleted.Logged": {
+                correlationId = CorrelationId.randomId();
+                Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
+                service.retrieveCustomerBankAccountID(ev);
+                break;
+            }
+            case "GetMerchantBankAccountRequested.Logged": {
+                correlationId = CorrelationId.randomId();
+                Event ev = new Event(eventName, new StringMsg(correlationId, sentId));
+                service.retrieveMerchantBankAccountID(ev);
+                break;
+            }
         }
     }
 
@@ -77,11 +90,11 @@ public class UserServiceSteps {
         verify(queue, atLeastOnce()).publish(argument.capture());
         assertEquals(eventName, argument.getValue().getType());
         CorrelationId actualCorrelationId;
-        if (eventName.equals("CustomerExistToken")) {
+        if (eventName.equals("CustomerExistToken"))
             actualCorrelationId = argument.getValue().getArgument(0, StringMsg.class).correlationId();
-        } else if(eventName.equals("DeregistrationCompleted")) {
+        else if (eventName.equals("DeregistrationCompleted"))
             actualCorrelationId = argument.getValue().getArgument(0, CorrelationId.class);
-        } else if (eventName.equals("ExceptionOcurred")) {
+        else if (eventName.equals("ExceptionOcurred")) {
             sentExResp = argument.getValue().getArgument(0, ExceptionResponse.class);
             actualCorrelationId = argument.getValue().getArgument(1, CorrelationId.class);
         } else {
