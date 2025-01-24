@@ -141,6 +141,11 @@ public class DTUPaySteps {
         }
     }
 
+    @Given("a customer with unknown id")
+    public void a_customer_with_unkown_id() {
+        this.customer.setId(UUID.randomUUID());
+    }
+
     /**
         @author Miklos (s240069)
     */ 

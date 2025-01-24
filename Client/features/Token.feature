@@ -36,3 +36,8 @@ Feature: Token
     When the customer requests -1 token
     Then an error message is given saying "Invalid number of tokens requested"
     And the existing 1 token remains the same
+
+  Scenario: A non-existent customer requests tokens
+    Given a customer with unknown id
+    When the customer requests 1 token
+    Then an error message is given saying "Customer does not exist"
