@@ -37,51 +37,64 @@ public class ReportServiceSteps {
 
     @When("a {string} event is received with some correlation id")
     public void aEventIsReceivedWithSomeCorrelationId(String eventName) {
-        if (eventName.equals("Pay.PaymentRequested.Logged")) {
-            this.correlationId = CorrelationId.randomId();
-            this.amount = new BigDecimal(10.0);
-            AmountMsg amountMessage = new AmountMsg(this.correlationId, this.amount);
-            Event event = new Event(eventName, amountMessage);
-            service.eventPolicy(event);
-        } else if (eventName.equals("CustomerReportReq")) {
-            this.correlationId = CorrelationId.randomId();
-            StringMsg stringMsg = new StringMsg(this.correlationId, this.customerId.toString());
-            Event event = new Event(eventName, stringMsg);
-            service.getCustomerReport(event);
-        } else if (eventName.equals("MerchantReportReq")) {
-            this.correlationId = CorrelationId.randomId();
-            System.out.println("Test");
-            StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
-            Event event = new Event(eventName, stringMsg);
-            service.getMerchantReport(event);
-        }else if (eventName.equals("ManagerReportReq")) {
-            this.correlationId = CorrelationId.randomId();
-            StringMsg stringMsg = new StringMsg(this.correlationId, null);
-            Event event = new Event(eventName, stringMsg);
-            service.getManagerReport(event);
+        this.correlationId = CorrelationId.randomId();
+        switch (eventName) {
+            case "Pay.PaymentRequested.Logged": {
+                this.amount = new BigDecimal(10.0);
+                AmountMsg amountMessage = new AmountMsg(this.correlationId, this.amount);
+                Event event = new Event(eventName, amountMessage);
+                service.eventPolicy(event);
+                break;
+            }
+            case "CustomerReportReq": {
+                StringMsg stringMsg = new StringMsg(this.correlationId, this.customerId.toString());
+                Event event = new Event(eventName, stringMsg);
+                service.getCustomerReport(event);
+                break;
+            }
+            case "MerchantReportReq": {
+                StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
+                Event event = new Event(eventName, stringMsg);
+                service.getMerchantReport(event);
+                break;
+            }
+            case "ManagerReportReq": {
+                StringMsg stringMsg = new StringMsg(this.correlationId, null);
+                Event event = new Event(eventName, stringMsg);
+                service.getManagerReport(event);
+                break;
+            }
         }
     }
-    
+
     @When("a {string} event is received with the same correlation id")
     public void aEventIsReceivedWithTheSameCorrelationId(String eventName) {
-        if (eventName.equals("GetMerchantBankAccountRequested.Logged")) {
-            this.merchantId = UUID.randomUUID();
-            StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
-            Event event = new Event(eventName, stringMsg);
-            service.eventPolicy(event);
-        } else if (eventName.equals("TokenToCustomerRequested.Logged")) {
-            this.token = UUID.randomUUID();
-            StringMsg stringMsg = new StringMsg(this.correlationId, this.token.toString());
-            Event event = new Event(eventName, stringMsg);
-            service.eventPolicy(event);
-        } else if (eventName.equals("TokenToCustomerCompleted.Logged")) {
-            this.customerId = UUID.randomUUID();
-            StringMsg stringMsg = new StringMsg(this.correlationId, this.customerId.toString());
-            Event event = new Event(eventName, stringMsg);
-            service.eventPolicy(event);
-        } else if (eventName.equals("PaymentCompleted.Logged")) {
-            Event event = new Event(eventName, this.correlationId);
-            service.eventPolicy(event);
+        switch (eventName) {
+            case "GetMerchantBankAccountRequested.Logged": {
+                this.merchantId = UUID.randomUUID();
+                StringMsg stringMsg = new StringMsg(this.correlationId, this.merchantId.toString());
+                Event event = new Event(eventName, stringMsg);
+                service.eventPolicy(event);
+                break;
+            }
+            case "TokenToCustomerRequested.Logged": {
+                this.token = UUID.randomUUID();
+                StringMsg stringMsg = new StringMsg(this.correlationId, this.token.toString());
+                Event event = new Event(eventName, stringMsg);
+                service.eventPolicy(event);
+                break;
+            }
+            case "TokenToCustomerCompleted.Logged": {
+                this.customerId = UUID.randomUUID();
+                StringMsg stringMsg = new StringMsg(this.correlationId, this.customerId.toString());
+                Event event = new Event(eventName, stringMsg);
+                service.eventPolicy(event);
+                break;
+            }
+            case "PaymentCompleted.Logged": {
+                Event event = new Event(eventName, this.correlationId);
+                service.eventPolicy(event);
+            }
         }
     }
 
@@ -106,14 +119,13 @@ public class ReportServiceSteps {
     @Then("the report contains the correct payment details")
     public void theReportContainsTheCorrectPaymentDetails() {
         String expected = "Used token " + this.token.toString() + " to pay " + this.amount.toString() + " to merchant " + this.merchantId.toString();
-        assertEquals(expected,this.report.getFirst());
+        assertEquals(expected, this.report.getFirst());
     }
-
 
     @And("the report contains the list of all payments made to the merchant")
     public void theReportContainsTheListOfAllPaymentsMadeToTheMerchant() {
         String expected = "Received " + this.amount.toString() + " from token " + this.token.toString();
-        assertEquals(expected,this.report.getFirst());
+        assertEquals(expected, this.report.getFirst());
     }
 
     @And("the report does not include customer details")
