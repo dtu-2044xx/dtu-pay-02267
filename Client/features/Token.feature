@@ -7,7 +7,7 @@ Feature: Token
     And the customer is registered with DTU Pay using their bank account
     And the customer has 2 tokens
     When the customer requests 1 token
-    Then an error message is given saying "User has enough tokens"
+    Then an error message is given saying "User has enough tokens" of type "USER_HAS_ENOUGH_TOKENS"
     And the existing 2 tokens remain the same
 
   Scenario: Customer requests 6 tokens when they have 1
@@ -16,7 +16,7 @@ Feature: Token
     And the customer is registered with DTU Pay using their bank account
     And the customer has 1 token
     When the customer requests 6 tokens
-    Then an error message is given saying "Invalid number of tokens requested"
+    Then an error message is given saying "Invalid number of tokens requested" of type "INVALID_NUMBER_OF_TOKENS_REQUESTED"
     And the existing 1 token remains the same
 
   Scenario: Customer requests 0 tokens when they have 1
@@ -25,7 +25,7 @@ Feature: Token
     And the customer is registered with DTU Pay using their bank account
     And the customer has 1 token
     When the customer requests 0 tokens
-    Then an error message is given saying "Invalid number of tokens requested"
+    Then an error message is given saying "Invalid number of tokens requested" of type "INVALID_NUMBER_OF_TOKENS_REQUESTED"
     And the existing 1 token remains the same
 
   Scenario: Customer requests -1 tokens when they have 1
@@ -34,10 +34,10 @@ Feature: Token
     And the customer is registered with DTU Pay using their bank account
     And the customer has 1 token
     When the customer requests -1 token
-    Then an error message is given saying "Invalid number of tokens requested"
+    Then an error message is given saying "Invalid number of tokens requested" of type "INVALID_NUMBER_OF_TOKENS_REQUESTED"
     And the existing 1 token remains the same
 
   Scenario: A non-existent customer requests tokens
     Given a customer with unknown id
     When the customer requests 1 token
-    Then an error message is given saying "Customer does not exist"
+    Then an error message is given saying "Customer does not exist" of type "CUSTOMER_NOT_REGISTERED"

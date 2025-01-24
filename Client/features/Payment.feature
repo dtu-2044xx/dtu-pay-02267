@@ -41,7 +41,7 @@ Feature: Payment
     And the balance of the merchant at the bank is 1010.0 kr
     And the merchant initiates a payment for 10.0 kr by the customer with the same token
     Then the payment is not successful
-    Then an error message is given saying "Customer token is already used"
+    Then an error message is given saying "Customer token is already used" of type "TOKEN_USED_TWICE"
     And the balance of the customer at the bank is 990.0 kr
     And the balance of the merchant at the bank is 1010.0 kr
 
@@ -53,7 +53,7 @@ Feature: Payment
     When the merchant initiates a payment for 10.0 kr with a made up token
     Then the payment is not successful
     And the balance of the merchant at the bank is 1000.0 kr
-    And an error message is given saying "Unknown customer token was used for the payment"
+    And an error message is given saying "Unknown customer token was used for the payment" of type "TOKEN_NOT_EXISTING"
 
   # @author Miklos (s240069)
   Scenario: Unknown merchant initiate the payment
@@ -63,5 +63,5 @@ Feature: Payment
     And the customer has 1 token
     When an unknown merchant with ID "IDONTEXIST" initiates a payment for 10.0 kr by the customer
     Then the payment is not successful
-    And an error message is given saying "Unknown merchant id was used for the payment."
+    And an error message is given saying "Unknown merchant id was used for the payment." of type "UNKNOWN_MERCHANT"
     And the balance of the customer at the bank is 1000.0 kr

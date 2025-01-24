@@ -15,6 +15,14 @@ import java.util.UUID;
 import DTUPay.client.dto.Customer;
 import DTUPay.client.dto.Merchant;
 import DTUPay.client.dto.User;
+import DTUPay.client.exceptions.CustomerNotRegisteredException;
+import DTUPay.client.exceptions.InvalidNumberOfTokensRequestedException;
+import DTUPay.client.exceptions.InvalidRegistrationException;
+import DTUPay.client.exceptions.TokenNotExistingException;
+import DTUPay.client.exceptions.TokenUsedTwiceException;
+import DTUPay.client.exceptions.UnknownMerchantException;
+import DTUPay.client.exceptions.UserHasEnoughTokensException;
+import DTUPay.client.helpers.DtuPayBaseException;
 
 public class DTUPaySteps {
     private BankService bank = new BankServiceService().getBankServicePort();
@@ -149,9 +157,26 @@ public class DTUPaySteps {
     /**
         @author Miklos (s240069)
     */ 
-    @Then("an error message is given saying {string}")
-    public void an_error_message_is_given_saying(String s) {
-        assertTrue(e.getMessage().endsWith(s));
+    @Then("an error message is given saying {string} of type {string}")
+    public void an_error_message_is_given_saying(String message, String errorType) {
+        assertTrue(e.getMessage().endsWith(message));
+        switch (errorType) {
+            case "TOKEN_NOT_EXISTING" -> 
+                assertTrue(e instanceof TokenNotExistingException);
+            case "TOKEN_USED_TWICE" -> 
+                assertTrue(e instanceof TokenUsedTwiceException);
+            case "INVALID_REGISTRATION" -> 
+                assertTrue(e instanceof InvalidRegistrationException);
+            case "USER_HAS_ENOUGH_TOKENS" -> 
+                assertTrue(e instanceof UserHasEnoughTokensException);
+            case "INVALID_NUMBER_OF_TOKENS_REQUESTED" -> 
+                assertTrue(e instanceof InvalidNumberOfTokensRequestedException);
+            case "UNKNOWN_MERCHANT" -> 
+                assertTrue(e instanceof UnknownMerchantException);
+            case "CUSTOMER_NOT_REGISTERED" -> 
+                assertTrue(e instanceof CustomerNotRegisteredException);
+        }
+        assertTrue(errorType.equals(((DtuPayBaseException) e).errorType().toString()));
     }
 
     @When("the customer requests a report of payments")
