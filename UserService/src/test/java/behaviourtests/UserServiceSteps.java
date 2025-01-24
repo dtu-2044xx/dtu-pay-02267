@@ -71,7 +71,7 @@ public class UserServiceSteps {
         }
     }
 
-    @Then("the {string} event is sent with the same correlation id")
+    @Then("a {string} event is sent with the same correlation id")
     public void theEventIsSentWithTheSameCorrelationId(String eventName) {
         ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
         verify(queue, atLeastOnce()).publish(argument.capture());
@@ -81,6 +81,9 @@ public class UserServiceSteps {
             actualCorrelationId = argument.getValue().getArgument(0, StringMsg.class).correlationId();
         } else if(eventName.equals("DeregistrationCompleted")) {
             actualCorrelationId = argument.getValue().getArgument(0, CorrelationId.class);
+        } else if (eventName.equals("ExceptionOcurred")) {
+            sentExResp = argument.getValue().getArgument(0, ExceptionResponse.class);
+            actualCorrelationId = argument.getValue().getArgument(1, CorrelationId.class);
         } else {
             StringMsg msg = argument.getValue().getArgument(0, StringMsg.class);
             actualCorrelationId = msg.correlationId();
@@ -93,16 +96,6 @@ public class UserServiceSteps {
     public void theSentIdIsNeitherNullOrAnEmptyString() {
         assertNotNull(sentId);
         assertNotEquals("", sentId);
-    }
-
-    @Then("a {string} event is sent with the same correlation id")
-    public void aEventIsSentWithTheSameCorrelationId(String eventName) {
-        ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
-        verify(queue, atLeastOnce()).publish(argument.capture());
-        assertEquals(eventName, argument.getValue().getType());
-        CorrelationId actualCorrelationId = argument.getValue().getArgument(1, CorrelationId.class);
-        assertEquals(correlationId, actualCorrelationId);
-        sentExResp = argument.getValue().getArgument(0, ExceptionResponse.class);
     }
 
     @Then("the error type is {string} and message is {string}")
