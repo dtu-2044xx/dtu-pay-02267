@@ -34,12 +34,8 @@ public class UserServiceSteps {
     private ExceptionResponse sentExResp;
 
     @Given("a non-existant customer")
-    public void a_non_existant_customer() {
-        sentId = UUID.randomUUID().toString();
-    }
-
     @Given("a non-existant merchant")
-    public void a_non_existant_merchant() {
+    public void a_non_existant_customer() {
         sentId = UUID.randomUUID().toString();
     }
 
