@@ -10,13 +10,10 @@ import DTUPay.client.dto.Merchant;
 import DTUPay.client.dto.Payment;
 import DTUPay.client.dto.TokenPost;
 import DTUPay.client.exceptions.CustomerNotRegisteredException;
-import DTUPay.client.exceptions.InvalidFetchReportException;
 import DTUPay.client.exceptions.InvalidNumberOfTokensRequestedException;
 import DTUPay.client.exceptions.InvalidRegistrationException;
 import DTUPay.client.exceptions.TokenNotExistingException;
 import DTUPay.client.exceptions.TokenUsedTwiceException;
-import DTUPay.client.exceptions.UnknownException;
-import DTUPay.client.exceptions.UnknownIDException;
 import DTUPay.client.exceptions.UnknownMerchantException;
 import DTUPay.client.exceptions.UserHasEnoughTokensException;
 import jakarta.ws.rs.client.Client;
@@ -110,8 +107,6 @@ public class DtuPay {
             // Read the JSON error body
             ExceptionResponse err = response.readEntity(ExceptionResponse.class);
             switch (err.exceptionType()) {
-                case UNKNOWN_ID -> 
-                    throw new UnknownIDException(err.errorMessage());
                 case TOKEN_NOT_EXISTING -> 
                     throw new TokenNotExistingException(err.errorMessage());
                 case TOKEN_USED_TWICE -> 
@@ -126,10 +121,6 @@ public class DtuPay {
                     throw new UnknownMerchantException(err.errorMessage());
                 case CUSTOMER_NOT_REGISTERED -> 
                     throw new CustomerNotRegisteredException(err.errorMessage());
-                case INVALID_FETCH_REPORT_EXCEPTION -> 
-                    throw new InvalidFetchReportException(err.errorMessage());
-                default -> 
-                    throw new UnknownException("Unknown exception occurred: " + err.errorMessage());
             }
         }
     }

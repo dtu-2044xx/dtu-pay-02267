@@ -4,7 +4,6 @@ package DTUPay.server.helpers;
     @author Miklos (s240069)
 */ 
 public enum ErrorType {
-    UNKNOWN_ID,
     TOKEN_NOT_EXISTING,
     TOKEN_USED_TWICE,
     INVALID_REGISTRATION,
@@ -12,6 +11,4 @@ public enum ErrorType {
     INVALID_NUMBER_OF_TOKENS_REQUESTED,
     UNKNOWN_MERCHANT,
     CUSTOMER_NOT_REGISTERED,
-    UNKNOWN_EXCEPTION,
-    INVALID_FETCH_REPORT_EXCEPTION
 }

@@ -18,13 +18,10 @@ import DTUPay.server.dto.MerchantMsg;
 import DTUPay.server.dto.StringListMsg;
 import DTUPay.server.dto.StringMsg;
 import DTUPay.server.exceptions.CustomerNotRegisteredException;
-import DTUPay.server.exceptions.InvalidFetchReportException;
 import DTUPay.server.exceptions.InvalidNumberOfTokensRequestedException;
 import DTUPay.server.exceptions.InvalidRegistrationException;
 import DTUPay.server.exceptions.TokenNotExisingException;
 import DTUPay.server.exceptions.TokenUsedTwiceException;
-import DTUPay.server.exceptions.UnknownException;
-import DTUPay.server.exceptions.UnknownIDException;
 import DTUPay.server.exceptions.UnknownMerchantException;
 import DTUPay.server.exceptions.UserHasEnoughTokensException;
 import DTUPay.server.helpers.DtuPayBaseException;
@@ -190,16 +187,12 @@ public class DtuPayService {
 	*/ 
     private DtuPayBaseException mapToDomainException(ExceptionResponse resp) {
         switch (resp.exceptionType()) {
-            case UNKNOWN_ID:
-                return new UnknownIDException(resp.errorMessage());
             case TOKEN_NOT_EXISTING:
                 return new TokenNotExisingException(resp.errorMessage());
             case TOKEN_USED_TWICE:
                 return new TokenUsedTwiceException(resp.errorMessage());
             case INVALID_REGISTRATION:
                 return new InvalidRegistrationException(resp.errorMessage());
-            case INVALID_FETCH_REPORT_EXCEPTION:
-                return new InvalidFetchReportException(resp.errorMessage());
             case USER_HAS_ENOUGH_TOKENS:
                 return new UserHasEnoughTokensException(resp.errorMessage());
             case INVALID_NUMBER_OF_TOKENS_REQUESTED:
@@ -208,8 +201,8 @@ public class DtuPayService {
                 return new UnknownMerchantException(resp.errorMessage());
             case CUSTOMER_NOT_REGISTERED:
                 return new CustomerNotRegisteredException(resp.errorMessage());
-            default:
-                return new UnknownException(resp.errorMessage());
+            case null:
+                throw new RuntimeException("ExceptionResponse does not have an ErrorType");
         }
     }
     
