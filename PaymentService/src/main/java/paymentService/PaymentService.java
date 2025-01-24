@@ -1,3 +1,8 @@
+/*
+ * @author Gustav (s204490)
+ * @author Peter (s204484)
+ * @author Jakup (s240364)
+ */
 package paymentService;
 
 import java.util.Map;

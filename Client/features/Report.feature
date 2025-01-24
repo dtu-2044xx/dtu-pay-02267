@@ -1,5 +1,6 @@
 Feature: Reports
 
+  # @author Jakup (s240364)
   Scenario: Merchant successfully gets the report
     Given a customer with name "Susan", last name "Baldwin", and CPR "128170-4422"
     And the customer is registered with the bank with an initial balance of 1000.0 kr
@@ -15,6 +16,7 @@ Feature: Reports
     And the payment amount is 10.0 kr
     And the token is the same as the one the customer received
 
+  # @author Jakup (s240364)
   Scenario: Customer Report with 1 payment
     Given a customer with name "Susan", last name "Baldwin", and CPR "138172-4422"
     And the customer is registered with the bank with an initial balance of 1000.0 kr
@@ -31,6 +33,7 @@ Feature: Reports
     And the token is the same as the one the customer received
     And the merchant ID corresponds to the merchant receiving the payment
 
+ # @author Gustav (s204490)
   Scenario: Manager Report
     Given a customer with name "Susan", last name "Baldwin", and CPR "035174-4422"
     And the customer is registered with the bank with an initial balance of 1000.0 kr

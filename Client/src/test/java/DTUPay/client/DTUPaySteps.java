@@ -1,3 +1,4 @@
+// The author of each scenario wrote the necessary implementation for their steps.
 package DTUPay.client;
 
 import io.cucumber.java.en.*;
@@ -98,9 +99,6 @@ public class DTUPaySteps {
         register(merchant);
     }
 
-    /**
-        @author Miklos (s240069)
-    */ 
     @When("the merchant initiates a payment for {bigdecimal} kr by the customer")
     public void theMerchantInitiatesAPaymentForKrByTheCustomer(BigDecimal amount) {
         this.usedToken = tokens.removeFirst();
@@ -120,9 +118,6 @@ public class DTUPaySteps {
         assertNull(this.e);
     }
 
-    /**
-        @author Miklos (s240069)
-    */ 
     @Then("the balance of the customer at the bank is {bigdecimal} kr")
     public void theBalanceOfTheCustomerAtTheBankIsKr(BigDecimal amount) throws BankServiceException_Exception {
         assertEquals(amount, bank.getAccount(customer.getBankAccountID()).getBalance());
@@ -133,10 +128,6 @@ public class DTUPaySteps {
         assertEquals(amount, bank.getAccount(merchant.getBankAccountID()).getBalance());
     }
 
-
-    /**
-        @author Miklos (s240069)
-    */ 
     @Given("the customer has {int} token(s)")
     @When("the customer requests {int} token(s)")
     public void the_customer_has_token(int count) {
@@ -154,9 +145,6 @@ public class DTUPaySteps {
         this.customer.setId(UUID.randomUUID());
     }
 
-    /**
-        @author Miklos (s240069)
-    */ 
     @Then("an error message is given saying {string} of type {string}")
     public void an_error_message_is_given_saying(String message, String errorType) {
         assertTrue(e.getMessage().endsWith(message));
@@ -219,9 +207,6 @@ public class DTUPaySteps {
             this.e = p2.getEx();
     }
 
-    /**
-        @author Miklos (s240069)
-    */ 
     @Then("the payment is not successful")
     public void the_payment_is_not_successful() {
         assertNotNull(this.e);
@@ -232,9 +217,6 @@ public class DTUPaySteps {
         make_payment(amount, UUID.randomUUID(), merchant.getId().toString());
     }
 
-    /**
-        @author Miklos (s240069)
-    */ 
     @Then("the merchant initiates a payment for {bigdecimal} kr by the customer with the same token")
     public void the_merchant_initiates_a_payment_for_kr_by_the_customer_with_the_same_token(BigDecimal amount) {
         make_payment(amount, usedToken, merchant.getId().toString());
@@ -246,9 +228,6 @@ public class DTUPaySteps {
         assertEquals(tokens.size(), count);
     }
 
-    /**
-        @author Miklos (s240069)
-    */ 
     @When("an unknown merchant with ID {string} initiates a payment for {bigdecimal} kr by the customer")
     public void an_unknown_merchant_with_ID_initiates_a_payment_for_kr_by_the_customer(String merchantId, BigDecimal amount) {
         usedToken = tokens.removeFirst();

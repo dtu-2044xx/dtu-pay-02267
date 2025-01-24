@@ -61,15 +61,21 @@ public class DtuPayService {
         queue.addHandler(REPORT_FETCHED, this::handleReport);
     }
 
-    public String register(Customer customer) {
-        CorrelationId correlationId = CorrelationId.randomId();
-        correlations.put(correlationId, new CompletableFuture<>());
-        Event event = new Event(CUSTOMER_REG_REQ, new CustomerMsg(correlationId, customer));
-        queue.publish(event);
+    /**
+        @author Steven (s243874)
+        */ 
+        public String register(Customer customer) {
+            CorrelationId correlationId = CorrelationId.randomId();
+            correlations.put(correlationId, new CompletableFuture<>());
+            Event event = new Event(CUSTOMER_REG_REQ, new CustomerMsg(correlationId, customer));
+            queue.publish(event);
 
         return joinAndUnwrap(correlations.get(correlationId), String.class);
     }
 
+    /**
+        @author Steven (s243874)
+	*/ 
     public String register(Merchant merchant) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
@@ -79,6 +85,9 @@ public class DtuPayService {
         return joinAndUnwrap(correlations.get(correlationId), String.class);
     }
 
+    /**
+		@author Miklos (s240069)
+	*/ 
     public void handleRegistrationComplete(Event ev) {
         StringMsg msg = ev.getArgument(0, StringMsg.class);
         String id = msg.msg();
@@ -87,7 +96,7 @@ public class DtuPayService {
     }
 
     /**
-		@author Miklos (s240069)
+		@author Steven (s243874)
 	*/ 
     public void handleException(Event ev) {
         CorrelationId correlationId = ev.getArgument(1, CorrelationId.class);
@@ -99,6 +108,10 @@ public class DtuPayService {
         }
     }
 
+    /**
+		@author Peter (s204484)
+		@author Gustav (s204490)
+	*/ 
     public void pay(BigDecimal amount, UUID customerToken, String merchantId) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
@@ -114,11 +127,18 @@ public class DtuPayService {
         joinAndUnwrap(correlations.get(correlationId), Object.class);
     }
 
+    /**
+		@author Peter (s204484)
+		@author Gustav (s204490)
+	*/ 
     public void handlePayment(Event ev) {
         CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
         correlations.get(correlationId).complete(new Object());
     }
 
+    /**
+		@author Mathias (s204480)
+	*/ 
     public ArrayList<UUID> requestTokens(String customerAccountID, int count) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
@@ -133,12 +153,18 @@ public class DtuPayService {
         return tokens;
     }
 
+    /**
+		@author Mathias (s204480)
+	*/ 
     public void handleTokensReceived(Event ev) {
         StringListMsg tokenMsg = ev.getArgument(0, StringListMsg.class);
         CorrelationId correlationId = tokenMsg.correlationId();
         correlations.get(correlationId).complete(tokenMsg);
     }
 
+     /**
+        @author Miklos (s240069)
+	*/ 
     public void deregister(String id) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());
@@ -148,17 +174,26 @@ public class DtuPayService {
         joinAndUnwrap(correlations.get(correlationId), Object.class);
     }
 
+     /**
+        @author Miklos (s240069)
+	*/ 
     public void handleDeregistration(Event ev) {
         CorrelationId correlationId = ev.getArgument(0, CorrelationId.class);
         correlations.get(correlationId).complete("");
     }
 
+     /**
+		@author Jakup (s240364)
+	*/ 
     public void handleReport(Event ev) {
         StringListMsg stringListMsg = ev.getArgument(0, StringListMsg.class);
         CorrelationId correlationId = stringListMsg.correlationId();
         correlations.get(correlationId).complete(stringListMsg);
     }
 
+     /**
+		@author Jakup (s240364)
+	*/ 
     public ArrayList<String> requestReport(ReportType reportType, UUID userId) {
         CorrelationId correlationId = CorrelationId.randomId();
         correlations.put(correlationId, new CompletableFuture<>());

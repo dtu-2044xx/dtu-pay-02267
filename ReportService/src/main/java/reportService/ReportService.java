@@ -1,3 +1,8 @@
+/*
+ * @author Gustav (s204490)
+ * @author Steven (s243874)
+ * @author Jakup (s240364)
+ */
 package reportService;
 
 import java.util.ArrayList;

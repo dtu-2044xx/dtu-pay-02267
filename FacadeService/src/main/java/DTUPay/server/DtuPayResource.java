@@ -21,6 +21,9 @@ public class DtuPayResource {
     @Singleton
     private DtuPayService service = new DtuPayService(new RabbitMqQueue("rabbitMq"));
 
+    /**
+       @author Miklos (s240069)
+    */ 
     @Path("/customers")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -32,20 +35,23 @@ public class DtuPayResource {
             .build();
     }
 
+    /**
+        @author Miklos (s240069)
+    */ 
     @Path("/merchants")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Registers a merchant")
     public Response register(Merchant merchant) {
         return Response.status(Response.Status.OK)
-            .entity(service.register(merchant))
-            .type(MediaType.TEXT_PLAIN)
-            .build();
+        .entity(service.register(merchant))
+        .type(MediaType.TEXT_PLAIN)
+        .build();
     }
-
+    
     /**
-		@author Miklos (s240069)
-	*/ 
+        @author Peter (s204484)
+    */ 
     @Path("/payments")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -57,7 +63,7 @@ public class DtuPayResource {
     }
 
     /**
-		@author Miklos (s240069)
+		@author Mathias (s204480)
 	*/ 
     @Path("/tokens")
     @POST
@@ -69,8 +75,8 @@ public class DtuPayResource {
     }
 
     /**
-		@author Miklos (s240069)
-	*/ 
+		@author Jakup (s240364)
+	*/
     @Path("/reports/customers/{userId}")
     @GET
     @Consumes(MediaType.APPLICATION_JSON)
@@ -79,7 +85,10 @@ public class DtuPayResource {
     public Response requestReportCustomers(@PathParam("userId") UUID customerAccountID) {
         return Response.status(Response.Status.OK).entity(service.requestReport(ReportType.CUSTOMER, customerAccountID)).build();
     }
-
+    
+    /**
+        @author Jakup (s240364)
+    */
     @Path("/reports/merchants/{userId}")
     @GET
     @Consumes(MediaType.APPLICATION_JSON)
@@ -88,7 +97,10 @@ public class DtuPayResource {
     public Response requestReportMerchants(@PathParam("userId") UUID customerAccountID) {
         return Response.status(Response.Status.OK).entity(service.requestReport(ReportType.MERCHANT, customerAccountID)).build();
     }
-
+    
+    /**
+        @author Gustav (s204490)
+    */
     @Path("/reports/managers")
     @GET
     @Consumes(MediaType.APPLICATION_JSON)
@@ -97,14 +109,20 @@ public class DtuPayResource {
     public Response requestReportManagers() { // todo: renmae
         return Response.status(Response.Status.OK).entity(service.requestReport(ReportType.MANAGER, null)).build();
     }
-
+    
+    /**
+       @author Steven (s243874)
+    */
     @Path("/customers")
     @DELETE
     @Operation(summary = "Deregisters a customer")
     public void deregisterCustomer(@PathParam("id") String id) {
         service.deregister(id);
     }
-
+    
+    /**
+       @author Steven (s243874)
+    */
     @Path("/merchants")
     @DELETE
     @Operation(summary = "Deregisters a merchant")

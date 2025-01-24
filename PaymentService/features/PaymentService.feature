@@ -1,5 +1,6 @@
 Feature: Payment service
 
+  # Gustav (s204490)
   Scenario: Successful payment
     When a "Pay.PaymentRequested.Logged" event is received with some correlation id
     And a "Pay.CustomerBankAccountRetrieved" event is received with the same correlation id

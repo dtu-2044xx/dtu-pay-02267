@@ -1,5 +1,6 @@
 Feature: Payment
 
+  # @author Gustav (s204490)
   Scenario: Successful Payment
     Given a customer with name "Susan", last name "Baldwin", and CPR "030757-4422"
     And the customer is registered with the bank with an initial balance of 1000.0 kr
@@ -13,6 +14,7 @@ Feature: Payment
     And the balance of the customer at the bank is 990.0 kr
     And the balance of the merchant at the bank is 1010.0 kr
 
+  # @author Steven (s240374)
   Scenario: Double Payment
     Given a customer with name "Susan", last name "Baldwin", and CPR "030757-4421"
     And the customer is registered with the bank with an initial balance of 1000.0 kr

@@ -1,3 +1,4 @@
+// @author Gustav (s204490)
 package behaviourtests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

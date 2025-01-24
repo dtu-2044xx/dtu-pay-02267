@@ -1,3 +1,8 @@
+/*
+ * @author Peter (s204484)
+ * @author Miklos (s240069)
+ * @author Mathias (s204480)
+ */
 package tokenService;
 
 import java.util.ArrayList;
@@ -62,9 +67,7 @@ public class TokenService {
 		tokenReq.count = count;
 		policy(tokenReq, correlationId);
 	}
-	/**
-		@author Miklos (s240069)
-	*/ 
+
 	public void policyCustomerExist(Event ev) {
 		StringMsg msg = ev.getArgument(0, StringMsg.class);
 		CorrelationId correlationId = msg.correlationId();
@@ -85,9 +88,6 @@ public class TokenService {
         return tokens;
     }
 
-	/**
-		@author Miklos (s240069)
-	*/ 
 	public void tokenToCustomer(Event ev) {
 		StringMsg msg = ev.getArgument(0, StringMsg.class);
 		UUID customerToken = msg.msg() == null ? null : UUID.fromString(msg.msg());
@@ -110,9 +110,7 @@ public class TokenService {
 		Event event = new Event(TOKEN_TO_CUSTOMER_RES, new StringMsg(correlationId, customerAccountId));
 		queue.publish(event);
 	}
-	/**
-		@author Miklos (s240069)
-	*/ 
+
 	private synchronized void policy(TokenReq tokenReq, CorrelationId correlationId) {
 		if (!onGoingTokenRequests.containsKey(correlationId)) onGoingTokenRequests.put(correlationId, new TokenReq());
 		TokenReq onGoingTokenRequest = onGoingTokenRequests.get(correlationId);

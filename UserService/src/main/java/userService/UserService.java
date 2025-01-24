@@ -1,3 +1,8 @@
+/*
+ * @author Steven (s243874)
+ * @author Miklos (s240069)
+ * @author Mathias (s204480)
+ */
 package userService;
 
 import java.util.ArrayList;
@@ -34,9 +39,6 @@ public class UserService {
 
 	private MessageQueue queue;
 
-	/**
-		@author Miklos (s240069)
-	*/ 
 	public UserService(MessageQueue queue) {
 		this.queue = queue;
 		this.queue.addHandler(CUSTOMER_REG_REQ, this::policyRegisterCustomer);
@@ -78,9 +80,6 @@ public class UserService {
 		
 	}
 
-	/**
-		@author Miklos (s240069)
-	*/ 
 	public void retrieveMerchantBankAccountID(Event ev) {
 		StringMsg msg = ev.getArgument(0, StringMsg.class);
 		CorrelationId correlationId = msg.correlationId();
@@ -132,9 +131,6 @@ public class UserService {
 		queue.publish(event);
 	}
 
-	/**
-		@author Miklos (s240069)
-	*/ 
 	public void checkCustomerId(Event ev) {
 		StringMsg msg = ev.getArgument(0, StringMsg.class);
 		String customerId = msg.msg();
