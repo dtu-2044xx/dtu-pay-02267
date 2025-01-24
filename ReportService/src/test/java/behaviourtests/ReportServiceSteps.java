@@ -87,17 +87,14 @@ public class ReportServiceSteps {
 
     @Then("a {string} event is sent with the same correlation id")
     public void aEventIsSentWithTheSameCorrelationId(String eventName) {
+        ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
+        verify(queue, atLeastOnce()).publish(argument.capture());
+        List<Event> arguments = argument.getAllValues();
         if (eventName.equals("Paymentlogged")) {
-            ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
-            verify(queue, atLeastOnce()).publish(argument.capture());
-            List<Event> arguments = argument.getAllValues();
             assertEquals(eventName, arguments.get(0).getType());
             CorrelationId actualCorrelationId = arguments.get(0).getArgument(0, CorrelationId.class);
             assertEquals(this.correlationId, actualCorrelationId);
         } else if (eventName.equals("ReportFetched")) {
-            ArgumentCaptor<Event> argument = ArgumentCaptor.forClass(Event.class);
-            verify(queue, atLeastOnce()).publish(argument.capture());
-            List<Event> arguments = argument.getAllValues();
             assertEquals(eventName, arguments.get(1).getType());
             StringListMsg stringListMsg = arguments.get(1).getArgument(0, StringListMsg.class);
             CorrelationId actualCorrelationId = stringListMsg.correlationId();
