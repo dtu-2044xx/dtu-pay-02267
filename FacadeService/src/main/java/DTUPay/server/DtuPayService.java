@@ -86,7 +86,7 @@ public class DtuPayService {
     }
 
     /**
-		@author Miklos (s240069)
+		@author Steven (s243874)
 	*/ 
     public void handleRegistrationComplete(Event ev) {
         StringMsg msg = ev.getArgument(0, StringMsg.class);

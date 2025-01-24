@@ -1,4 +1,3 @@
-# @author Miklos (s240069)
 FROM eclipse-temurin:21
 COPY target/lib /usr/src/lib
 COPY target/TokenService-1.0.0.jar /usr/src/
